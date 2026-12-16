@@ -240,9 +240,16 @@ cat_app() { # a path inside the app folder -> stdout
   if [ -z "$out" ]; then out=$(timeout 20 adb shell cat "/data/data/$PKG/$r" 2>/dev/null); fi
   printf '%s' "$out" | tr -d '\r'
 }
+app_debuggable() { timeout 15 adb shell "run-as $PKG true" >/dev/null 2>&1; }
 pull_app() { # a path inside the app folder, a local path
+  # exec-out has no separate stderr, so on a release build run-as's refusal lands in the file
+  # as 50 bytes of "package not debuggable" and a size check would take it for the export.
+  # Ask once whether run-as works at all, and go straight to root when it does not.
   local r="$1" l="$2"
-  timeout 25 adb exec-out run-as $PKG cat "$r" > "$l" 2>/dev/null || true
+  : > "$l"
+  if app_debuggable; then
+    timeout 25 adb exec-out run-as $PKG cat "$r" > "$l" 2>/dev/null || true
+  fi
   if [ ! -s "$l" ]; then timeout 25 adb exec-out cat "/data/data/$PKG/$r" > "$l" 2>/dev/null || true; fi
 }
 push_app() { # a local path, a path inside the app folder
