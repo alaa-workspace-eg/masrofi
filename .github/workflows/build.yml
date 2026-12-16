@@ -74,6 +74,8 @@ jobs:
           name: masrofi-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
+          # Storage is a separate allowance from compute: keep the archive for days, not months.
+          retention-days: 2
 
       - name: Publish APK and log to builds branch
         if: always()
