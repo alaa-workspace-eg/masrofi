@@ -105,8 +105,12 @@ else
   log "transactions screen" FAIL "the full history screen did not open from the home header"
 fi
 TXN_TXT=$(python3 scripts/ui.py text | tr -d ',')
+# The figures are Arabic-Indic on this build, so the money has to be transliterated before it
+# is compared with ASCII: grepping "25" against "٢٥.٠٠" called a list that was plainly full
+# "empty" and cost a whole run.
+TXN_ASCII=$(echo "$TXN_TXT" | python3 -c "import sys; print(sys.stdin.read().translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')))")
 { echo "--- transactions"; echo "$TXN_TXT"; } >> "$OUT/report.txt"
-if echo "$TXN_TXT" | grep -q "25"; then log "transactions" PASS "the transaction list shows the entries"; else log "transactions" FAIL "the transaction list is empty"; fi
+if echo "$TXN_ASCII" | grep -q "25"; then log "transactions" PASS "the transaction list shows the entries"; else log "transactions" FAIL "the transaction list is empty"; fi
 tap "الرئيسية"; sleep 2
 
 # ---------------------------------------------------------------- التنبيه والرسايل والجمعية والسلف

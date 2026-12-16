@@ -88,7 +88,10 @@ entry_open; entry_digits 50; entry_to_category; tap "بقالة"; sleep 1; entry
 relaunch
 relaunch
 wake_app
-python3 scripts/ui.py tapid nav_aura > /dev/null 2>&1; sleep 3
+# The summary sheet is behind the bar's centre mark, and the bar's views report no geometry on
+# this image, so this has to go through the pixel fallback like the other bar slots.
+bar_tap nav_aura "ملخص شهرك" || log "summary sheet" INFO "the centre mark did not open the sheet"
+sleep 2
 shot 50-aura-sheet
 AURA_TXT=$(python3 scripts/ui.py text)
 { echo "--- summary sheet"; echo "$AURA_TXT"; } >> "$OUT/report.txt"
@@ -217,8 +220,7 @@ relaunch
 lib_open || log "library route" FAIL "could not reach المكتبة"
 wake_app
 relaunch
-tap "nav_library"; sleep 2
-tap "المكتبة"; sleep 2
+lib_open || log "cycle route" FAIL "could not reach المكتبة for the cycle block"
 tap "دورة الشهر"; sleep 2
 shot 66-cycle
 CYC_TXT=$(python3 scripts/ui.py text)
@@ -365,11 +367,14 @@ shot 78-after-import
 HOME_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- home after import"; echo "$HOME_TXT"; } >> "$OUT/report.txt"
 relaunch
-lib_open || true
-if python3 scripts/ui.py tapid nav_library > /dev/null 2>&1; then log "settings after import" PASS "the bottom bar opened الإعدادات"; else log "settings after import" FAIL "could not open الإعدادات"; fi
-sleep 2
-python3 scripts/ui.py tap "المكتبة" > /dev/null 2>&1 || true
-sleep 2
+if lib_open; then
+  tap "الإعدادات" > /dev/null 2>&1 || true
+  sleep 2
+  if has "افحص رسايل البنك دلوقتي"; then log "settings after import" PASS "الإعدادات opens after a restore"; else log "settings after import" FAIL "could not open الإعدادات after import"; fi
+  timeout 15 adb shell input keyevent 4 > /dev/null 2>&1; sleep 1
+else
+  log "settings after import" FAIL "could not reach المكتبة after the restore"
+fi
 shot 78b-library-after-import
 lib_open || true
 if tap_until "دفتر السلف" "السلف" 3; then
@@ -386,7 +391,14 @@ timeout 15 adb shell input keyevent 4; sleep 1
 # ---------------------------------------------------------------- next version surfaces
 relaunch
 wake_app
-if python3 scripts/ui.py has safe_line > /dev/null 2>&1; then log "home safe line" PASS "home answers what is safe to spend today"; else log "home safe line" FAIL "no safe_line on home"; fi
+# A pending bank message sits above the safe-line card on home and pushes it past the fold, so
+# the card can be there and still be missing from one dump. Scroll once before calling it gone.
+if python3 scripts/ui.py has safe_line > /dev/null 2>&1 \
+   || { timeout 15 adb shell input swipe 540 1700 540 900 300 > /dev/null 2>&1; sleep 1; python3 scripts/ui.py has safe_line > /dev/null 2>&1; }; then
+  log "home safe line" PASS "home answers what is safe to spend today"
+else
+  log "home safe line" FAIL "no safe_line on home"
+fi
 shot 90-home-safe
 if python3 scripts/ui.py has inst_strip > /dev/null 2>&1; then log "home installment strip" PASS "the plan he is paying off is on the home screen"; else log "home installment strip" INFO "no active plan, so the strip stays hidden"; fi
 shot 91-home-installment
@@ -399,7 +411,8 @@ entry_to_category
 entry_save
 sleep 2
 wake_app
-if python3 scripts/ui.py has safe_line > /dev/null 2>&1; then log "entry with a tag" PASS "an expense saved with a tag and home came back"; else log "entry with a tag" FAIL "home did not come back after saving with a tag"; fi
+scroll_top
+if has "أنفقت اليوم"; then log "entry with a tag" PASS "an expense saved with a tag and home came back"; else log "entry with a tag" FAIL "home did not come back after saving with a tag"; fi
 
 timeout 25 timeout 25 adb logcat -d > "$OUT/crash.txt"
 { echo "--- MasrofiSms log"; grep "MasrofiSms" "$OUT/crash.txt" | tail -10; } >> "$OUT/report.txt"
