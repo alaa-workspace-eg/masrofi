@@ -133,8 +133,21 @@ def nodes(txt):
     return out
 
 
+def _visible(ns):
+    """Nodes that actually occupy space.
+
+    A screen can carry a second, hidden copy of a bar or a row (the same id inflated inside a
+    collapsed container). It reports bounds [0,0][0,0], sorts first in the tree, and tapping it
+    does nothing at all: that is what made every tap on المعاملات land nowhere while the screen
+    was plainly showing it.
+    """
+    live = [n for n in ns if (n["x2"] - n["x1"]) > 0 and (n["y2"] - n["y1"]) > 0]
+    return live if live else ns
+
+
 def find(ns, needle):
     needle = needle.strip()
+    ns = _visible(ns)
     byid_exact = [n for n in ns if n["id"].endswith(":id/" + needle) or n["id"] == needle]
     if byid_exact:
         return byid_exact[0]
@@ -152,6 +165,7 @@ def find(ns, needle):
 
 def count(ns, needle):
     needle = needle.strip()
+    ns = _visible(ns)
     hits = [n for n in ns if n["id"].endswith(":id/" + needle)
             or n["text"] == needle or n["desc"] == needle]
     return len(hits)

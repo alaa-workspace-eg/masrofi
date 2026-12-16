@@ -580,7 +580,7 @@ shot 44-budget-set
 PLAN_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- plan after monthly budget"; echo "$PLAN_TXT"; } >> "$OUT/report.txt"
 PLAN_ASCII=$(echo "$PLAN_TXT" | python3 -c "import sys; print(sys.stdin.read().translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')))")
-if echo "$PLAN_ASCII" | grep -q "5,000"; then log "monthly budget" PASS "monthly budget saved and shown"; else log "monthly budget" FAIL "monthly budget not shown"; fi
+if echo "$PLAN_ASCII" | grep -q "5000"; then log "monthly budget" PASS "monthly budget saved and shown"; else log "monthly budget" FAIL "monthly budget not shown"; fi
 if echo "$PLAN_TXT" | grep -q "المكتبة"; then log "bottom bar plan" PASS "the bottom bar is on the budgets screen"; else log "bottom bar plan" FAIL "no bottom bar on the budgets screen"; fi
 PILLS0=$(python3 scripts/ui.py count "حط")
 tap "كل الفئات"; sleep 2

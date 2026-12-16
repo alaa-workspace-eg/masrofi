@@ -215,6 +215,7 @@ timeout 15 adb shell input keyevent 4; sleep 1
 # --- دورة الشهر
 relaunch
 lib_open || log "library route" FAIL "could not reach المكتبة"
+wake_app
 relaunch
 tap "nav_library"; sleep 2
 tap "المكتبة"; sleep 2
@@ -364,11 +365,13 @@ shot 78-after-import
 HOME_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- home after import"; echo "$HOME_TXT"; } >> "$OUT/report.txt"
 relaunch
+lib_open || true
 if python3 scripts/ui.py tapid nav_library > /dev/null 2>&1; then log "settings after import" PASS "the bottom bar opened الإعدادات"; else log "settings after import" FAIL "could not open الإعدادات"; fi
 sleep 2
 python3 scripts/ui.py tap "المكتبة" > /dev/null 2>&1 || true
 sleep 2
 shot 78b-library-after-import
+lib_open || true
 if tap_until "دفتر السلف" "السلف" 3; then
   LOANS_TXT=$(python3 scripts/ui.py text | tr -d ',')
   { echo "--- loans after import"; echo "$LOANS_TXT"; } >> "$OUT/report.txt"
@@ -382,6 +385,7 @@ timeout 15 adb shell input keyevent 4; sleep 1
 
 # ---------------------------------------------------------------- next version surfaces
 relaunch
+wake_app
 if python3 scripts/ui.py has safe_line > /dev/null 2>&1; then log "home safe line" PASS "home answers what is safe to spend today"; else log "home safe line" FAIL "no safe_line on home"; fi
 shot 90-home-safe
 if python3 scripts/ui.py has inst_strip > /dev/null 2>&1; then log "home installment strip" PASS "the plan he is paying off is on the home screen"; else log "home installment strip" INFO "no active plan, so the strip stays hidden"; fi
@@ -394,6 +398,7 @@ entry_digits 55
 entry_to_category
 entry_save
 sleep 2
+wake_app
 if python3 scripts/ui.py has safe_line > /dev/null 2>&1; then log "entry with a tag" PASS "an expense saved with a tag and home came back"; else log "entry with a tag" FAIL "home did not come back after saving with a tag"; fi
 
 timeout 25 timeout 25 adb logcat -d > "$OUT/crash.txt"
