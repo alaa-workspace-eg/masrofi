@@ -1,0 +1,44 @@
+apply plugin: 'com.android.application'
+
+android {
+    namespace 'eg.alaa.masareefy'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "eg.alaa.masareefy"
+        minSdk 24
+        targetSdk 34
+        versionCode 17
+        versionName "1.16"
+    }
+
+    buildTypes {
+        debug {
+        }
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+            all {
+                // The parser reads every bank date as Cairo wall-clock time, because that is the
+                // only clock his phone and his bank share. The tests must run on that clock too,
+                // or a runner in UTC reports yesterday's date and a green suite turns red.
+                systemProperty 'user.timezone', 'Africa/Cairo'
+            }
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.13'
+}

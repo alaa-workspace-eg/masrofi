@@ -1,0 +1,912 @@
+{
+ "version": 1,
+ "note": "Rules are data: add a bank by appending to senders, or a new format by adding a regex. No app rebuild logic changes needed.",
+ "defaultMethod": "كارت",
+ "defaultCategory": "أخرى",
+ "ignoreKeywords": [
+  "otp",
+  "one time password",
+  "verification code",
+  "رمز التحقق",
+  "كود التحقق",
+  "كلمة المرور",
+  "تم إيداع",
+  "ايداع",
+  "deposit",
+  "salary",
+  "راتب",
+  "استعلام",
+  "balance inquiry",
+  "incoming transfer"
+ ],
+ "amountRules": [
+  "(?:egp|e£|le|ج\\.م|ج\\.م\\.|جنيه|جنية)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)",
+  "([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:egp|e£|le|ج\\.م|جنيه|جنية)",
+  "بمبلغ\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)",
+  "مبلغ\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جنيه|جنية|ج)"
+ ],
+ "cardRules": [
+  "(?:card|بطاقة|كارت|بطاقتك)[^0-9]{0,24}?([0-9]{4})\\b",
+  "\\*{2,}\\s*([0-9]{4})\\b",
+  "(?:ending|ينتهي|تنتهي)[^0-9]{0,12}([0-9]{4})\\b",
+  "\\bxx+([0-9]{4})\\b"
+ ],
+ "merchantRules": [
+  "\\bat\\s+([A-Za-z][A-Za-z0-9 &.\\-]{1,30}?)(?=\\s+card\\b|\\s+on\\b|\\.|,|$)",
+  "\\bat\\s+([^0-9\\n]{2,40}?)(?:\\s+on\\b|\\s+using\\b|\\s+with\\b|\\.|,|$)",
+  "(?:لدى|في|عند|لصالح)\\s+([^0-9\\n]{2,40}?)(?:\\s+ببطاقة|\\s+على|\\s+بتاريخ|\\.|,|$)",
+  "(?:merchant|التاجر)\\s*[:\\-]\\s*([^\\n]{2,40})"
+ ],
+ "categoryRules": [
+  {
+   "category": "بقالة",
+   "keywords": [
+    "carrefour",
+    "كارفور",
+    "spinneys",
+    "سبينس",
+    "supermarket",
+    "سوبر ماركت",
+    "بقالة",
+    "seoudi",
+    "سعودي",
+    "metro market",
+    "gourmet",
+    "رامز",
+    "ramz",
+    "hyper",
+    "hypermarket",
+    "fathalla",
+    "فتح الله",
+    "kheir",
+    "خير"
+   ]
+  },
+  {
+   "category": "اكل",
+   "keywords": [
+    "talabat",
+    "طلبات",
+    "elmenus",
+    "مطعم",
+    "كافيه",
+    "cafe",
+    "coffee",
+    "starbucks",
+    "ماكدونالد",
+    "mcdonald",
+    "kfc",
+    "pizza",
+    "بيتزا",
+    "restaurant",
+    "burger",
+    "كشري",
+    "عصير",
+    "juice",
+    "bakery",
+    "مخبز",
+    "dominos",
+    "hardees",
+    "بوفيه"
+   ]
+  },
+  {
+   "category": "بنزين",
+   "keywords": [
+    "benz",
+    "بنزين",
+    "fuel",
+    "petrol",
+    "تعاون",
+    "coop",
+    "total",
+    "توتال",
+    "wataniya",
+    "الوطنية",
+    "chillout",
+    "مصر للبترول",
+    "mobil",
+    "gas station",
+    "محطة"
+   ]
+  },
+  {
+   "category": "مواصلات",
+   "keywords": [
+    "uber",
+    "أوبر",
+    "careem",
+    "كريم",
+    "swvl",
+    "didi",
+    "taxi",
+    "تاكسي",
+    "مترو",
+    "metro",
+    "transport",
+    "باص",
+    "قطار",
+    "train",
+    "ticket"
+   ]
+  },
+  {
+   "category": "تسوق",
+   "keywords": [
+    "amazon",
+    "أمازون",
+    "noon",
+    "نون",
+    "jumia",
+    "جوميا",
+    "shein",
+    "شي إن",
+    "zara",
+    "decathlon",
+    "ikea",
+    "تسوق",
+    "shopping",
+    "fashion",
+    "clothes",
+    "ملابس",
+    "h&m",
+    "adidas",
+    "nike"
+   ]
+  },
+  {
+   "category": "اشتراكات",
+   "keywords": [
+    "netflix",
+    "نتفليكس",
+    "spotify",
+    "شاهد",
+    "shahid",
+    "youtube",
+    "google",
+    "apple",
+    "icloud",
+    "subscription",
+    "اشتراك",
+    "anghami",
+    "أنغامي",
+    "openai",
+    "chatgpt"
+   ]
+  },
+  {
+   "category": "فواتير",
+   "keywords": [
+    "installment",
+    "قسط",
+    "اقساط",
+    "أقساط",
+    "تقسيط",
+    "valu",
+    "فاليو",
+    "souhoola",
+    "سهولة",
+    "contact",
+    "كونتكت"
+   ]
+  },
+  {
+   "category": "فواتير",
+   "keywords": [
+    "rent",
+    "إيجار",
+    "ايجار"
+   ]
+  },
+  {
+   "category": "صحة",
+   "keywords": [
+    "pharmacy",
+    "صيدلية",
+    "صيدليات",
+    "hospital",
+    "مستشفى",
+    "clinic",
+    "عيادة",
+    "lab",
+    "معمل",
+    "medical",
+    "دكتور",
+    "طبيب",
+    "العزبي",
+    "el ezaby",
+    "19011"
+   ]
+  },
+  {
+   "category": "تعليم",
+   "keywords": [
+    "school",
+    "مدرسة",
+    "university",
+    "جامعة",
+    "course",
+    "كورس",
+    "udemy",
+    "coursera",
+    "tuition",
+    "دراسية",
+    "كتاب",
+    "book store"
+   ]
+  },
+  {
+   "category": "ترفيه",
+   "keywords": [
+    "cinema",
+    "سينما",
+    "vox",
+    "movie",
+    "game",
+    "playstation",
+    "بلايستيشن",
+    "concert",
+    "حفلة",
+    "tickets",
+    "ترفيه"
+   ]
+  },
+  {
+   "category": "سفر",
+   "keywords": [
+    "flight",
+    "طيران",
+    "hotel",
+    "فندق",
+    "booking.com",
+    "airbnb",
+    "travel",
+    "رحلة",
+    "مصر للطيران",
+    "fly",
+    "airport",
+    "مطار"
+   ]
+  },
+  {
+   "category": "تسوق",
+   "keywords": [
+    "salon",
+    "صالون",
+    "حلاق",
+    "barber",
+    "spa",
+    "cosmetics",
+    "عطور",
+    "perfume",
+    "skincare",
+    "care"
+   ]
+  },
+  {
+   "category": "فواتير",
+   "keywords": [
+    "electricity",
+    "كهرباء",
+    "غاز",
+    "water",
+    "مياه",
+    "فاتورة",
+    "bill",
+    "internet",
+    "adsl",
+    "landline",
+    "تليفون أرضي",
+    "etisalat",
+    "اتصالات",
+    "vodafone",
+    "فودافون",
+    "orange",
+    "اورنج",
+    "أورنج",
+    "we ",
+    "شركة الاتصالات",
+    "المصرية للاتصالات"
+   ]
+  },
+  {
+   "category": "عمل",
+   "keywords": [
+    "office",
+    "مكتب",
+    "شركة",
+    "print",
+    "stationery",
+    "أدوات مكتبية",
+    "business",
+    "copier",
+    "مطبعة"
+   ]
+  },
+  {
+   "category": "تحويلات",
+   "keywords": [
+    "transfer",
+    "تحويل",
+    "instapay",
+    "انستاباي",
+    "إنستاباي",
+    "محفظة"
+   ]
+  }
+ ],
+ "senders": [
+  {
+   "label": "CIB",
+   "method": "كارت",
+   "addresses": [
+    "CIB",
+    "CIBANK",
+    "Commercial International Bank",
+    "البنك التجاري الدولي"
+   ]
+  },
+  {
+   "label": "البنك الأهلي",
+   "method": "كارت",
+   "addresses": [
+    "NBE",
+    "National Bank of Egypt",
+    "البنك الأهلي المصري",
+    "NBEgypt"
+   ]
+  },
+  {
+   "label": "بنك مصر",
+   "method": "كارت",
+   "addresses": [
+    "Banque Misr",
+    "BanqueMisr",
+    "بنك مصر"
+   ]
+  },
+  {
+   "label": "QNB",
+   "method": "كارت",
+   "addresses": [
+    "QNB",
+    "QNB Alahli",
+    "QNBAlahli",
+    "كيو إن بي"
+   ]
+  },
+  {
+   "label": "Alex Bank",
+   "method": "كارت",
+   "addresses": [
+    "AlexBank",
+    "Alex Bank",
+    "Bank of Alexandria",
+    "بنك الإسكندرية"
+   ]
+  },
+  {
+   "label": "HSBC",
+   "method": "كارت",
+   "addresses": [
+    "HSBC",
+    "HSBC Egypt"
+   ]
+  },
+  {
+   "label": "فودافون كاش",
+   "method": "محفظة",
+   "addresses": [
+    "VodafoneCash",
+    "VF-Cash",
+    "Vodafone Cash",
+    "فودافون كاش"
+   ]
+  },
+  {
+   "label": "اتصالات كاش",
+   "method": "محفظة",
+   "addresses": [
+    "EtisalatCash",
+    "Etisalat Cash",
+    "اتصالات كاش"
+   ]
+  },
+  {
+   "label": "أورنج كاش",
+   "method": "محفظة",
+   "addresses": [
+    "OrangeCash",
+    "Orange Cash",
+    "أورنج كاش"
+   ]
+  },
+  {
+   "label": "إنستاباي",
+   "method": "محفظة",
+   "addresses": [
+    "InstaPay",
+    "IPN",
+    "انستاباي",
+    "إنستاباي"
+   ]
+  }
+ ],
+ "bankPatterns": [
+  {
+   "id": "arab-bank",
+   "label": "البنك العربي",
+   "rules": [
+    {
+     "groups": [
+      "amount",
+      "account",
+      "balance"
+     ],
+     "regex": "^\\s*(?:EG\\s+)?(?:EGP\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+سحب\\s+صراف\\s+من\\s+حسابكم\\s*([0-9*]{4,24})\\s*[.،]?\\s*الرصيد\\s*(?:EGP\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*[.]?\\s*$",
+     "direction": "out",
+     "category": "سحب صراف",
+     "kind": "atm_withdrawal",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "payee",
+      "event_time",
+      "reference",
+      "balance"
+     ],
+     "regex": "^\\s*تم\\s+[اإ]ضافة\\s+تحويل\\s+لحظي\\s+بمبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+(?:الى|إلى)\\s+حسابك\\s*([0-9*]{4,24})\\s+من\\s+(.+?)\\s+(?:في|بتاريخ)\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4}\\s+[0-9]{1,2}:[0-9]{2})\\s*[.،]?\\s*(?:برقم|رقم)\\s*مرجعي\\s*([0-9]+)\\s*[.،]?\\s*الرصيد\\s+المتوفر\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?![0-9,]|\\.[0-9])\\s*[.]?\\s*$",
+     "direction": "in",
+     "category": "دخل آخر",
+     "kind": "instant_transfer_credit",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "amount",
+      "event_time",
+      "account",
+      "payee",
+      "reference",
+      "balance"
+     ],
+     "regex": "^\\s*تم\\s+تنفيذ\\s+تحويل\\s+لحظي\\s+بمبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+(?:بتاريخ|في)\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4}\\s+[0-9]{1,2}:[0-9]{2})\\s*[.]?\\s*من\\s+حسابك\\s*([0-9*]{4,24})\\s+(?:الى|إلى)\\s+(.+?)\\s*[.،]?\\s*(?:برقم|رقم)\\s*مرجعي\\s*([0-9]+)\\s*[.،]?\\s*الرصيد\\s+المتوفر\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?![0-9,]|\\.[0-9])\\s*[.]?\\s*$",
+     "direction": "out",
+     "category": "تحويلات",
+     "kind": "instant_transfer_debit",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "amount",
+      "date",
+      "time",
+      "account",
+      "payee",
+      "reference",
+      "balance"
+     ],
+     "regex": "تحويل لحظي بمبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9.,]*).*?(?:بتاريخ|في)\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4})\\s*([0-9]{1,2}:[0-9]{2}).*?(?:من\\s*حسابك|(?:الى|إلى|ل)\\s*حسابك)\\s*(?:المنتهي\\s*بـ?|ينتهي\\s*بـ?)?\\s*([0-9*]{4,16}).*?(?:من|(?:الى|إلى))\\s*([^\\n]+?)\\s*(?:برقم مرجعي|رقم مرجعي)\\s*([0-9]+)(?:.*?الرصيد المتوفر\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9.,]*))?",
+     "direction": "account",
+     "category": "تحويلات",
+     "kind": "transfer",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "amount",
+      "account_out",
+      "date",
+      "balance"
+     ],
+     "regex": "قيد راتب بمبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9.,]*)\\s*لحساب\\s*([0-9*]{4,16})\\s*(?:بتاريخ|في)\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{4})(?:.*?الرصيد المتوفر\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9.,]*))?",
+     "direction": "in",
+     "category": "راتب",
+     "kind": "salary",
+     "cardType": "debit"
+    }
+   ]
+  },
+  {
+   "id": "cib-credit-card",
+   "label": "CIB — كارت ائتمان",
+   "rules": [
+    {
+     "groups": [
+      "card_last4",
+      "wallet",
+      "amount",
+      "merchant",
+      "date",
+      "time",
+      "limit"
+     ],
+     "regex": "credit card\\s+(?:ending\\s+with\\s*#?\\s*|#\\s*)([0-9]{4})\\s+(?:using\\s+([A-Za-z0-9 .]+?)\\s+)?was charged for\\s*(?:EGP)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+at\\s+(.+?)\\s+on\\s+([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})\\s+at\\s+([0-9]{1,2}:[0-9]{2})\\s*\\.?\\s*(?:(?:card\\s+)?available\\s+limit\\s+is|الحد المتاح)\\s*(?:EGP)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?![0-9,]|\\.[0-9])",
+     "direction": "out",
+     "category": "",
+     "kind": "card",
+     "cardType": "credit"
+    }
+   ]
+  },
+  {
+   "id": "cib-arabic",
+   "label": "CIB — الحساب الجاري",
+   "rules": [
+    {
+     "groups": [
+      "amount",
+      "account",
+      "payee",
+      "event_time",
+      "balance"
+     ],
+     "regex": "^\\s*تم\\s+سحب\\s+مبلغ\\s*EGP\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+من\\s+بطاقة\\s+الخصم\\s+المباشر\\s+المنتهية\\s+بـ?\\s*([*0-9]{4,24})\\s+من\\s+(.+?)\\s+في\\s*([0-9]{1,2}/[0-9]{1,2}/(?:[0-9]{4}|[0-9]{2})\\s+[0-9]{1,2}:[0-9]{2})\\s*[،,]?\\s*الرصيد\\s+المتاح\\s*EGP\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)(?![0-9,]|\\.[0-9])",
+     "direction": "out",
+     "category": "سحب صراف",
+     "kind": "cib_atm_withdrawal",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "payee",
+      "reference",
+      "event_time"
+     ],
+     "regex": "^\\s*تم\\s+(?:تنفيذ|إضافة|اضافة)\\s+تحويل\\s+لحظي\\s+بمبلغ\\s*(?:EGP\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جم|ج\\.م)\\s+(?:إلى|الى)\\s+حسابك\\s+المنتهي\\s+بـ?\\s*([*0-9]{4,24})\\s+من\\s+([A-Za-z][A-Za-z .\\x27-]{0,79}?)\\s+برقم\\s+مرجعي\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}_-]{0,63})\\s+بتاريخ\\s*([0-9]{1,2}-[0-9]{1,2}-[0-9]{4}\\s+[0-9]{1,2}:[0-9]{2})(?![0-9])",
+     "direction": "in",
+     "category": "دخل آخر",
+     "kind": "instant_transfer_credit",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "statement_period",
+      "account",
+      "amount",
+      "statement_day",
+      "statement_minimum"
+     ],
+     "regex": "^\\s*كشف\\s+حساب\\s+شهر\\s+([\\p{L}]+\\s+[0-9]{4})\\s+لبطاقتك\\s+الائتمانية\\s+المنتهية\\s+بـ?\\s*#?\\s*([*0-9]{4,16})\\s+هو\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*جم\\s*[،,]?\\s*الحد\\s+الأدنى\\s+للسداد\\s+قبل\\s*([0-9]{1,2}/[0-9]{1,2})\\s+هو\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*جم",
+     "direction": "out",
+     "category": "كشف كارت",
+     "kind": "cib_card_statement",
+     "cardType": "credit"
+    },
+    {
+     "groups": [
+      "account",
+      "amount",
+      "merchant",
+      "reference",
+      "event_time",
+      "balance"
+     ],
+     "regex": "^\\s*تم\\s+تنفيذ\\s+عملية\\s+شراء\\s+لحظي\\s+من\\s+حسابك\\s+المنتهي\\s+بـ?\\s*([*0-9]{4,24})\\s+بمبلغ\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جم|ج\\.م)\\s+من\\s+(.+?)\\s+برقم\\s+مرجعي\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}_-]{0,63})\\s+بتاريخ\\s*([0-9]{1,2}-[0-9]{1,2}-[0-9]{4}\\s+[0-9]{1,2}:[0-9]{2})\\s+الرصيد\\s+المتاح\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جم|ج\\.م)",
+     "direction": "out",
+     "category": "",
+     "kind": "cib_debit_purchase",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "reference",
+      "event_time"
+     ],
+     "regex": "^\\s*تم\\s+تنفيذ\\s+تحويل\\s+لحظي\\s+بمبلغ\\s*(?:EGP\\s*)?([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جم|ج\\.م)\\s+من\\s+حسابك\\s+المنتهي\\s+بـ?\\s*([*0-9]{4,24})\\s+برقم\\s+مرجعي\\s*([\\p{L}\\p{N}][\\p{L}\\p{N}_-]{0,63})\\s+بتاريخ\\s*([0-9]{1,2}-[0-9]{1,2}-[0-9]{4}\\s+[0-9]{1,2}:[0-9]{2})(?![0-9])",
+     "direction": "out",
+     "category": "تحويلات",
+     "kind": "instant_transfer_debit",
+     "cardType": "debit"
+    },
+    {
+     "groups": [
+      "amount",
+      "merchant",
+      "account",
+      "installment_monthly",
+      "installment_count",
+      "installment_due"
+     ],
+     "regex": "^\\s*(?:لقد\\s+)?تم\\s+تقسيط\\s+مبلغ\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جم|ج\\.م)\\s+من\\s+(.+?)\\s+على\\s+بطاقتكم\\s+الائتمانية\\s+المنتهية\\s+بـ?\\s*#?\\s*([*0-9]{4,16})\\s+بقسط\\s+شهري\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جم|ج\\.م)\\s+على\\s*([0-9]{1,3})\\s+(?:شهر(?:\\s*/\\s*[اأ]شهر)?|[اأ]شهر)\\s+على\\s+[اأ]ن\\s+يتم\\s+سداد\\s+[اأ]ول\\s+قسط\\s+يوم\\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{4})",
+     "direction": "out",
+     "category": "تقسيط",
+     "kind": "cib_installment_conversion",
+     "cardType": "credit"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "merchant"
+     ],
+     "regex": "^\\s*(?:لقد\\s+)?تم\\s+رد\\s*EGP\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s+على\\s+بطاقتكم\\s+الائتمانية\\s+المنتهية\\s+بـ?\\s*#?\\s*([*0-9]{4,16})\\s+من\\s+(.+?)(?:\\s*\\.\\s*يرجى\\s+ملاحظة|\\s*$)",
+     "direction": "in",
+     "category": "مرتجع",
+     "kind": "refund",
+     "cardType": "credit"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "payee",
+      "reference",
+      "date",
+      "time"
+     ],
+     "regex": "تم تنفيذ تحويل لحظي بمبلغ\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:EGP|جم|ج\\.م)\\s*إلى حسابك المنتهي بـ\\s*([*0-9]{4,16})\\s*من\\s+([A-Za-z][A-Za-z .\\-]{1,40}?)\\s*برقم مرجعي\\s*([0-9]+)\\s*بتاريخ\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{2,4})\\s*([0-9]{1,2}:[0-9]{2})",
+     "direction": "in",
+     "cardType": "debit",
+     "category": "تحويلات",
+     "kind": "transfer"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "date",
+      "time",
+      "payee",
+      "reference"
+     ],
+     "regex": "تحويل لحظي بمبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9.,]*).*?(?:المنتهي\\s*بـ?|ينتهي\\s*بـ?|ending\\s*(?:with)?\\s*#?)\\s*([*0-9]{4,16}).*?(?:بتاريخ|في)\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{2,4})\\s*([0-9]{1,2}:[0-9]{2}).*?(?:من|(?:الى|إلى|ل))\\s*([^\\n]+?)\\s*(?:برقم مرجعي|رقم مرجعي)\\s*([0-9]+)",
+     "direction": "account",
+     "cardType": "debit",
+     "category": "تحويلات",
+     "kind": "transfer"
+    },
+    {
+     "direction": "account",
+     "cardType": "debit",
+     "category": "تحويلات",
+     "kind": "transfer",
+     "groups": [
+      "amount",
+      "account",
+      "date",
+      "time",
+      "payee",
+      "reference"
+     ],
+     "regex": "تحويل لحظي بمبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9.,]*).*?(?:المنتهي\\s*بـ?|ينتهي\\s*بـ?|ending\\s*(?:with)?\\s*#?)\\s*([*0-9]{4,16}).*?(?:بتاريخ|في)\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{2,4})\\s*([0-9]{1,2}:[0-9]{2}).*?(?:من|(?:الى|إلى))\\s*([^\\n]+?)\\s*(?:برقم مرجعي|رقم مرجعي)\\s*([0-9]+)"
+    },
+    {
+     "groups": [
+      "account",
+      "verb",
+      "amount",
+      "date"
+     ],
+     "regex": "account ending with\\s*#?\\s*([*0-9]{4,16})\\s+is\\s+(debited|credited)\\s+with\\s+amount\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:DR|CR)?\\s+On\\s+([0-9]{1,2}\\s+[A-Za-z]{3,9}\\s+[0-9]{2,4})",
+     "direction": "auto",
+     "cardType": "debit",
+     "category": "تحويلات",
+     "kind": "transfer"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "date"
+     ],
+     "regex": "تم سداد مبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*جم?\\s*فى بطاقتكم الائتمانية المنتهية بـ\\s*([*0-9]{4,16})\\s*(?:بتاريخ|في)\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{2,4})",
+     "direction": "in",
+     "cardType": "credit",
+     "category": "تحويلات",
+     "kind": "card_payment"
+    },
+    {
+     "groups": [
+      "payee",
+      "amount",
+      "account",
+      "reference",
+      "date",
+      "time"
+     ],
+     "regex": "^\\s*(?:يرجى العلم (?:انه|أنه)\\s*)?تم تنفيذ معاملة استرداد نقدي من خلال شبكة المدفوعات اللحظية من التاجر\\s+(.+?)\\s+بمبلغ\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:جم|ج\\.م|EGP)\\s*إلى حسابك المنتهي بـ\\s*([*0-9]{4,24})\\s*برقم مرجعي\\s*([0-9A-Za-z]+)\\s*بتاريخ\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{2,4})\\s*([0-9]{1,2}:[0-9]{2})",
+     "direction": "in",
+     "cardType": "debit",
+     "category": "مرتجع",
+     "kind": "refund"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "merchant",
+      "date",
+      "time",
+      "balance"
+     ],
+     "regex": "^\\s*تم خصم مبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*من بطاقة الخصم المباشر المنتهية بـ\\s*([*0-9]{4,24})\\s*عند\\s*(.+?)\\s*في\\s*([0-9]{1,2}/[0-9]{1,2}/[0-9]{2,4})\\s*([0-9]{1,2}:[0-9]{2})\\s*[،,]?\\s*الرصيد المتاح\\s*(?:EGP|جم)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)",
+     "direction": "out",
+     "cardType": "debit",
+     "kind": "card"
+    },
+    {
+     "groups": [
+      "amount",
+      "account",
+      "date",
+      "time",
+      "payee",
+      "reference"
+     ],
+     "regex": "^\\s*(?:يرجى العلم (?:أنه|انه)\\s*)?تم خصم مبلغ\\s*(?:EGP|جم|ج\\.م)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*من حساب\\s*([*0-9]{4,24})\\s*عبر شبكة المدفوعات اللحظية.*?بتاريخ\\s*([0-9]{1,2}[-/.][0-9]{1,2}[-/.][0-9]{2,4})\\s*([0-9]{1,2}:[0-9]{2})\\s*إلى\\s*(.+?)\\s*برقم مرجعي\\s*([0-9A-Za-z]+)",
+     "direction": "out",
+     "cardType": "debit",
+     "category": "تحويلات",
+     "kind": "instant_transfer_debit"
+    },
+    {
+     "groups": [
+      "merchant",
+      "amount",
+      "account",
+      "limit"
+     ],
+     "regex": "^\\s*تم اضافة المعاملة من\\s+([A-Za-z0-9 ]*ATM[A-Za-z0-9 ]*?)\\s+بقيمة\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:EGP|جم|ج\\.م)\\s*إلى بطاقتك المنتهية بـ\\s*([*0-9]{4,24})\\s*[.،,]?\\s*الرصيد المتاح\\s*(?:EGP|جم)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)",
+     "direction": "out",
+     "cardType": "credit",
+     "category": "سحب نقدي",
+     "kind": "card"
+    },
+    {
+     "groups": [
+      "merchant",
+      "amount",
+      "account",
+      "limit"
+     ],
+     "regex": "^\\s*تم اضافة المعاملة من\\s+(.+?)\\s+بقيمة\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)\\s*(?:EGP|جم|ج\\.م)\\s*إلى بطاقتك المنتهية بـ\\s*([*0-9]{4,24})\\s*[.،,]?\\s*الرصيد المتاح\\s*(?:EGP|جم)?\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)",
+     "direction": "out",
+     "cardType": "credit",
+     "kind": "card"
+    }
+   ]
+  }
+ ],
+ "billers": [
+  {
+   "token": "WE",
+   "name": "WE — إنترنت أرضي",
+   "category": "فواتير",
+   "subcategory": "موبايل وإنترنت"
+  },
+  {
+   "token": "VODAFONE",
+   "name": "فودافون",
+   "category": "فواتير",
+   "subcategory": "موبايل وإنترنت"
+  },
+  {
+   "token": "ORANGE",
+   "name": "أورنج",
+   "category": "فواتير",
+   "subcategory": "موبايل وإنترنت"
+  },
+  {
+   "token": "ETISALAT",
+   "name": "اتصالات",
+   "category": "فواتير",
+   "subcategory": "موبايل وإنترنت"
+  },
+  {
+   "token": "GAS",
+   "name": "غاز",
+   "category": "فواتير",
+   "subcategory": "كهرباء ومياه وغاز"
+  },
+  {
+   "token": "WATER",
+   "name": "مياه",
+   "category": "فواتير",
+   "subcategory": "كهرباء ومياه وغاز"
+  },
+  {
+   "token": "ELEC",
+   "name": "كهرباء",
+   "category": "فواتير",
+   "subcategory": "كهرباء ومياه وغاز"
+  }
+ ],
+ "aggregators": [
+  {
+   "token": "FAWRY",
+   "name": "فوري"
+  },
+  {
+   "token": "MASARY",
+   "name": "مصاري"
+  },
+  {
+   "token": "AMAN",
+   "name": "أمان"
+  },
+  {
+   "token": "BEE",
+   "name": "بي"
+  },
+  {
+   "token": "MEEZA",
+   "name": "ميزة"
+  }
+ ],
+ "merchants": [
+  {
+   "token": "karmelsham",
+   "name": "كرم الشام مصر",
+   "category": "اكل",
+   "subcategory": "أكل في المطعم"
+  },
+  {
+   "token": "talabat",
+   "name": "طلبات",
+   "category": "اكل",
+   "subcategory": "توصيل أكل"
+  },
+  {
+   "token": "elmenus",
+   "name": "المنيوز",
+   "category": "اكل",
+   "subcategory": "توصيل أكل"
+  },
+  {
+   "token": "breadfast",
+   "name": "بريدفاست",
+   "category": "بقالة",
+   "subcategory": "سوبرماركت"
+  },
+  {
+   "token": "instashop",
+   "name": "إنستاشوب",
+   "category": "بقالة",
+   "subcategory": "سوبرماركت"
+  },
+  {
+   "token": "uber",
+   "name": "أوبر",
+   "category": "مواصلات",
+   "subcategory": "تاكسي وتطبيقات"
+  },
+  {
+   "token": "careem",
+   "name": "كريم",
+   "category": "مواصلات",
+   "subcategory": "تاكسي وتطبيقات"
+  }
+ ],
+ "noisePatterns": [
+  "https?://\\S+",
+  "^\\s*يرجى العلم (?:انه|أنه|ان|أن)\\s*",
+  "للمزيد[^\\n]*$",
+  "برجاء الاتصال[^\\n]*$",
+  "للاستفسار[^\\n]*$"
+ ],
+ "hotlines": [
+  {
+   "number": "19666",
+   "pattern": "cib-arabic",
+   "label": "CIB"
+  },
+  {
+   "number": "19623",
+   "pattern": "cib-arabic",
+   "label": "CIB"
+  },
+  {
+   "number": "19555",
+   "pattern": "arab-bank",
+   "label": "البنك العربي"
+  }
+ ]
+}

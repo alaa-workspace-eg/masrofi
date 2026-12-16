@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/card_name_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_input"
+        android:hint="@string/card_name_hint"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/card_limit_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/card_limit_hint"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/card_start_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/start_day_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/card_closing_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/closing_day_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/card_due_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/due_day_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+</LinearLayout>

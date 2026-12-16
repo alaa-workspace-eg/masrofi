@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layoutDirection="rtl"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <EditText
+        android:id="@+id/inst_name_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_input"
+        android:hint="@string/installment_name_hint"
+        android:importantForAutofill="no"
+        android:inputType="text"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/inst_total_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/installment_total_hint"
+        android:importantForAutofill="no"
+        android:inputType="numberDecimal"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/inst_count_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/installment_count_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/inst_day_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/installment_day_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <EditText
+        android:id="@+id/inst_remind_input"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_input"
+        android:hint="@string/remind_days_hint"
+        android:importantForAutofill="no"
+        android:inputType="number"
+        android:maxLines="1"
+        android:padding="14dp"
+        android:textColor="@color/ink_text"
+        android:textColorHint="@color/muted"
+        android:textSize="15sp" />
+
+    <TextView
+        android:id="@+id/inst_preview"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:textColor="@color/ink_text"
+        android:textSize="13sp" />
+</LinearLayout>

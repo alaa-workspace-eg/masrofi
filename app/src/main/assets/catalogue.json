@@ -1,0 +1,672 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "streaming",
+      "name": "بث ومسلسلات",
+      "items": [
+        {
+          "name": "Netflix",
+          "abbr": "NE",
+          "logo": "logo_netflix",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Shahid",
+          "abbr": "SH",
+          "logo": "logo_shahid",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Watch It",
+          "abbr": "WI",
+          "cycle": "monthly",
+          "logo": "logo_watchit"
+        },
+        {
+          "name": "OSN+",
+          "abbr": "OSN",
+          "cycle": "monthly",
+          "logo": "logo_osnplus"
+        },
+        {
+          "name": "Viu",
+          "abbr": "VI",
+          "logo": "logo_viu",
+          "cycle": "monthly"
+        },
+        {
+          "name": "StarzPlay",
+          "abbr": "SP",
+          "logo": "logo_starzplay",
+          "cycle": "monthly"
+        },
+        {
+          "name": "TOD",
+          "abbr": "TO",
+          "cycle": "monthly",
+          "logo": "logo_tod"
+        },
+        {
+          "name": "Disney+",
+          "abbr": "D+",
+          "logo": "logo_disneyplus",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Apple TV",
+          "abbr": "TV",
+          "logo": "logo_appletv",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Amazon Prime Video",
+          "abbr": "AP",
+          "logo": "logo_primevideo",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Jawwy TV",
+          "abbr": "JT",
+          "cycle": "monthly"
+        }
+      ]
+    },
+    {
+      "id": "music",
+      "name": "موسيقى وصوتيات",
+      "items": [
+        {
+          "name": "YouTube Premium",
+          "abbr": "YT",
+          "logo": "logo_youtube",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Spotify",
+          "abbr": "SP",
+          "logo": "logo_spotify",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Anghami",
+          "abbr": "AN",
+          "cycle": "monthly",
+          "logo": "logo_anghami"
+        },
+        {
+          "name": "Apple Music",
+          "abbr": "AM",
+          "cycle": "monthly",
+          "logo": "logo_applemusic"
+        },
+        {
+          "name": "YouTube Music",
+          "abbr": "YT",
+          "cycle": "monthly",
+          "logo": "logo_youtubemusic"
+        },
+        {
+          "name": "SoundCloud",
+          "abbr": "SO",
+          "cycle": "monthly",
+          "logo": "logo_soundcloud"
+        },
+        {
+          "name": "Amazon Music",
+          "abbr": "AMu",
+          "cycle": "monthly",
+          "logo": "logo_amazonmusic"
+        },
+        {
+          "name": "Deezer",
+          "abbr": "DE",
+          "cycle": "monthly",
+          "logo": "logo_deezer"
+        },
+        {
+          "name": "Tidal",
+          "abbr": "TI",
+          "cycle": "monthly",
+          "logo": "logo_tidal"
+        },
+        {
+          "name": "Audible",
+          "abbr": "AU",
+          "cycle": "monthly",
+          "logo": "logo_audible"
+        },
+        {
+          "name": "Storytel",
+          "abbr": "ST",
+          "cycle": "monthly",
+          "logo": "logo_storytel"
+        },
+        {
+          "name": "كتاب صوتي",
+          "abbr": "كت",
+          "cycle": "monthly"
+        }
+      ]
+    },
+    {
+      "id": "sport",
+      "name": "رياضة",
+      "items": [
+        {
+          "name": "beIN Sports",
+          "abbr": "BS",
+          "cycle": "monthly",
+          "logo": "logo_bein"
+        },
+        {
+          "name": "DAZN",
+          "abbr": "DA",
+          "cycle": "monthly",
+          "logo": "logo_dazn"
+        },
+        {
+          "name": "ESPN+",
+          "abbr": "ES+",
+          "cycle": "monthly",
+          "logo": "logo_espn"
+        },
+        {
+          "name": "NBA League Pass",
+          "abbr": "NBA",
+          "cycle": "monthly",
+          "logo": "logo_nba"
+        },
+        {
+          "name": "اشتراك صالة الرياضة",
+          "abbr": "ريا",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Peloton",
+          "abbr": "PE",
+          "cycle": "monthly",
+          "logo": "logo_peloton"
+        },
+        {
+          "name": "Fitbit Premium",
+          "abbr": "FP",
+          "cycle": "monthly",
+          "logo": "logo_fitbit"
+        },
+        {
+          "name": "Strava",
+          "abbr": "ST",
+          "cycle": "monthly",
+          "logo": "logo_strava"
+        },
+        {
+          "name": "نادي",
+          "abbr": "ن",
+          "cycle": "monthly"
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "ذكاء وأدوات",
+      "items": [
+        {
+          "name": "ChatGPT Plus",
+          "abbr": "GPT",
+          "cycle": "monthly",
+          "logo": "logo_chatgpt"
+        },
+        {
+          "name": "Claude Pro",
+          "abbr": "Cl",
+          "cycle": "monthly",
+          "logo": "logo_claude"
+        },
+        {
+          "name": "Gemini Advanced",
+          "abbr": "Ge",
+          "cycle": "monthly",
+          "logo": "logo_gemini"
+        },
+        {
+          "name": "Midjourney",
+          "abbr": "MI",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Perplexity",
+          "abbr": "PE",
+          "cycle": "monthly",
+          "logo": "logo_perplexity"
+        },
+        {
+          "name": "Adobe CC",
+          "abbr": "Cc",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Canva Pro",
+          "abbr": "Cv",
+          "cycle": "monthly",
+          "logo": "logo_canva"
+        },
+        {
+          "name": "GitHub Copilot",
+          "abbr": "GH",
+          "cycle": "monthly",
+          "logo": "logo_githubcopilot"
+        },
+        {
+          "name": "Grammarly",
+          "abbr": "GR",
+          "cycle": "monthly",
+          "logo": "logo_grammarly"
+        },
+        {
+          "name": "Microsoft 365",
+          "abbr": "M365",
+          "cycle": "monthly",
+          "logo": "logo_microsoft365"
+        },
+        {
+          "name": "Notion",
+          "abbr": "NO",
+          "cycle": "monthly",
+          "logo": "logo_notion"
+        },
+        {
+          "name": "Figma",
+          "abbr": "FI",
+          "cycle": "monthly",
+          "logo": "logo_figma"
+        }
+      ]
+    },
+    {
+      "id": "storage",
+      "name": "تخزين وحماية وأدوات",
+      "items": [
+        {
+          "name": "Google One",
+          "abbr": "G1",
+          "cycle": "monthly",
+          "logo": "logo_googleone"
+        },
+        {
+          "name": "iCloud",
+          "abbr": "IC",
+          "cycle": "monthly"
+        },
+        {
+          "name": "OneDrive",
+          "abbr": "ON",
+          "cycle": "monthly",
+          "logo": "logo_onedrive"
+        },
+        {
+          "name": "Dropbox",
+          "abbr": "DR",
+          "cycle": "monthly",
+          "logo": "logo_dropbox"
+        },
+        {
+          "name": "pCloud",
+          "abbr": "PC",
+          "cycle": "monthly",
+          "logo": "logo_pcloud"
+        },
+        {
+          "name": "MEGA",
+          "abbr": "ME",
+          "cycle": "monthly",
+          "logo": "logo_mega"
+        },
+        {
+          "name": "Proton",
+          "abbr": "PR",
+          "cycle": "monthly",
+          "logo": "logo_proton"
+        },
+        {
+          "name": "1Password",
+          "abbr": "1",
+          "cycle": "monthly",
+          "logo": "logo_onepassword"
+        },
+        {
+          "name": "NordVPN",
+          "abbr": "NO",
+          "cycle": "monthly",
+          "logo": "logo_nordvpn"
+        },
+        {
+          "name": "Surfshark",
+          "abbr": "SU",
+          "cycle": "monthly",
+          "logo": "logo_surfshark"
+        },
+        {
+          "name": "ExpressVPN",
+          "abbr": "EX",
+          "cycle": "monthly",
+          "logo": "logo_expressvpn"
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "name": "ألعاب",
+      "items": [
+        {
+          "name": "Steam",
+          "abbr": "ST",
+          "cycle": "monthly",
+          "logo": "logo_steam"
+        },
+        {
+          "name": "PlayStation Plus",
+          "abbr": "PS",
+          "cycle": "monthly",
+          "logo": "logo_playstation"
+        },
+        {
+          "name": "Xbox Game Pass",
+          "abbr": "XG",
+          "cycle": "monthly",
+          "logo": "logo_xbox"
+        },
+        {
+          "name": "Nintendo Online",
+          "abbr": "NO",
+          "cycle": "monthly",
+          "logo": "logo_nintendo"
+        },
+        {
+          "name": "Roblox",
+          "abbr": "RO",
+          "cycle": "monthly",
+          "logo": "logo_roblox"
+        },
+        {
+          "name": "Ubisoft+",
+          "abbr": "U+",
+          "cycle": "monthly"
+        },
+        {
+          "name": "EA Play",
+          "abbr": "EA",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Epic Games",
+          "abbr": "EG",
+          "cycle": "monthly",
+          "logo": "logo_epicgames"
+        },
+        {
+          "name": "Twitch",
+          "abbr": "TW",
+          "cycle": "monthly",
+          "logo": "logo_twitch"
+        },
+        {
+          "name": "Discord Nitro",
+          "abbr": "DN",
+          "cycle": "monthly",
+          "logo": "logo_discord"
+        }
+      ]
+    },
+    {
+      "id": "education",
+      "name": "تعليم",
+      "items": [
+        {
+          "name": "Coursera",
+          "abbr": "CO",
+          "cycle": "monthly",
+          "logo": "logo_coursera"
+        },
+        {
+          "name": "Udemy",
+          "abbr": "UD",
+          "cycle": "monthly",
+          "logo": "logo_udemy"
+        },
+        {
+          "name": "Skillshare",
+          "abbr": "SK",
+          "cycle": "monthly",
+          "logo": "logo_skillshare"
+        },
+        {
+          "name": "Duolingo",
+          "abbr": "DU",
+          "cycle": "monthly",
+          "logo": "logo_duolingo"
+        },
+        {
+          "name": "almentor",
+          "abbr": "AL",
+          "cycle": "monthly",
+          "logo": "logo_almentor"
+        },
+        {
+          "name": "DataCamp",
+          "abbr": "DA",
+          "cycle": "monthly",
+          "logo": "logo_datacamp"
+        },
+        {
+          "name": "Domestika",
+          "abbr": "DO",
+          "cycle": "monthly",
+          "logo": "logo_domestika"
+        },
+        {
+          "name": "MasterClass",
+          "abbr": "MA",
+          "cycle": "monthly",
+          "logo": "logo_masterclass"
+        },
+        {
+          "name": "دورة تدريبية",
+          "abbr": "دو",
+          "cycle": "monthly"
+        },
+        {
+          "name": "مصروفات مدارس",
+          "abbr": "مدر",
+          "cycle": "monthly"
+        },
+        {
+          "name": "نون أكاديمي",
+          "abbr": "نون",
+          "cycle": "monthly",
+          "logo": "logo_noonacademy"
+        }
+      ]
+    },
+    {
+      "id": "delivery",
+      "name": "توصيل وتسوق",
+      "items": [
+        {
+          "name": "Talabat Pro",
+          "abbr": "TP",
+          "cycle": "monthly",
+          "logo": "logo_talabat"
+        },
+        {
+          "name": "noon VIP",
+          "abbr": "nV",
+          "cycle": "monthly",
+          "logo": "logo_noon"
+        },
+        {
+          "name": "Amazon Prime",
+          "abbr": "APr",
+          "cycle": "monthly",
+          "logo": "logo_amazonprime"
+        },
+        {
+          "name": "Careem Plus",
+          "abbr": "CP",
+          "cycle": "monthly",
+          "logo": "logo_careem"
+        },
+        {
+          "name": "Uber One",
+          "abbr": "U1",
+          "cycle": "monthly",
+          "logo": "logo_uber"
+        },
+        {
+          "name": "HungerStation",
+          "abbr": "HU",
+          "cycle": "monthly",
+          "logo": "logo_hungerstation"
+        },
+        {
+          "name": "Breadfast",
+          "abbr": "BR",
+          "cycle": "monthly",
+          "logo": "logo_breadfast"
+        },
+        {
+          "name": "Rabbit",
+          "abbr": "RA",
+          "cycle": "monthly"
+        },
+        {
+          "name": "Jumia",
+          "abbr": "JU",
+          "cycle": "monthly",
+          "logo": "logo_jumia"
+        },
+        {
+          "name": "InstaShop",
+          "abbr": "IN",
+          "cycle": "monthly",
+          "logo": "logo_instashop"
+        }
+      ]
+    },
+    {
+      "id": "telecom",
+      "name": "اتصالات وإنترنت",
+      "items": [
+        {
+          "name": "WE",
+          "abbr": "WE",
+          "cycle": "monthly",
+          "logo": "logo_we"
+        },
+        {
+          "name": "Etisalat",
+          "abbr": "ET",
+          "cycle": "monthly",
+          "logo": "logo_etisalat"
+        },
+        {
+          "name": "Orange",
+          "abbr": "OR",
+          "cycle": "monthly",
+          "logo": "logo_orangecash"
+        },
+        {
+          "name": "Vodafone",
+          "abbr": "VO",
+          "cycle": "monthly",
+          "logo": "logo_vodafonecash"
+        },
+        {
+          "name": "Ooredoo",
+          "abbr": "OO",
+          "cycle": "monthly",
+          "logo": "logo_ooredoo"
+        },
+        {
+          "name": "Zain",
+          "abbr": "ZA",
+          "cycle": "monthly",
+          "logo": "logo_zain"
+        },
+        {
+          "name": "Mobily",
+          "abbr": "MO",
+          "cycle": "monthly",
+          "logo": "logo_mobily"
+        },
+        {
+          "name": "STC",
+          "abbr": "ST",
+          "cycle": "monthly",
+          "logo": "logo_stc"
+        },
+        {
+          "name": "du",
+          "abbr": "DU",
+          "cycle": "monthly"
+        },
+        {
+          "name": "باقة هاتف",
+          "abbr": "هـ",
+          "cycle": "monthly"
+        },
+        {
+          "name": "إنترنت المنزل",
+          "abbr": "نت",
+          "cycle": "monthly"
+        }
+      ]
+    },
+    {
+      "id": "home",
+      "name": "خدمات المنزل",
+      "items": [
+        {
+          "name": "إيجار",
+          "abbr": "إ",
+          "cycle": "monthly"
+        },
+        {
+          "name": "غاز",
+          "abbr": "غ",
+          "cycle": "monthly"
+        },
+        {
+          "name": "مياه",
+          "abbr": "م",
+          "cycle": "monthly"
+        },
+        {
+          "name": "كهرباء",
+          "abbr": "ك",
+          "cycle": "monthly"
+        },
+        {
+          "name": "خادمة/عاملة",
+          "abbr": "خد",
+          "cycle": "monthly"
+        },
+        {
+          "name": "اشتراك عمارة",
+          "abbr": "عق",
+          "cycle": "monthly"
+        },
+        {
+          "name": "تأمين",
+          "abbr": "ت",
+          "cycle": "monthly"
+        },
+        {
+          "name": "صيانة",
+          "abbr": "ص",
+          "cycle": "monthly"
+        }
+      ]
+    }
+  ]
+}

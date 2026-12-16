@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_SMS" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/AppTheme">
+
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:theme="@style/AppTheme.NoBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+
+        <activity
+            android:name=".AddAccountActivity"
+            android:exported="false"
+            android:parentActivityName=".AccountsActivity" />
+
+        <activity
+            android:name=".AddActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ScanActivity"
+            android:exported="false"
+            android:label="@string/scan_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".CycleActivity"
+            android:exported="false"
+            android:label="@string/cycle_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ReceiptsActivity"
+            android:exported="false"
+            android:label="@string/receipts_title"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
+            android:name=".HarvestActivity"
+            android:exported="false"
+            android:label="@string/harvest_title"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
+            android:name=".ReportScheduleActivity"
+            android:exported="false"
+            android:label="مواعيد التقرير"
+            android:parentActivityName=".HarvestActivity" />
+
+        <activity
+            android:name=".CalendarActivity"
+            android:exported="false"
+            android:label="@string/calendar_title"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
+            android:name=".RoscaActivity"
+            android:exported="false"
+            android:label="@string/rosca_title"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
+            android:name=".LoansActivity"
+            android:exported="false"
+            android:label="@string/loans_title"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
+            android:name=".BackupActivity"
+            android:exported="false"
+            android:label="@string/backup_title"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
+            android:name=".UnreadableActivity"
+            android:exported="false"
+            android:label="@string/unreadable_title"
+            android:parentActivityName=".SettingsActivity" />
+
+        <activity
+            android:name=".ReminderActivity"
+            android:exported="false"
+            android:label="@string/reminder_title"
+            android:parentActivityName=".SettingsActivity" />
+
+        <activity
+            android:name=".CashCountActivity"
+            android:exported="false"
+            android:label="@string/cash_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".ReadBankSmsActivity"
+            android:exported="false"
+            android:label="@string/read_sms_title"
+            android:windowSoftInputMode="adjustResize"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".CategoryActivity"
+            android:exported="false"
+            android:label="@string/categories_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".RecurringActivity"
+            android:exported="false"
+            android:label="@string/recurring_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".InstallmentsActivity"
+            android:exported="false"
+            android:label="@string/installments_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".InstallmentDetailActivity"
+            android:exported="false"
+            android:label="@string/installments_title"
+            android:parentActivityName=".InstallmentsActivity" />
+
+        <activity
+            android:name=".CardActivity"
+            android:exported="false"
+            android:label="@string/cards_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".CardDetailActivity"
+            android:exported="false"
+            android:label="@string/cards_title"
+            android:parentActivityName=".CardActivity" />
+
+        <activity
+            android:name=".SubscriptionsActivity"
+            android:exported="false"
+            android:label="@string/subs_title"
+            android:parentActivityName=".InstallmentsActivity" />
+
+        <activity
+            android:name=".SubscriptionPickerActivity"
+            android:exported="false"
+            android:label="@string/new_subscription"
+            android:parentActivityName=".SubscriptionsActivity" />
+
+        <activity
+            android:name=".PlanFormActivity"
+            android:exported="false"
+            android:label="@string/new_subscription"
+            android:parentActivityName=".SubscriptionsActivity" />
+
+        <activity
+            android:name=".AccountsActivity"
+            android:exported="false"
+            android:label="@string/accounts_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".IncomeActivity"
+            android:exported="false"
+            android:label="@string/income_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".PaymentsActivity"
+            android:exported="false"
+            android:label="@string/pay_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".TransactionsActivity"
+            android:exported="false"
+            android:label="@string/tx_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".LibraryActivity"
+            android:exported="false"
+            android:label="@string/library_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".PlanActivity"
+            android:exported="false"
+            android:label="@string/plan_title"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
+            android:name=".GoalFormActivity"
+            android:exported="false"
+            android:label="@string/goal_form_title"
+            android:parentActivityName=".PlanActivity" />
+
+        <activity
+            android:name=".SmsSettingsActivity"
+            android:exported="false"
+            android:label="@string/sms_settings_title"
+            android:parentActivityName=".MainActivity" />
+
+        <provider
+            android:name=".ReportFiles"
+            android:authorities="eg.alaa.masareefy.reports"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
+        <receiver
+            android:name=".NotifyReceiver"
+            android:exported="false" />
+
+        <!-- A reboot or an update clears every alarm; this puts them back. -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".SmsReceiver"
+            android:exported="true">
+            <intent-filter android:priority="999">
+                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

@@ -1,0 +1,133 @@
+name: emulator-test
+
+on:
+  push:
+    branches: [ main, next ]
+    paths:
+      - 'app/**'
+      - 'scripts/**'
+      - '.github/workflows/emulator.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: emulator-main
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    # The suite outgrew a single 45-minute window: it stopped at the goals block and everything
+    # after it — accounts, payments, income, settings, backup — was never driven at all. Two
+    # phases on two runners prove the whole app in one wall-clock window instead of one and a bit.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - phase: core
+            script: scripts/emulator-test.sh
+            branch: emulator
+            bars: "yes"
+          - phase: tail
+            script: scripts/emulator-test-tail.sh
+            branch: emulator-tail
+            bars: "no"
+    name: emulator (${{ matrix.phase }})
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Toolchain
+        run: |
+          set -e
+          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle.zip -d "$HOME"
+          echo "$HOME/gradle-8.7/bin" >> "$GITHUB_PATH"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/emulator" >> "$GITHUB_PATH"
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SM" ]; then
+            yes | "$SM" --licenses > /dev/null 2>&1 || true
+            "$SM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon --console=plain
+
+      - name: Boot an emulator (explicit, time-boxed)
+        run: |
+          set +e
+          mkdir -p out
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          CT=$(ls -d "$SDK"/cmdline-tools/*/ 2>/dev/null | head -1)
+          {
+            echo "sdk=$SDK"
+            echo "cmdline-tools=$CT"
+            echo "kvm=$(ls -l /dev/kvm 2>&1)"
+            echo "kvm_rw=$(test -r /dev/kvm && test -w /dev/kvm && echo yes || echo no)"
+            echo "vmx=$(grep -c -E 'vmx|svm' /proc/cpuinfo)"
+          } | tee out/diagnostics.txt
+          echo "=== installing emulator + system image"
+          yes | "$CT/bin/sdkmanager" "platform-tools" "emulator" "system-images;android-30;default;x86_64" > out/sdkmanager.log 2>&1
+          tail -5 out/sdkmanager.log
+          echo "=== creating AVD"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$CT/bin/avdmanager" create avd -n test -k "system-images;android-30;default;x86_64" -d pixel_5 --force >> out/sdkmanager.log 2>&1
+          echo "avd_exit=$?" | tee -a out/diagnostics.txt
+          ls -l "$ANDROID_AVD_HOME" | tee -a out/diagnostics.txt
+          "$CT/bin/avdmanager" list avd | head -20 | tee -a out/diagnostics.txt
+          echo "=== fixing kvm permissions"
+          sudo chmod 666 /dev/kvm 2>&1 | tee -a out/diagnostics.txt
+          echo "kvm_rw_after=$(test -r /dev/kvm && test -w /dev/kvm && echo yes || echo no)" | tee -a out/diagnostics.txt
+          echo "=== booting"
+          "$SDK/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -memory 2048 -cores 2 -gpu swiftshader_indirect > out/emulator.log 2>&1 &
+          timeout 60 adb wait-for-device
+          for i in $(seq 1 60); do
+            b=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            echo "boot[$i]=$b" | tee -a out/diagnostics.txt
+            [ "$b" = "1" ] && break
+            sleep 5
+          done
+          timeout 20 adb shell input keyevent 82
+          echo "=== devices"; timeout 20 adb devices | tee -a out/diagnostics.txt
+          which adb | tee -a out/diagnostics.txt
+          BOOTED=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+          echo "booted=$BOOTED" | tee -a out/diagnostics.txt
+          if [ "$BOOTED" != "1" ]; then echo "BOOT FAILED - emulator never came up" | tee -a out/diagnostics.txt; exit 1; fi
+
+      - name: Bar direction on every screen
+        if: matrix.bars == 'yes'
+        continue-on-error: true
+        run: timeout 600 bash scripts/bar-check.sh
+
+      - name: Drive the app
+        continue-on-error: true
+        run: timeout 3450 bash ${{ matrix.script }}
+
+      - name: Publish screenshots and report
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cd /tmp/pub
+          cp -r "$GITHUB_WORKSPACE"/out/* . 2>/dev/null || echo "no out dir" > report.txt
+          timeout 20 adb logcat -d > logcat.txt 2>/dev/null || echo "no logcat" > logcat.txt
+          git init -q .
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git checkout -q -b ${{ matrix.branch }}
+          git add -A
+          git commit -q -m "emulator run $GITHUB_RUN_NUMBER ($GITHUB_SHA)"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ${{ matrix.branch }}

@@ -1,0 +1,12 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Device-owner setup used only for that owner's local build.
+/app/src/main/assets/starter-accounts.json
