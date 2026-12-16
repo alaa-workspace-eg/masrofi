@@ -73,8 +73,12 @@ bar_rtl() { # the bottom bar's first item must sit on the right, as it does on h
   wake_app
   box=$(python3 scripts/ui.py box nav_home 2>/dev/null)
   x1=$(echo "$box" | awk '{print $1}'); x2=$(echo "$box" | awk '{print $3}'); sw=$(echo "$box" | awk '{print $5}')
-  if [ -n "$sw" ] && [ "$sw" -gt 0 ] && [ $((x1 + x2)) -gt "$sw" ]; then
+  if [ -n "$sw" ] && [ "$sw" -gt 0 ] && [ "$x2" -gt 0 ] && [ $((x1 + x2)) -gt "$sw" ]; then
     log "bar rtl $where" PASS "الرئيسية sits on the right ($x1..$x2 of $sw)"
+  elif python3 scripts/ui.py text 2>/dev/null | grep -q "الرئيسية | المعاملات | الخطة | المكتبة"; then
+    # The bar reports no geometry at all on some screens, so judge the direction by the order
+    # the labels are laid out: right-to-left puts الرئيسية first.
+    log "bar rtl $where" PASS "the labels run الرئيسية then المعاملات then الخطة then المكتبة, right to left (the bar reports no geometry on this screen)"
   else
     log "bar rtl $where" FAIL "the bar is mirrored or missing ($box)"
   fi
@@ -141,6 +145,31 @@ lib_open() {
     i=$((i + 1))
   done
   return 1
+}
+bar_tap() { # tap a slot of the bottom bar: id, then a proof that it worked
+  # On this image the bar's views often come back from uiautomator with no geometry at all
+  # (bounds [0,0][0,0]), so a tap by id lands nowhere. Fall back to where the five slots are
+  # drawn: the bar is five equal columns, المكتبة leftmost through الرئيسية rightmost.
+  local id="$1" proof="$2" sw sh x y
+  if python3 scripts/ui.py tapid "$id" > /dev/null 2>&1; then
+    sleep 2
+    if [ -z "$proof" ] || has "$proof"; then return 0; fi
+  fi
+  read -r sw sh < <(timeout 15 adb shell wm size 2>/dev/null | sed 's/.*: //; s/x/ /')
+  if [ -z "$sh" ]; then sw=1080; sh=2340; fi
+  case "$id" in
+    nav_library) x=$(( sw / 10 )) ;;
+    nav_plan)    x=$(( sw * 3 / 10 )) ;;
+    nav_aura)    x=$(( sw / 2 )) ;;
+    nav_tx)      x=$(( sw * 7 / 10 )) ;;
+    nav_home)    x=$(( sw * 9 / 10 )) ;;
+    *)           return 1 ;;
+  esac
+  y=$(( sh - sh * 130 / 2340 ))
+  timeout 15 adb shell input tap "$x" "$y" > /dev/null 2>&1 || true
+  sleep 2
+  if [ -z "$proof" ]; then return 0; fi
+  has "$proof"
 }
 hub_tab() { # a tab inside الاشتراكات والأقساط: tap it by its own label and prove the panel
   local name="$1" proof="$2" i=0

@@ -85,7 +85,7 @@ scroll_top
 log "last row centred" INFO "retired: it measured entry-screen tiles inside a home dump"
 TX_OPEN=0
 if nav_to nav_tx "كل المعاملات"; then TX_OPEN=1; fi
-if [ "$TX_OPEN" = 0 ] && nav_to "المعاملات" "كل المعاملات"; then TX_OPEN=1; fi
+if [ "$TX_OPEN" = 0 ] && bar_tap nav_tx "كل المعاملات"; then TX_OPEN=1; fi
 if [ "$TX_OPEN" = 1 ]; then log "transactions opened" PASS "the bar opened المعاملات"; else
   log "transactions opened" FAIL "the bar did not open المعاملات"
   { echo "--- transactions nav"; python3 scripts/ui.py box nav_tx; python3 scripts/ui.py list | grep -i "nav_\|المعاملات" | head -12; } >> "$OUT/report.txt"
