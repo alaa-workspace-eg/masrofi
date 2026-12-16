@@ -8,9 +8,17 @@ on:
       - 'scripts/**'
       - '.github/workflows/emulator.yml'
   workflow_dispatch:
+    inputs:
+      variant:
+        description: 'Which build to prove on the device'
+        type: choice
+        options: [ debug, release ]
+        default: debug
 
 concurrency:
-  group: emulator-main
+  # The debug and release proofs write to different branches, so they may run side by side;
+  # two runs of the same variant still cancel each other rather than queue up.
+  group: emulator-main-${{ inputs.variant || 'debug' }}
   cancel-in-progress: true
 
 permissions:
@@ -19,6 +27,10 @@ permissions:
 jobs:
   emulator:
     runs-on: ubuntu-latest
+    env:
+      # Pushes prove the debug build as always; the release build is proven on demand, so the
+      # artifact he actually installs gets the same suite rather than only the debug path.
+      VARIANT: ${{ inputs.variant || 'debug' }}
     timeout-minutes: 75
     # The suite outgrew a single 45-minute window: it stopped at the goals block and everything
     # after it — accounts, payments, income, settings, backup — was never driven at all. Two
@@ -61,8 +73,26 @@ jobs:
             "$SM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
           fi
 
-      - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon --console=plain
+      - name: Build the APK under test
+        run: |
+          set -e
+          if [ "$VARIANT" = "release" ]; then
+            gradle :app:assembleRelease --no-daemon --console=plain
+            BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+            # A throwaway key for the device proof only. The APK he installs is signed on the
+            # machine that holds his keystore, and a signature changes no code inside the APK.
+            keytool -genkeypair -keystore /tmp/ci.jks -storepass ciproof -keypass ciproof \
+              -alias ciproof -keyalg RSA -keysize 2048 -validity 30 -dname "CN=CI proof" > /dev/null 2>&1
+            "$BT/zipalign" -f -p 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/aligned.apk
+            "$BT/apksigner" sign --ks /tmp/ci.jks --ks-pass pass:ciproof --key-pass pass:ciproof \
+              --ks-key-alias ciproof --out /tmp/app-release.apk /tmp/aligned.apk
+            APK=/tmp/app-release.apk
+          else
+            gradle :app:assembleDebug --no-daemon --console=plain
+            APK=app/build/outputs/apk/debug/app-debug.apk
+          fi
+          echo "APK=$APK" >> "$GITHUB_ENV"
+          ls -l "$APK"
 
       - name: Boot an emulator (explicit, time-boxed)
         run: |
@@ -106,14 +136,19 @@ jobs:
           echo "booted=$BOOTED" | tee -a out/diagnostics.txt
           if [ "$BOOTED" != "1" ]; then echo "BOOT FAILED - emulator never came up" | tee -a out/diagnostics.txt; exit 1; fi
 
+      # bar-check walks the screens through debug-only intent doors, which a release build does
+      # not open, so it belongs to the debug run only.
       - name: Bar direction on every screen
-        if: matrix.bars == 'yes'
+        if: matrix.bars == 'yes' && env.VARIANT == 'debug'
         continue-on-error: true
         run: timeout 600 bash scripts/bar-check.sh
 
       - name: Drive the app
         continue-on-error: true
-        run: timeout 3450 bash ${{ matrix.script }}
+        run: |
+          mkdir -p out
+          echo "variant|INFO|$VARIANT build, $(basename "$APK")" >> out/report.txt
+          timeout 3450 bash ${{ matrix.script }}
 
       - name: Publish screenshots and report
         if: always()
@@ -127,7 +162,9 @@ jobs:
           git init -q .
           git config user.email "actions@github.com"
           git config user.name "github-actions"
-          git checkout -q -b ${{ matrix.branch }}
+          BRANCH="${{ matrix.branch }}"
+          if [ "$VARIANT" = "release" ]; then BRANCH="$BRANCH-release"; fi
+          git checkout -q -b "$BRANCH"
           git add -A
-          git commit -q -m "emulator run $GITHUB_RUN_NUMBER ($GITHUB_SHA)"
-          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ${{ matrix.branch }}
+          git commit -q -m "emulator run $GITHUB_RUN_NUMBER ($GITHUB_SHA, $VARIANT)"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$BRANCH"

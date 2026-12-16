@@ -322,34 +322,32 @@ relaunch
 timeout 20 adb shell am force-stop $PKG > /dev/null 2>&1; sleep 2
 timeout 30 adb shell am start -n $PKG/.MainActivity --es backup 1 --es export export.json > /dev/null 2>&1; sleep 6
 shot 76-backup-exported
-EXP=$(timeout 20 adb shell run-as $PKG cat files/last-export.txt 2>/dev/null | tr -d '\r')
+EXP=$(cat_app files/last-export.txt)
 { echo "--- export"; echo "$EXP"; } >> "$OUT/report.txt"
 ROWS=$(echo "$EXP" | awk '{print $2}')
 if echo "$EXP" | grep -q "^MATCH [0-9]"; then log "export" PASS "$EXP"; else log "export" FAIL "export did not report a matching manifest: $EXP"; fi
 if [ "${ROWS:-0}" -gt 30 ]; then log "export rows" PASS "$ROWS rows in the file"; else log "export rows" FAIL "only ${ROWS:-0} rows, expected the seeded data"; fi
-timeout 20 adb shell "run-as $PKG ls -l files" >> "$OUT/report.txt" 2>&1 || true
-timeout 30 adb exec-out run-as $PKG cat files/export.json > "$OUT/export.json" 2>"$OUT/export.err" || echo "pull failed: $(cat "$OUT/export.err")" >> "$OUT/report.txt"
+list_app >> "$OUT/report.txt" 2>&1 || true
+pull_app files/export.json "$OUT/export.json" 2>"$OUT/export.err" || echo "pull failed: $(cat "$OUT/export.err")" >> "$OUT/report.txt"
 SIZE=$(wc -c < "$OUT/export.json" 2>/dev/null || echo 0)
 if [ "${SIZE:-0}" -gt 2000 ]; then log "export file" PASS "$SIZE bytes pulled off the phone"; else log "export file" FAIL "file is ${SIZE:-0} bytes"; fi
 
 # مسح كل حاجة على الجهاز، وبعدين نرجّع الملف بس
 timeout 60 adb uninstall $PKG >> "$OUT/report.txt" 2>&1 || true
 sleep 2
-if timeout 180 adb install -r app/build/outputs/apk/debug/app-debug.apk >> "$OUT/report.txt" 2>&1; then
+if timeout 180 adb install -r "$APK" >> "$OUT/report.txt" 2>&1; then
   log "fresh install" PASS "app removed and installed again from the APK"
 else
   log "fresh install" FAIL "the APK did not install on a clean phone"
 fi
 sleep 3
-timeout 30 adb push "$OUT/export.json" /data/local/tmp/export.json >> "$OUT/report.txt" 2>&1 || true
-timeout 20 adb shell "run-as $PKG mkdir -p files" > /dev/null 2>&1 || true
-timeout 20 adb shell "run-as $PKG cp /data/local/tmp/export.json files/export.json" >> "$OUT/report.txt" 2>&1 || true
-LEFT=$(timeout 20 adb shell "run-as $PKG ls files" 2>/dev/null | tr -d '\r')
+push_app "$OUT/export.json" files/export.json >> "$OUT/report.txt" 2>&1 || true
+LEFT=$(list_app | tr -d '\r')
 { echo "--- after wipe"; echo "$LEFT"; } >> "$OUT/report.txt"
 timeout 20 adb shell am force-stop $PKG > /dev/null 2>&1; sleep 2
 timeout 30 adb shell am start -n $PKG/.MainActivity --es backup 1 --es import export.json > /dev/null 2>&1; sleep 6
 shot 77-backup-imported
-IMP=$(timeout 20 adb shell run-as $PKG cat files/last-import.txt 2>/dev/null | tr -d '\r')
+IMP=$(cat_app files/last-import.txt)
 { echo "--- import"; echo "$IMP"; } >> "$OUT/report.txt"
 AFTER=$(echo "$IMP" | awk '{print $2}')
 if echo "$IMP" | grep -q "^MATCH [0-9]"; then log "import round trip" PASS "$IMP"; else log "import round trip" FAIL "restore did not match the file: $IMP"; fi

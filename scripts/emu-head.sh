@@ -230,13 +230,45 @@ need() { # marker, what the block is
   return 1
 }
 scroll_top() { timeout 15 adb shell input swipe 360 700 360 1500 120 >/dev/null 2>&1; sleep 1; }
+# The suite reads and writes files inside the app's own folder. A debug build allows run-as; a
+# release build does not, so fall back to the shell as root, which this emulator image allows,
+# and keep the app's own uid on anything written back or the app cannot open it.
+app_uid() { timeout 15 adb shell stat -c %u /data/data/$PKG 2>/dev/null | tr -d '\r'; }
+cat_app() { # a path inside the app folder -> stdout
+  local r="$1" out
+  out=$(timeout 20 adb shell run-as $PKG cat "$r" 2>/dev/null)
+  if [ -z "$out" ]; then out=$(timeout 20 adb shell cat "/data/data/$PKG/$r" 2>/dev/null); fi
+  printf '%s' "$out" | tr -d '\r'
+}
+pull_app() { # a path inside the app folder, a local path
+  local r="$1" l="$2"
+  timeout 25 adb exec-out run-as $PKG cat "$r" > "$l" 2>/dev/null || true
+  if [ ! -s "$l" ]; then timeout 25 adb exec-out cat "/data/data/$PKG/$r" > "$l" 2>/dev/null || true; fi
+}
+push_app() { # a local path, a path inside the app folder
+  local l="$1" r="$2" u d
+  d=$(dirname "$r")
+  if timeout 20 adb shell "run-as $PKG mkdir -p $d" >/dev/null 2>&1 \
+     && timeout 25 adb shell "run-as $PKG sh -c 'cat > $r'" < "$l" >/dev/null 2>&1; then return 0; fi
+  u=$(app_uid)
+  timeout 30 adb push "$l" /data/local/tmp/push-app.bin >/dev/null 2>&1 || return 1
+  timeout 20 adb shell "mkdir -p /data/data/$PKG/$d" >/dev/null 2>&1
+  timeout 20 adb shell "cat /data/local/tmp/push-app.bin > /data/data/$PKG/$r" >/dev/null 2>&1 || return 1
+  if [ -n "$u" ]; then timeout 20 adb shell "chown $u:$u /data/data/$PKG/$r" >/dev/null 2>&1; fi
+  return 0
+}
+list_app() { timeout 20 adb shell "run-as $PKG ls -l files" 2>/dev/null \
+  || timeout 20 adb shell "ls -l /data/data/$PKG/files" 2>/dev/null; }
 
 timeout 20 adb shell settings put global window_animation_scale 0
 timeout 20 adb shell settings put global transition_animation_scale 0
 timeout 20 adb shell settings put global animator_duration_scale 0
 
-timeout 120 adb install -r app/build/outputs/apk/debug/app-debug.apk > /dev/null 2>&1 \
-  && log "install" PASS "APK installed" || log "install" FAIL "adb install failed"
+# The APK under test is whatever the workflow built: the debug build by default, the signed
+# release build when the run is proving that one instead.
+APK=${APK:-app/build/outputs/apk/debug/app-debug.apk}
+timeout 120 adb install -r "$APK" > /dev/null 2>&1 \
+  && log "install" PASS "APK installed from $(basename "$APK")" || log "install" FAIL "adb install failed for $(basename "$APK")"
 
 timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1
 sleep 4
