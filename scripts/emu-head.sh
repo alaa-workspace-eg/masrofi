@@ -182,7 +182,10 @@ relaunch() { # force-stop, start, and do not hand back control until home is rea
   timeout 30 adb shell am start -W -n $PKG/.MainActivity > /dev/null 2>&1 || true
   sleep 3
   if python3 scripts/ui.py has "الرئيسية" >/dev/null 2>&1; then scroll_top; return 0; fi
-  { echo "--- after a relaunch that did not reach home"; python3 scripts/ui.py text; } >> "$OUT/report.txt"
+  { echo "--- after a relaunch that did not reach home"
+    echo "nodes: $(python3 scripts/ui.py list 2>/dev/null | wc -l)"
+    echo "bar label in list: $(python3 scripts/ui.py list 2>/dev/null | grep -c "الرئيسية")"
+    python3 scripts/ui.py text; } >> "$OUT/report.txt"
   log "home" FAIL "the home screen never came up after a relaunch"
   return 1
 }

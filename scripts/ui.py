@@ -151,9 +151,7 @@ def _visible(ns):
     return live if live else ns
 
 
-def find(ns, needle):
-    needle = needle.strip()
-    ns = _visible(ns)
+def _match(ns, needle):
     byid_exact = [n for n in ns if n["id"].endswith(":id/" + needle) or n["id"] == needle]
     if byid_exact:
         return byid_exact[0]
@@ -167,6 +165,17 @@ def find(ns, needle):
     if byid:
         return byid[0]
     return None
+
+
+def find(ns, needle):
+    """Prefer a node that is really on screen, but never lose one the dump has no geometry for.
+
+    Some views on this image (the bottom bar among them) come back with bounds [0,0][0,0] even
+    while they are drawn and readable. Filtering those out without a fallback made the harness
+    call a home screen that was plainly there "missing".
+    """
+    needle = needle.strip()
+    return _match(_visible(ns), needle) or _match(ns, needle)
 
 
 def count(ns, needle):
@@ -251,7 +260,12 @@ def main():
         print(" | ".join(n["text"] for n in ns if n["text"]))
         return 0
     if cmd == "has":
-        n = find(ns, sys.argv[2])
+        needle = sys.argv[2]
+        n = find(ns, needle)
+        if n is None:
+            # Last resort: the text is plainly on the screen, so report it as there rather than
+            # calling a screen missing because a node's geometry made it look hidden.
+            n = any(needle in (x["text"] or "") or needle in (x["desc"] or "") for x in ns) or None
         print("yes" if n else "no")
         return 0 if n else 1
     if cmd == "count":
@@ -301,10 +315,21 @@ def main():
     if cmd == "tapid":
         suffix = sys.argv[2]
         match = [n for n in ns if n["id"].endswith("/" + suffix) or n["id"].endswith(":" + suffix)]
+        tries = 0
+        while match and (match[0]["x2"] - match[0]["x1"]) <= 0 and tries < 3:
+            # A view laid out a moment ago can report an empty rectangle: wait and read again
+            # before tapping at 0,0, which is what made every bar tap do nothing.
+            time.sleep(1)
+            ns = nodes(dump())
+            match = [n for n in ns if n["id"].endswith("/" + suffix) or n["id"].endswith(":" + suffix)]
+            tries += 1
         if not match:
             print("no view id ending " + suffix)
             return 2
         n = match[0]
+        if (n["x2"] - n["x1"]) <= 0:
+            print("view id ending %s has no size; not tapping" % suffix)
+            return 4
         ensure_focus()
         print("tapid %s at %d,%d" % (suffix, n["cx"], n["cy"]))
         run(ADB + ["input", "tap", str(n["cx"]), str(n["cy"])])
