@@ -101,7 +101,13 @@ def _clear_anr(txt):
 
 
 def dump():
-    """uiautomator dump fails now and then (animating window, dialog opening), so retry hard."""
+    """uiautomator dump fails now and then (animating window, dialog opening), so retry hard.
+
+    The stock launcher on this image takes the window while our app is still on top, and every
+    read then describes the launcher instead of the app. Check that before reading, so a plain
+    `has` also puts the app back in front.
+    """
+    ensure_focus()
     txt = _raw_dump()
     for _ in range(3):
         if not txt or not _clear_anr(txt):
