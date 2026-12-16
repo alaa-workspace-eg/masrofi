@@ -165,11 +165,15 @@ bar_tap() { # tap a slot of the bottom bar: id, then a proof that it worked
     nav_home)    x=$(( sw * 9 / 10 )) ;;
     *)           return 1 ;;
   esac
-  y=$(( sh - sh * 130 / 2340 ))
-  timeout 15 adb shell input tap "$x" "$y" > /dev/null 2>&1 || true
-  sleep 2
-  if [ -z "$proof" ]; then return 0; fi
-  has "$proof"
+  # The bar is drawn near the bottom, but the app's window bounds and the drawn position do not
+  # always agree on this image, so try the drawn row first and then the two rows above it.
+  for y in $(( sh * 2150 / 2340 )) $(( sh * 2050 / 2340 )) $(( sh * 2250 / 2340 )); do
+    timeout 15 adb shell input tap "$x" "$y" > /dev/null 2>&1 || true
+    sleep 2
+    if [ -z "$proof" ]; then return 0; fi
+    if has "$proof"; then log "bar tap" INFO "$id tapped at $x,$y"; return 0; fi
+  done
+  return 1
 }
 hub_tab() { # a tab inside الاشتراكات والأقساط: tap it by its own label and prove the panel
   local name="$1" proof="$2" i=0
