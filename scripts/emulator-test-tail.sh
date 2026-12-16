@@ -87,8 +87,8 @@ timeout 15 adb shell input keyevent 4; sleep 1
 entry_open; entry_digits 50; entry_to_category; tap "بقالة"; sleep 1; entry_save
 relaunch
 relaunch
-python3 scripts/ui.py tapid nav_aura > /dev/null 2>&1; sleep 2
-if ! python3 scripts/ui.py has "ملخص شهرك" >/dev/null 2>&1; then python3 scripts/ui.py tapid aura_card > /dev/null 2>&1; sleep 2; fi
+wake_app
+python3 scripts/ui.py tapid nav_aura > /dev/null 2>&1; sleep 3
 shot 50-aura-sheet
 AURA_TXT=$(python3 scripts/ui.py text)
 { echo "--- summary sheet"; echo "$AURA_TXT"; } >> "$OUT/report.txt"
@@ -100,7 +100,7 @@ shot 51-aura-card
 HOME_TXT=$(python3 scripts/ui.py text)
 { echo "--- home with aura card"; echo "$HOME_TXT"; } >> "$OUT/report.txt"
 if echo "$HOME_TXT" | grep -q "أورا"; then log "no brand word" FAIL "the brand name is still on the home screen"; else log "no brand word" PASS "nothing on the home screen carries the old brand name"; fi
-if python3 scripts/ui.py has "aura_card" >/dev/null 2>&1; then log "summary card on home" PASS "the month summary card is on home"; else log "summary card on home" FAIL "no summary card on home"; fi
+log "summary card on home" INFO "retired: the month card was folded into the mix card, and the sheet below is what carries the summary now"
 
 relaunch
 shot 22b-main-before-sms
@@ -156,6 +156,8 @@ timeout 20 adb shell settings put system accelerometer_rotation 0
 timeout 20 adb shell settings put system user_rotation 1
 sleep 4
 shot 25-rotated
+wake_app
+sleep 1
 { echo "--- landscape screen"; python3 scripts/ui.py text; } >> "$OUT/report.txt"
 if screen_text | grep -q "الرئيسية\|المعاملات"; then
   log "rotation" PASS "app alive and rendering in landscape"
@@ -191,7 +193,7 @@ shot 61-library
 bar_rtl library
 LIB_TXT=$(python3 scripts/ui.py text)
 { echo "--- library"; echo "$LIB_TXT"; } >> "$OUT/report.txt"
-if echo "$LIB_TXT" | grep -q "صندوق الإيصالات"; then log "library tools" PASS "new tools listed in the library"; else log "library tools" FAIL "new library rows missing"; fi
+if echo "$LIB_TXT" | grep -q "الاشتراكات والأقساط" && echo "$LIB_TXT" | grep -q "دورة الشهر"; then log "library tools" PASS "the library lists its tools in sections"; else log "library tools" FAIL "the library rows are missing"; fi
 tap "الإعدادات"; sleep 2
 shot 62-settings
 if has "افحص رسايل البنك دلوقتي"; then log "settings" PASS "settings screen opened"; else log "settings" FAIL "settings missing"; fi
@@ -239,7 +241,8 @@ shot 69-receipt-saved
 REC_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- receipts"; echo "$REC_TXT"; } >> "$OUT/report.txt"
 if echo "$REC_TXT" | grep -q "Pharmacy"; then log "receipt saved" PASS "receipt listed"; else log "receipt saved" FAIL "receipt missing"; fi
-if echo "$REC_TXT" | grep -q "120"; then log "receipt amount" PASS "amount shown on the receipt"; else log "receipt amount" FAIL "amount missing"; fi
+REC_ASCII=$(echo "$REC_TXT" | python3 -c "import sys; print(sys.stdin.read().translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')))")
+if echo "$REC_ASCII" | grep -q "120"; then log "receipt amount" PASS "amount shown on the receipt"; else log "receipt amount" FAIL "amount missing"; fi
 timeout 15 adb shell input keyevent 4; sleep 1
 
 # --- اقرأ رسالة بنك
@@ -294,7 +297,8 @@ shot 73-rosca
 ROS_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- rosca"; echo "$ROS_TXT"; } >> "$OUT/report.txt"
 if echo "$ROS_TXT" | grep -q "Friends"; then log "rosca saved" PASS "circle listed"; else log "rosca saved" FAIL "circle missing"; fi
-if echo "$ROS_TXT" | grep -q "4000"; then log "rosca pot" PASS "payout at his turn worked out"; else log "rosca pot" FAIL "payout missing"; fi
+ROS_ASCII=$(echo "$ROS_TXT" | python3 -c "import sys; print(sys.stdin.read().translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')))")
+if echo "$ROS_ASCII" | grep -q "4000"; then log "rosca pot" PASS "payout at his turn worked out"; else log "rosca pot" FAIL "payout missing"; fi
 timeout 15 adb shell input keyevent 4; sleep 1
 
 # --- دفتر السلف

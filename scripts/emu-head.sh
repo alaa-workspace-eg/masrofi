@@ -39,10 +39,16 @@ budget() {
   fi
 }
 shot() { budget "shot $1"; sleep 0.8; timeout 25 adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null || true; echo "shot $1"; }
-tap() { budget "tap $1"; python3 scripts/ui.py tap "$1"; }
+tap() { budget "tap $1"; wake_app; python3 scripts/ui.py tap "$1"; }
 # Tap a bar item and prove we landed: a view id that only exists on the target screen.
+WAKE_AT=0
 wake_app() { # the app's views report zero bounds while another window holds it down, so a tap
-  # by id lands nowhere; bring our task back before tapping at anything
+  # lands nowhere; bring our task back before tapping at anything. Checked at most every 10s so
+  # the whole run does not pay a dumpsys round trip per tap.
+  local now
+  now=$(date +%s)
+  if [ $((now - WAKE_AT)) -lt 10 ]; then return 0; fi
+  WAKE_AT=$now
   if ! timeout 20 adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*eg.alaa.masareefy"; then
     timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1
     sleep 2
@@ -64,6 +70,7 @@ nav_to() {
 }
 bar_rtl() { # the bottom bar's first item must sit on the right, as it does on home
   local where="$1" box x1 x2 sw
+  wake_app
   box=$(python3 scripts/ui.py box nav_home 2>/dev/null)
   x1=$(echo "$box" | awk '{print $1}'); x2=$(echo "$box" | awk '{print $3}'); sw=$(echo "$box" | awk '{print $5}')
   if [ -n "$sw" ] && [ "$sw" -gt 0 ] && [ $((x1 + x2)) -gt "$sw" ]; then
