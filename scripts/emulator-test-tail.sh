@@ -217,9 +217,6 @@ timeout 15 adb shell input keyevent 4; sleep 1
 
 # --- دورة الشهر
 relaunch
-lib_open || log "library route" FAIL "could not reach المكتبة"
-wake_app
-relaunch
 lib_open || log "cycle route" FAIL "could not reach المكتبة for the cycle block"
 tap "دورة الشهر"; sleep 2
 shot 66-cycle
