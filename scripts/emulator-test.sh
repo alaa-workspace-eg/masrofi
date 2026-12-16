@@ -89,6 +89,11 @@ if [ "$TX_OPEN" = 0 ] && nav_to "المعاملات" "كل المعاملات"; 
 if [ "$TX_OPEN" = 1 ]; then log "transactions opened" PASS "the bar opened المعاملات"; else
   log "transactions opened" FAIL "the bar did not open المعاملات"
   { echo "--- transactions nav"; python3 scripts/ui.py box nav_tx; python3 scripts/ui.py list | grep -i "nav_\|المعاملات" | head -12; } >> "$OUT/report.txt"
+  echo "--- raw window" >> "$OUT/report.txt"
+  timeout 25 adb shell uiautomator dump /sdcard/raw.xml > /dev/null 2>&1
+  timeout 20 adb shell cat /sdcard/raw.xml | head -c 900 >> "$OUT/report.txt" 2>&1
+  echo >> "$OUT/report.txt"
+  timeout 20 adb shell dumpsys window | grep -m3 mCurrentFocus >> "$OUT/report.txt" 2>&1
 fi
 sleep 1
 shot 08c-transactions
@@ -406,6 +411,7 @@ hub_tab "الكروت" "أضف كارت" || true
 if python3 scripts/ui.py wait "btn_add_card" 8 >/dev/null 2>&1; then log "cards screen" PASS "cards screen opened"; else log "cards screen" FAIL "cards screen did not open"; fi
 tap "btn_add_card"; sleep 2
 tap "card_name_input"; type_text "CIB"
+tap "card_start_input"; type_text "1"
 tap "card_limit_input"; type_text "20000"
 tap "card_closing_input"; type_text "25"
 tap "card_due_input"; type_text "5"
@@ -413,7 +419,8 @@ hide_kb
 shot 28-card-dialog
 tap "حفظ"; sleep 2
 shot 29-card-row
-if has "CIB"; then log "card saved" PASS "card listed"; else log "card saved" FAIL "card missing from list"; fi
+if has "مفيش كروت"; then log "card saved" FAIL "the dialog refused the card: the list still says there are none"
+elif has "CIB"; then log "card saved" PASS "card listed"; else log "card saved" FAIL "card missing from list"; fi
 timeout 15 adb shell input keyevent 4; sleep 2
 if ! python3 scripts/ui.py wait "btn_add_installment" 4 >/dev/null 2>&1; then
   # BACK from the card screen does not land on the installments tab, so open the screen by name
