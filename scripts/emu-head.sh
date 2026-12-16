@@ -175,6 +175,12 @@ relaunch() { # force-stop, start, and do not hand back control until home is rea
     sleep 1
     i=$((i + 1))
   done
+  # The entry sheet comes back with the draft he left open, and it covers the bar. Close it the
+  # way a person would and look again before calling home missing.
+  timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
+  sleep 2
+  if python3 scripts/ui.py has "الرئيسية" >/dev/null 2>&1; then scroll_top; return 0; fi
+  { echo "--- after a relaunch that did not reach home"; python3 scripts/ui.py text; } >> "$OUT/report.txt"
   log "home" FAIL "the home screen never came up after a relaunch"
   return 1
 }
