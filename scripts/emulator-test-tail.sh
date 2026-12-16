@@ -388,13 +388,15 @@ timeout 15 adb shell input keyevent 4; sleep 1
 # ---------------------------------------------------------------- next version surfaces
 relaunch
 wake_app
-# A pending bank message sits above the safe-line card on home and pushes it past the fold, so
-# the card can be there and still be missing from one dump. Scroll once before calling it gone.
-if python3 scripts/ui.py has safe_line > /dev/null 2>&1 \
-   || { timeout 15 adb shell input swipe 540 1700 540 900 300 > /dev/null 2>&1; sleep 1; python3 scripts/ui.py has safe_line > /dev/null 2>&1; }; then
+# The words that answer this are the enough card's daily line: تقدر تصرف النهاردة · فاضل ٨ يوم
+# في المدة. The old safe_line view in the today card is still in the layout but is gone by
+# default, so waiting on that id can never pass: read what the card actually says, scrolling once
+# because a pending bank message above it can push it past the fold.
+if python3 scripts/ui.py has "تقدر تصرف النهاردة" > /dev/null 2>&1 \
+   || { timeout 15 adb shell input swipe 540 1700 540 900 300 > /dev/null 2>&1; sleep 1; python3 scripts/ui.py has "تقدر تصرف النهاردة" > /dev/null 2>&1; }; then
   log "home safe line" PASS "home answers what is safe to spend today"
 else
-  log "home safe line" FAIL "no safe_line on home"
+  log "home safe line" FAIL "home does not say what is safe to spend today"
 fi
 shot 90-home-safe
 if python3 scripts/ui.py has inst_strip > /dev/null 2>&1; then log "home installment strip" PASS "the plan he is paying off is on the home screen"; else log "home installment strip" INFO "no active plan, so the strip stays hidden"; fi
