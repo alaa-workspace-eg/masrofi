@@ -79,11 +79,14 @@ jobs:
           printf '  {"name": "CIB \u0643\u0631\u064a\u062f\u064a\u062a", "kind": "credit", "provider": "cib"},\n' >> "$SEED"
           printf '  {"name": "\u0627\u0644\u0639\u0631\u0628\u064a \u062f\u064a\u0628\u062a", "kind": "debit", "provider": "arabbank"}\n' >> "$SEED"
           printf ']\n' >> "$SEED"
-          gradle :app:assembleRelease --no-daemon --console=plain
+          build() { gradle :app:assembleRelease --no-daemon --console=plain \
+            -Dorg.gradle.internal.repository.max.tentatives=6 \
+            -Dorg.gradle.internal.repository.initial.backoff=3000; }
+          for attempt in 1 2 3; do if build; then break; fi; sleep 45; done
           sign app/build/outputs/apk/release/app-release-unsigned.apk /tmp/old.apk
           git checkout -q "$GITHUB_SHA"
           rm -f app/src/main/assets/starter-accounts.json
-          gradle :app:assembleRelease --no-daemon --console=plain
+          for attempt in 1 2 3; do if build; then break; fi; sleep 45; done
           sign app/build/outputs/apk/release/app-release-unsigned.apk /tmp/new.apk
           ls -l /tmp/old.apk /tmp/new.apk
           bash scripts/apk-audit.sh /tmp/new.apk | tee out/apk-audit.txt

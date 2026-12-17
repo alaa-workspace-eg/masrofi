@@ -84,7 +84,20 @@ jobs:
         run: |
           set -e
           if [ "$VARIANT" = "release" ]; then
-            gradle :app:assembleRelease --no-daemon --console=plain
+            TASK=:app:assembleRelease
+            APKFILE=app/build/outputs/apk/release/app-release-unsigned.apk
+            # Maven Central answers 429 when several jobs ask at once, which killed a run before
+            # the emulator had even started. Ask again with a backoff instead of failing the phase.
+            build() { gradle "$@" --no-daemon --console=plain \
+              -Dorg.gradle.internal.repository.max.tentatives=6 \
+              -Dorg.gradle.internal.repository.initial.backoff=3000; }
+            for attempt in 1 2 3; do
+              if build "$TASK"; then break; fi
+              echo "build attempt $attempt failed; waiting before trying again"
+              sleep 45
+            done
+            [ -f "$APKFILE" ] || { echo "no APK after three attempts"; exit 1; }
+
             BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
             # A throwaway key for the device proof only. The APK he installs is signed on the
             # machine that holds his keystore, and a signature changes no code inside the APK.
@@ -103,7 +116,19 @@ jobs:
             python3 scripts/apk-entries.py "$APK" > out/apk-entries.txt
             echo "apk entries: $(wc -l < out/apk-entries.txt) files, list md5 $(md5sum out/apk-entries.txt | cut -d' ' -f1)"
           else
-            gradle :app:assembleDebug --no-daemon --console=plain
+            TASK=:app:assembleDebug
+            APKFILE=app/build/outputs/apk/debug/app-debug.apk
+            # Maven Central answers 429 when several jobs ask at once, which killed a run before
+            # the emulator had even started. Ask again with a backoff instead of failing the phase.
+            build() { gradle "$@" --no-daemon --console=plain \
+              -Dorg.gradle.internal.repository.max.tentatives=6 \
+              -Dorg.gradle.internal.repository.initial.backoff=3000; }
+            for attempt in 1 2 3; do
+              if build "$TASK"; then break; fi
+              echo "build attempt $attempt failed; waiting before trying again"
+              sleep 45
+            done
+            [ -f "$APKFILE" ] || { echo "no APK after three attempts"; exit 1; }
             APK=app/build/outputs/apk/debug/app-debug.apk
           fi
           echo "APK=$APK" >> "$GITHUB_ENV"
