@@ -259,6 +259,12 @@ def main():
     if cmd == "text":
         print(" | ".join(n["text"] for n in ns if n["text"]))
         return 0
+    if cmd == "ids":
+        # One resource id per line, short form: what is actually on this screen, for the walk.
+        for n in ns:
+            if n["id"]:
+                print(n["id"].split("/")[-1])
+        return 0
     if cmd == "has":
         needle = sys.argv[2]
         n = find(ns, needle)

@@ -229,13 +229,15 @@ public final class Ui {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM;
         content.addView(bar, lp);
-        int[] items = {R.id.nav_home, R.id.nav_tx, R.id.nav_aura, R.id.nav_plan, R.id.nav_library};
-        // The middle slot carries the star alone: no label under it, so 0 here means "no label".
-        int[] labels = {R.id.nav_home_label, R.id.nav_tx_label, 0,
-                R.id.nav_plan_label, R.id.nav_library_label};
-        int[] icons = {R.id.nav_home_icon, R.id.nav_tx_icon, R.id.nav_aura_icon,
-                R.id.nav_plan_icon, R.id.nav_library_icon};
-        String[] keys = {"home", "tx", "aura", "plan", "library"};
+        // Four slots. The middle one used to carry the assistant mark, a leftover from the shared
+        // bar with أورا: it opened the month summary and its only action handed the text to
+        // WhatsApp, which is not a place in this app. It is gone and the bar is four even slots.
+        int[] items = {R.id.nav_home, R.id.nav_tx, R.id.nav_plan, R.id.nav_library};
+        int[] labels = {R.id.nav_home_label, R.id.nav_tx_label, R.id.nav_plan_label,
+                R.id.nav_library_label};
+        int[] icons = {R.id.nav_home_icon, R.id.nav_tx_icon, R.id.nav_plan_icon,
+                R.id.nav_library_icon};
+        String[] keys = {"home", "tx", "plan", "library"};
         for (int i = 0; i < items.length; i++) {
             final String key = keys[i];
             TextView label = labels[i] == 0 ? null : (TextView) bar.findViewById(labels[i]);
@@ -250,8 +252,7 @@ public final class Ui {
                 // The middle slot is the mark itself now, so it takes the accent colour like the
                 // rest of the app's ink rather than the pale tint it carried on the old disc.
                 icon.setColorFilter(a.getResources().getColor(
-                        "aura".equals(key) ? R.color.accent
-                                : (key.equals(current) ? R.color.accent : R.color.muted)));
+                        key.equals(current) ? R.color.accent : R.color.muted));
             }
             bar.findViewById(items[i]).setOnClickListener(new View.OnClickListener() {
                 @Override
@@ -275,13 +276,9 @@ public final class Ui {
     }
 
     private static void navGo(Activity a, String key) {
-        if ("home".equals(key) || "aura".equals(key)) {
+        if ("home".equals(key)) {
             Intent i = new Intent(a, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-            if ("aura".equals(key)) {
-                // The assistant lives on the home screen: bring it back and open its sheet.
-                i.putExtra("aura", true);
-            }
             a.startActivity(i);
             return;
         }

@@ -59,33 +59,6 @@
 
 
     <LinearLayout
-        android:id="@+id/nav_aura"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:clipChildren="false"
-        android:clipToPadding="false"
-        android:gravity="center"
-        android:orientation="vertical">
-
-        <!-- The mark is the button itself: no disc behind it, and it sits inside the bar's own
-             bounds so the whole A shows with air above it instead of running off the top edge. -->
-        <FrameLayout
-            android:layout_width="40dp"
-            android:layout_height="40dp">
-
-            <ImageView
-                android:id="@+id/nav_aura_icon"
-                android:layout_width="34dp"
-                android:layout_height="34dp"
-                android:layout_gravity="center"
-                android:src="@drawable/ic_mark_a"
-                android:tint="@color/accent" />
-        </FrameLayout>
-
-    </LinearLayout>
-
-    <LinearLayout
         android:id="@+id/nav_plan"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

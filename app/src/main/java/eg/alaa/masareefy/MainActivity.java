@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
     private TextView monthTotal;
     private TextView emptyView;
     private LinearLayout pendingCard;
-    private LinearLayout pendingContainer;
+    private android.widget.TextView pendingCount;
     private LinearLayout mixBar;
     private LinearLayout mixLegend;
     private TextView mixTotal;
@@ -255,7 +255,15 @@ public class MainActivity extends Activity {
         dirOut = (TextView) header.findViewById(R.id.dir_out);
         dirIn = (TextView) header.findViewById(R.id.dir_in);
         pendingCard = (LinearLayout) header.findViewById(R.id.pending_card);
-        pendingContainer = (LinearLayout) header.findViewById(R.id.pending_container);
+        pendingCount = (android.widget.TextView) header.findViewById(R.id.pending_row_count);
+        if (pendingCard != null) {
+            pendingCard.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    startActivity(new android.content.Intent(MainActivity.this, PendingActivity.class));
+                }
+            });
+        }
         hero = header.findViewById(R.id.hero);
         categoryChips = (ViewGroup) header.findViewById(R.id.chips_category);
         methodChips = (ViewGroup) header.findViewById(R.id.chips_method);
@@ -365,12 +373,6 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 startActivity(new Intent(MainActivity.this, TransactionsActivity.class));
-            }
-        });
-        findViewById(R.id.nav_aura).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                showAura();
             }
         });
         findViewById(R.id.nav_plan).setOnClickListener(new View.OnClickListener() {
@@ -1418,9 +1420,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** A fee between the two bank messages: shown to him, never hidden and never guessed past. */
-    private static final long PAIR_FEE_TOLERANCE_CENTS = 2500L;
-
     private void refresh() {
         if (db == null || adapter == null) {
             return;
@@ -1612,7 +1611,7 @@ public class MainActivity extends Activity {
         adapter.notifyDataSetChanged();
         emptyView.setVisibility(month.isEmpty() ? View.VISIBLE : View.GONE);
 
-        renderPending(db.pendingList());
+        renderPendingRow(db.pendingList());
         if (animateNextRow) {
             animateNextRow = false;
             playAddMotion();
@@ -1745,290 +1744,20 @@ public class MainActivity extends Activity {
         return PALETTE[fallback % PALETTE.length];
     }
 
-    private void renderPending(List<PendingExpense> items) {
-        pendingContainer.removeAllViews();
-        if (items == null || items.isEmpty()) {
-            pendingCard.setVisibility(View.GONE);
+    /**
+     * One row on home: how many messages are waiting. The queue itself is PendingActivity, because
+     * drawn here it grew until it filled the screen he opens the app on.
+     */
+    private void renderPendingRow(List<PendingExpense> items) {
+        if (pendingCard == null) {
             return;
         }
-        pendingCard.setVisibility(View.VISIBLE);
-        List<SettlementPair> pairs = SettlementPair.find(db, items);
-        for (SettlementPair pair : pairs) Ui.add(pendingContainer, pair.row(this, db, this::refresh), 6);
-        for (int i = 0; i < items.size(); i++) {
-            final PendingExpense p = items.get(i);
-            if (SettlementPair.contains(pairs, p.id)) continue;
-            if (p.isOwnWalletCredit()) {
-                Ui.add(pendingContainer, OwnWalletCreditReview.row(this, db, p, this::refresh), 6);
-                continue;
-            }
-            if (p.isWalletBalance()) {
-                Ui.add(pendingContainer, WalletBalanceReview.row(this, db, p, this::refresh), 6);
-                continue;
-            }
-            if (p.isConversion()) {
-                Ui.add(pendingContainer, InstallmentConversion.row(this, db, p, this::refresh), 6);
-                continue;
-            }
-            View row = LayoutInflater.from(this).inflate(R.layout.row_pending, pendingContainer, false);
-            TextView amount = (TextView) row.findViewById(R.id.p_amount);
-            TextView sub = (TextView) row.findViewById(R.id.p_sub);
-            amount.setText(Fmt.money(p.amountCents) + " " + getString(R.string.egp));
-            Account ownedDestination = db.ownedWalletDestination(p);
-            MoneyColor.set(amount, ownedDestination == null ? MoneyColor.role(p) : R.color.ink_text);
-
-            // The line is laid out left to right and read right to left, so it is built from the
-            // last thing he reads to the first: the merchant ends up on the right where his eye
-            // starts, then the card it came off, then what it was for, then the small print.
-            //
-            // The direction is pinned to left to right on purpose. Left to the text itself, the
-            // line takes its direction from whichever script comes first, so a Latin merchant name
-            // and an Arabic one ordered the line differently. With the direction pinned, the order
-            // is the order below whatever the names are written in.
-            java.util.List<String> parts = new java.util.ArrayList<String>();
-            if (p.kind != null && p.kind.length() > 0 && p.patternLabel.length() > 0) {
-                parts.add(p.patternLabel);
-            }
-            if (p.wallet.length() > 0) {
-                parts.add(p.wallet);
-            }
-            if (p.reference.length() > 0) {
-                parts.add("مرجع " + p.reference);
-            }
-            if (p.hasAccountBalance()) {
-                parts.add("الرصيد " + Fmt.money(p.balanceCents));
-            }
-            if (p.availableLimitCents > 0) {
-                parts.add(getString(R.string.limit_available) + " " + Fmt.money(p.availableLimitCents));
-            }
-            String what;
-            if ("card_payment".equals(p.kind)) {
-                what = getString(R.string.kind_card_payment);
-            } else {
-                what = p.needsCategory || p.category.length() == 0
-                        ? getString(R.string.pending_pick_category) : p.category;
-            }
-            if (p.subcategory.length() > 0) {
-                what = what + " / " + p.subcategory;
-            }
-            parts.add(what);
-            // The bank and its last four digits are one unit with no bullet between them, so they
-            // cannot be read as two separate facts.
-            if (p.sender.length() > 0 && p.cardLast4.length() > 0) {
-                parts.add(p.sender + " ••" + p.cardLast4);
-            } else if (p.sender.length() > 0) {
-                parts.add(p.sender);
-            } else if (p.cardLast4.length() > 0) {
-                parts.add("••" + p.cardLast4);
-            }
-            String who = p.payee.length() > 0 ? p.payee : p.merchant;
-            if (who.length() > 0) {
-                parts.add(who);
-            }
-            if (ownedDestination != null) parts.add("تحويل لمحفظتك · " + ownedDestination.name);
-            if (p.isOwnWalletCredit()) parts.add("تحويل بين حساباتك");
-            if (p.feeCents > 0) parts.add("رسوم " + Fmt.money(p.feeCents) + " ج.م");
-            sub.setText(android.text.TextUtils.join(" • ", parts));
-
-            Fonts.markBold((TextView) row.findViewById(R.id.p_amount));
-            Fonts.apply(row);
-            row.findViewById(R.id.p_add).setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (p.requiresPostingRule()) {
-                        Ui.toast(MainActivity.this, p.postingHoldLabel());
-                        return;
-                    }
-                    if (p.requiresCreditNature()) {
-                        CreditNature.choose(MainActivity.this, nature -> confirmPending(p, nature));
-                        return;
-                    }
-                    if (p.needsCategory || TextUtils.isEmpty(p.category)) {
-                        pickCategoryThenConfirm(p);
-                        return;
-                    }
-                    confirmPending(p);
-                }
-            });
-            row.findViewById(R.id.p_ignore).setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    db.deletePending(p.id);
-                    refresh();
-                }
-            });
-            pendingContainer.addView(row);
-            if (asksCardPayment(p)) {
-                pendingContainer.addView(cardPaymentAsk(p));
-            }
+        int n = items == null ? 0 : items.size();
+        pendingCard.setVisibility(n == 0 ? View.GONE : View.VISIBLE);
+        if (pendingCount != null) {
+            pendingCount.setText(n == 0 ? ""
+                    : getString(R.string.pending_row_count, Fmt.digits(String.valueOf(n))));
         }
-    }
-
-    /** Debits already answered no, so the question does not come back for the same row. */
-    private static final java.util.Set<Long> CARD_ASK_HIDDEN = new java.util.HashSet<Long>();
-
-    /** A debit that reads like a card settlement: ask him, never assume it. */
-    private boolean asksCardPayment(PendingExpense p) {
-        if (!"out".equals(p.direction) || "card_payment".equals(p.kind)) {
-            return false;
-        }
-        if (CARD_ASK_HIDDEN.contains(Long.valueOf(p.id))) {
-            return false;
-        }
-        String b = p.rawBody == null ? "" : p.rawBody.toLowerCase();
-        return b.contains("سداد") || b.contains("دفع بطاقة") || b.contains("card payment")
-                || b.contains("تم دفع") || b.contains("دفع كارت");
-    }
-
-    private View cardPaymentAsk(final PendingExpense p) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
-        box.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        box.setPadding(dp(4), dp(2), dp(4), dp(10));
-        TextView q = new TextView(this);
-        q.setText("ده دفع لكارت الائتمان؟");
-        q.setTextSize(12);
-        q.setTextColor(getResources().getColor(R.color.muted));
-        box.addView(q, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView yes = Ui.ghost(this, "أيوه", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                db.setPendingKind(p.id, "card_payment");
-                refresh();
-            }
-        });
-        TextView no = Ui.ghost(this, "لأ", new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                CARD_ASK_HIDDEN.add(Long.valueOf(p.id));
-                refresh();
-            }
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMarginStart(dp(6));
-        box.addView(yes, lp);
-        LinearLayout.LayoutParams lp2 = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp2.setMarginStart(dp(6));
-        box.addView(no, lp2);
-        return box;
-    }
-
-    /** An aggregator charge says nothing about what he bought, so he chooses once and we remember. */
-    private void pickCategoryThenConfirm(final PendingExpense p) {
-        final java.util.List<Cat> cats = db.categories("expense");
-        final java.util.List<String> names = new ArrayList<String>();
-        for (int i = 0; i < cats.size(); i++) {
-            names.add(cats.get(i).name);
-        }
-        Dialogs.ThemedBuilder b = new Dialogs.ThemedBuilder(this);
-        b.setTitle(R.string.pending_pick_category);
-        b.setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface d, int which) {
-                p.category = names.get(which);
-                if (p.merchant != null && p.merchant.length() > 0) {
-                    db.rememberMerchant(p.merchant, p.category);
-                }
-                confirmPending(p);
-            }
-        });
-        b.setNegativeButton(R.string.cancel, null);
-        b.show();
-    }
-
-    private void confirmPending(PendingExpense p) { confirmPending(p, null); }
-
-    private void confirmPending(PendingExpense p, CreditNature nature) {
-        if (db.ownedWalletDestination(p) != null) {
-            if (db.confirmOwnedWallet(p) == null) Ui.toast(this, "راجع ربط المحفظة الأول.");
-            else { toast(getString(R.string.confirm_added)); refresh(); }
-            return;
-        }
-        if (p.kind.startsWith("vodafone_wallet_") && db.smsAccount(p) == null) {
-            Ui.toast(this, "راجع ربط المحفظة الأول.");
-            return;
-        }
-        if (p.isAtm()) {
-            if (db.confirmAtm(p) == null) Ui.toast(this, "اربط حساب البنك وتأكد إن فيه حساب نقدي واحد.");
-            else { toast(getString(R.string.confirm_added)); refresh(); }
-            return;
-        }
-        if (p.requiresPostingRule()) {
-            Ui.toast(this, p.postingHoldLabel());
-            return;
-        }
-        Expense e = new Expense();
-        e.amountCents = p.amountCents;
-        boolean transfer = "transfer".equals(p.kind);
-        e.category = transfer ? getString(R.string.cat_transfer_name)
-                : (TextUtils.isEmpty(p.category) ? defaultCategory() : p.category);
-        e.method = TextUtils.isEmpty(p.method) ? methods[1] : p.method;
-        e.note = p.payee.length() > 0 ? p.payee : p.merchant;
-        if ("in".equals(p.direction)) {
-            e.direction = "in";
-        }
-        e.createdAt = p.happenedAt > 0 ? p.happenedAt : p.receivedAt;
-        e.source = "sms";
-        e.isTransfer = transfer || "card_payment".equals(p.kind);
-        e.kind = p.kind;
-        e.accountMask = p.account == null ? "" : p.account;
-        Account linkedAccount = db.smsAccount(p);
-        e.accountId = linkedAccount == null ? 0 : linkedAccount.id;
-        if (linkedAccount != null) e.accountMask = linkedAccount.mask;
-        if (!db.recordPending(p, e, nature)) return;
-        if (nature == null && !e.isTransfer && p.merchant != null && p.merchant.length() > 0) {
-            db.rememberMerchant(p.merchant, e.category);
-        }
-        if (p.account.length() > 0 && linkedAccount == null) {
-            offerAttach(p.account);
-        }
-        toast(getString(R.string.confirm_added));
-        offerPairLink(e);
-        refresh();
-        if (list != null) {
-            list.setSelection(0);
-        }
-    }
-
-    /** Two sides of one move: suggested, never merged behind his back. */
-    private void offerPairLink(final Expense e) {
-        if (e == null || !e.isTransfer) {
-            return;
-        }
-        final java.util.List<Expense> cands = db.transferCandidates(e,
-                48L * 3600000L, PAIR_FEE_TOLERANCE_CENTS);
-        if (cands.isEmpty()) {
-            return;
-        }
-        final Expense other = cands.get(0);
-        Account mine = db.accountByMask(e.accountMask);
-        Account theirs = db.accountByMask(other.accountMask);
-        String from = mine == null ? e.accountMask : mine.name;
-        String to = theirs == null ? other.accountMask : theirs.name;
-        if ("in".equals(e.direction)) {
-            String swap = from;
-            from = to;
-            to = swap;
-        }
-        long fee = Math.abs(e.amountCents - other.amountCents);
-        String body = getString(R.string.pair_body, Fmt.money(e.amountCents), from, to);
-        if (fee > 0) {
-            body = body + "\n" + getString(R.string.pair_fee_note, Fmt.money(fee));
-        }
-        new Dialogs.ThemedBuilder(this)
-                .setTitle(R.string.pair_title)
-                .setMessage(body)
-                .setNegativeButton(R.string.pair_keep, null)
-                .setPositiveButton(R.string.pair_link, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        db.linkPair(e.id, other.id);
-                        toast(getString(R.string.pair_linked));
-                        refresh();
-                    }
-                })
-                .show();
     }
 
     private void showMerchantRules() {

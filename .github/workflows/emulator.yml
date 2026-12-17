@@ -47,6 +47,13 @@ jobs:
             script: scripts/emulator-test-tail.sh
             branch: emulator-tail
             bars: "no"
+          # The walk is not a test: it opens every screen the app can reach and presses every
+          # control on it, so a dead button or an unreachable screen shows up as data instead of
+          # as something a person has to notice. It drives screens by name, so it is debug only.
+          - phase: walk
+            script: scripts/walk.sh
+            branch: walk
+            bars: "no"
     name: emulator (${{ matrix.phase }})
     steps:
       - uses: actions/checkout@v4
@@ -152,6 +159,7 @@ jobs:
         run: timeout 600 bash scripts/bar-check.sh
 
       - name: Drive the app
+        if: env.VARIANT == 'debug' || matrix.phase != 'walk'
         continue-on-error: true
         run: |
           mkdir -p out

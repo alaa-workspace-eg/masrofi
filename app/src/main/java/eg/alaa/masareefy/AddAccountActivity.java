@@ -22,6 +22,9 @@ import android.widget.Toast;
  */
 public class AddAccountActivity extends Activity {
 
+    /** A masked number the bank message carried, so the form opens with it filled in. */
+    public static final String EXTRA_MASK = "mask";
+
     private static final int MATCH = LinearLayout.LayoutParams.MATCH_PARENT;
     private static final int WRAP = LinearLayout.LayoutParams.WRAP_CONTENT;
 
@@ -35,10 +38,14 @@ public class AddAccountActivity extends Activity {
     /** What step 3 filled in, carried to the review and then saved. */
     private Account draft;
     private boolean negative;
+    private String presetMask = "";
 
     @Override
     protected void onCreate(Bundle saved) {
         super.onCreate(saved);
+        if (getIntent() != null && getIntent().getStringExtra(EXTRA_MASK) != null) {
+            presetMask = getIntent().getStringExtra(EXTRA_MASK).trim();
+        }
         db = new ExpenseDb(this);
         Fonts.load(this);
         ScrollView scroller = new ScrollView(this);
@@ -369,7 +376,7 @@ public class AddAccountActivity extends Activity {
         String startName = draft != null ? draft.name
                 : ("cash".equals(kind) ? getString(R.string.add_account_kind_cash)
                         : (provider == null ? "" : provider.name));
-        String startMask = draft != null ? draft.mask : "";
+        String startMask = draft != null ? draft.mask : presetMask;
         String startBalance = draft == null || draft.balanceCents == 0 ? ""
                 : Fmt.money(Math.abs(draft.balanceCents)).replace(",", "");
         final EditText name = labelledField(getString(R.string.accounts_name_hint),

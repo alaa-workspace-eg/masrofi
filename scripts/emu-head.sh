@@ -68,6 +68,10 @@ nav_to() {
   done
   return 1
 }
+pending_count() { # the number the queue screen states, in ASCII
+  python3 scripts/ui.py text 2>/dev/null | tr -d ',' \
+    | python3 -c "import sys,re; s=sys.stdin.read().translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')); m=re.search(r'(\\d+)\\s*رسالة مستنية', s); print(m.group(1) if m else 0)"
+}
 bar_rtl() { # the bottom bar's first item must sit on the right, as it does on home
   local where="$1" box x1 x2 sw
   wake_app
@@ -158,11 +162,10 @@ bar_tap() { # tap a slot of the bottom bar: id, then a proof that it worked
   read -r sw sh < <(timeout 15 adb shell wm size 2>/dev/null | sed 's/.*: //; s/x/ /')
   if [ -z "$sh" ]; then sw=1080; sh=2340; fi
   case "$id" in
-    nav_library) x=$(( sw / 10 )) ;;
-    nav_plan)    x=$(( sw * 3 / 10 )) ;;
-    nav_aura)    x=$(( sw / 2 )) ;;
-    nav_tx)      x=$(( sw * 7 / 10 )) ;;
-    nav_home)    x=$(( sw * 9 / 10 )) ;;
+    nav_library) x=$(( sw / 8 )) ;;
+    nav_plan)    x=$(( sw * 3 / 8 )) ;;
+    nav_tx)      x=$(( sw * 5 / 8 )) ;;
+    nav_home)    x=$(( sw * 7 / 8 )) ;;
     *)           return 1 ;;
   esac
   # The bar is drawn near the bottom, but the app's window bounds and the drawn position do not

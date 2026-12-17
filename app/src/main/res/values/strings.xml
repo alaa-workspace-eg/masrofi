@@ -31,6 +31,13 @@
     <string name="pending_add">أضف</string>
     <string name="pending_ignore">تجاهل</string>
     <string name="pending_empty">مفيش رسايل محتاجة تأكيد</string>
+    <string name="pending_screen_title">حاجات محتاجة تأكيد</string>
+    <string name="pending_screen_count">%1$s رسالة مستنية قرارك</string>
+    <string name="pending_screen_intro">الرسايل اللي البنك بعتها ولسه محتاجة قرارك. مفيش حاجة بتتسجل من غير ما توافق عليها.</string>
+    <string name="pending_row_title">عندك حاجات محتاجة تأكيد</string>
+    <string name="pending_row_count">%1$s مستنية قرارك · افتح</string>
+    <string name="attach_body_no_accounts">الرقم %1$s مش مربوط بأي حساب، ولسه مفيش عندك حسابات. اعمل حساب بالرقم ده وهنربطه لوحده بعد كده.</string>
+    <string name="attach_remembered">تم · %1$s هيتسجل عليه الرقم ده من المرة الجاية</string>
     <string name="scan">افحص الرسايل</string>
     <string name="sms_intro_title">قراءة رسايل البنك</string>
     <string name="sms_intro_body">عشان مصروفي يسجل مصاريف الكارت والمحفظة لوحده، محتاج يقرا رسايل البنك. الرسايل بتتقرا على تليفونك بس، ومفيش أي حاجة بتطلع منه.</string>

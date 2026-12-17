@@ -88,9 +88,15 @@ entry_open; entry_digits 50; entry_to_category; tap "بقالة"; sleep 1; entry
 relaunch
 relaunch
 wake_app
-# The summary sheet is behind the bar's centre mark, and the bar's views report no geometry on
-# this image, so this has to go through the pixel fallback like the other bar slots.
-bar_tap nav_aura "ملخص شهرك" || log "summary sheet" INFO "the centre mark did not open the sheet"
+# The bar's middle mark is gone (it was the leftover from the shared bar with أورا), so the
+# month summary is reached from its own tile in المكتبة.
+lib_open || log "summary route" FAIL "could not reach المكتبة for the summary sheet"
+tap "المساعد" > /dev/null 2>&1 || true
+sleep 2
+if ! python3 scripts/ui.py has "ملخص شهرك" > /dev/null 2>&1; then
+  tap "ملخص شهرك" > /dev/null 2>&1 || true
+  sleep 2
+fi
 sleep 2
 shot 50-aura-sheet
 AURA_TXT=$(python3 scripts/ui.py text)
@@ -115,8 +121,18 @@ for i in 1 2 3 4 5 6; do
 done
 timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 3
 shot 23-sms-pending
-if has "محتاجة تأكيد"; then log "sms pending" PASS "bank SMS parsed into pending card"; else log "sms pending" FAIL "no pending card"; fi
-tap "أضف"; sleep 3
+if has "عندك حاجات محتاجة تأكيد"; then log "sms pending" PASS "home carries the one row the message waits behind"; else log "sms pending" FAIL "no pending row on home"; fi
+tap "عندك حاجات محتاجة تأكيد"; sleep 2
+shot 23b-pending-screen
+PEND_TXT=$(python3 scripts/ui.py text | tr -d ',')
+{ echo "--- pending screen"; echo "$PEND_TXT"; } >> "$OUT/report.txt"
+if echo "$PEND_TXT" | grep -q "NILE MART"; then log "pending screen" PASS "the queue has its own screen and the message is on it"; else log "pending screen" FAIL "the queue did not open with the message in it"; fi
+if [ "$(pending_count)" -ge 1 ]; then log "pending count" PASS "the screen states how many are waiting ($(pending_count))"; else log "pending count" FAIL "no count on the queue screen"; fi
+tap "✓"; sleep 3
+# A message whose card is not linked asks which account it belongs to; on a fresh install there
+# is none yet, so the ask offers the new-account route and is dismissed here.
+tap "إلغاء" > /dev/null 2>&1 || true
+sleep 1
 shot 24-sms-confirmed
 log "sms confirm" INFO "pending confirm attempted"
 
@@ -124,12 +140,14 @@ log "sms confirm" INFO "pending confirm attempted"
 # The gate used to pass anything carrying a currency word, so bundle and balance notices from
 # اتصالات were filed as expenses. This is the case that was missing: the app must ignore it.
 relaunch
-BEFORE_PENDING=$(python3 scripts/ui.py count "محتاجة تأكيد")
+tap "عندك حاجات محتاجة تأكيد" > /dev/null 2>&1 || true; sleep 2
+BEFORE_PENDING=$(pending_count)
 timeout 20 adb emu sms send 555 "Etisalat: your bundle was renewed. 200 MB and 100 minutes left. Balance 25.50 EGP" || true
 sleep 8
 relaunch
 shot 24b-operator-sms
-AFTER_PENDING=$(python3 scripts/ui.py count "محتاجة تأكيد")
+tap "عندك حاجات محتاجة تأكيد" > /dev/null 2>&1 || true; sleep 2
+AFTER_PENDING=$(pending_count)
 if [ "$BEFORE_PENDING" -ge 0 ] && [ "$AFTER_PENDING" -ge 0 ] && [ "$AFTER_PENDING" -le "$BEFORE_PENDING" ]; then
   log "operator sms ignored" PASS "a bundle notice did not become an expense"
 else
@@ -141,10 +159,11 @@ relaunch
 timeout 20 adb emu sms send "ArabBank" "تم تنفيذ تحويل لحظي بمبلغ EGP 1,412.75 بتاريخ 14/10/2026 11:05. من حسابك 733*9025 الى سامي فؤاد رقم مرجعي123456789 الرصيد المتوفر EGP 9,610.85 للمزيد 19666" || true
 for i in 1 2 3 4 5 6; do
   sleep 3
-  python3 scripts/ui.py has "البنك العربي" >/dev/null 2>&1 && break
+  python3 scripts/ui.py has "عندك حاجات محتاجة تأكيد" >/dev/null 2>&1 && break
   relaunch
 done
 timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 3
+tap "عندك حاجات محتاجة تأكيد" > /dev/null 2>&1 || true; sleep 2
 shot 59-transfer-pending
 TR_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- transfer pending"; echo "$TR_TXT"; } >> "$OUT/report.txt"

@@ -141,7 +141,11 @@ public final class PendingCard {
                         pickCategoryThenConfirm(owner, db, p, after);
                         return;
                     }
-                    if (record(owner, db, p) != null) after.run();
+                    Expense made = record(owner, db, p);
+                    if (made != null) {
+                        PendingFlow.afterRecord(owner, db, p, made, after);
+                        after.run();
+                    }
                     else if (p.isAtm()) Ui.toast(owner, "اربط حساب البنك وتأكد إن فيه حساب نقدي واحد.");
                     else if (p.kind.startsWith("vodafone_wallet_")) Ui.toast(owner, "راجع ربط المحفظة الأول.");
                 }

@@ -625,18 +625,8 @@ public class ScreenshotTest {
         View bar = View.inflate(c, R.layout.nav_bar, null);
         bar.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         noClip(bar);
-        if (variant == 1) {
-            // one size up, to compare against the shipped 34dp
-            android.widget.ImageView mark =
-                    (android.widget.ImageView) bar.findViewById(R.id.nav_aura_icon);
-            mark.setLayoutParams(new android.widget.FrameLayout.LayoutParams(dp(38), dp(38)));
-            ((android.view.ViewGroup) mark.getParent()).getLayoutParams().height = dp(44);
-        } else if (variant == 2) {
-            // the star it replaces
-            android.widget.ImageView star =
-                    (android.widget.ImageView) bar.findViewById(R.id.nav_aura_icon);
-            star.setImageResource(R.drawable.ic_spark);
-        }
+        // The bar is four slots now: the middle mark and its two size comparisons went with it,
+        // because that slot was the leftover from the shared bar with أورا.
         root.addView(bar, new android.widget.FrameLayout.LayoutParams(
                 android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
                 android.widget.FrameLayout.LayoutParams.WRAP_CONTENT));
@@ -660,9 +650,7 @@ public class ScreenshotTest {
     /** The mark in the bar as it would ship, then as the button itself, then the star it replaces. */
     @Test
     public void renderMarkComparison() throws Exception {
-        barShot(0, "21-mark-bar.png");
-        barShot(1, "22-mark-bar-38.png");
-        barShot(2, "23-mark-with-star.png");
+        barShot(0, "21-bar.png");
     }
 
     /** The mark on its own, large, so the shape can be judged without the disc around it. */
