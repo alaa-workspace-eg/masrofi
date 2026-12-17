@@ -87,6 +87,14 @@ jobs:
             "$BT/apksigner" sign --ks /tmp/ci.jks --ks-pass pass:ciproof --key-pass pass:ciproof \
               --ks-key-alias ciproof --out /tmp/app-release.apk /tmp/aligned.apk
             APK=/tmp/app-release.apk
+            # What is actually inside the artifact, not what the tree is supposed to contain.
+            mkdir -p out
+            bash scripts/apk-audit.sh "$APK" > out/apk-audit.txt 2>&1 || true
+            cat out/apk-audit.txt
+            # Every entry outside META-INF, so the APK built here can be compared with the one
+            # that gets signed and handed over: same code, same resources, only the signature differs.
+            python3 scripts/apk-entries.py "$APK" > out/apk-entries.txt
+            echo "apk entries: $(wc -l < out/apk-entries.txt) files, list md5 $(md5sum out/apk-entries.txt | cut -d' ' -f1)"
           else
             gradle :app:assembleDebug --no-daemon --console=plain
             APK=app/build/outputs/apk/debug/app-debug.apk

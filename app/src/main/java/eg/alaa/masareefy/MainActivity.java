@@ -136,9 +136,6 @@ public class MainActivity extends Activity {
 
         Fonts.load(this);
         db = new ExpenseDb(this);
-        if ((getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
-            StarterAccounts.apply(this, db);
-        }
         methods = getResources().getStringArray(R.array.methods);
         loadCategories();
 

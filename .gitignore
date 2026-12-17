@@ -8,5 +8,6 @@ build/
 .externalNativeBuild
 .cxx
 
-# Device-owner setup used only for that owner's local build.
+# Never let an owner-specific file sit in the build tree again: anything in assets/ is packed
+# into the APK, and a gitignored file is invisible to CI while still shipping in a local build.
 /app/src/main/assets/starter-accounts.json
