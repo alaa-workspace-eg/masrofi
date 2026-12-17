@@ -1969,6 +1969,77 @@ public class ExpenseDb extends SQLiteOpenHelper {
         }
     }
 
+    /** The names the old build put on the phone by itself. A leftover must match one exactly. */
+    static final String[] STARTER_NAMES = {"نقدي", "فودافون كاش", "اتصالات كاش",
+            "CIB ديبت", "CIB كريديت", "العربي ديبت"};
+
+    /**
+     * The placeholder accounts an old build seeded by itself and that he never touched.
+     *
+     * Every one of these has to hold before an account is even offered: the name is one of the six
+     * the old build wrote, the balance is zero, it has no transaction against it, and nothing in
+     * the queue points at it. An account he renamed, funded, used or imported is his, and never
+     * appears here. Nothing is deleted by this method; it only says what matches.
+     */
+    public List<Account> starterLeftovers() {
+        List<Account> out = new ArrayList<Account>();
+        List<Expense> all = allExpenses();
+        List<PendingExpense> waiting = pendingList();
+        for (Account a : accountsFull()) {
+            if (a.balanceCents != 0 || a.countedCents() != 0) {
+                continue;
+            }
+            boolean named = false;
+            for (int i = 0; i < STARTER_NAMES.length; i++) {
+                if (STARTER_NAMES[i].equals(a.name)) {
+                    named = true;
+                    break;
+                }
+            }
+            if (!named) {
+                continue;
+            }
+            boolean used = false;
+            for (int i = 0; i < all.size(); i++) {
+                Expense e = all.get(i);
+                if (e.accountId == a.id) {
+                    used = true;
+                    break;
+                }
+                if (a.mask != null && a.mask.length() > 0 && a.mask.equals(e.accountMask)) {
+                    used = true;
+                    break;
+                }
+            }
+            if (used) {
+                continue;
+            }
+            for (int i = 0; i < waiting.size(); i++) {
+                String mask = waiting.get(i).account;
+                if (a.mask != null && a.mask.length() > 0 && a.mask.equals(mask)) {
+                    used = true;
+                    break;
+                }
+            }
+            if (used) {
+                continue;
+            }
+            out.add(a);
+        }
+        return out;
+    }
+
+    /** Removes only what still passes the leftover test at this moment, and says how many went. */
+    public int deleteStarterLeftovers() {
+        List<Account> gone = starterLeftovers();
+        SQLiteDatabase sql = getWritableDatabase();
+        int n = 0;
+        for (int i = 0; i < gone.size(); i++) {
+            n += sql.delete("accounts", "_id=?", new String[]{String.valueOf(gone.get(i).id)});
+        }
+        return n;
+    }
+
     public List<Account> accountsFull() {
         List<Account> out = new ArrayList<Account>();
         Cursor c = getReadableDatabase().query("accounts", null, null, null, null, null, "_id");

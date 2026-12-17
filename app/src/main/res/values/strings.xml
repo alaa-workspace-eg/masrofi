@@ -38,6 +38,18 @@
     <string name="pending_row_count">%1$s مستنية قرارك · افتح</string>
     <string name="attach_body_no_accounts">الرقم %1$s مش مربوط بأي حساب، ولسه مفيش عندك حسابات. اعمل حساب بالرقم ده وهنربطه لوحده بعد كده.</string>
     <string name="attach_remembered">تم · %1$s هيتسجل عليه الرقم ده من المرة الجاية</string>
+    <string name="starter_leftovers_title">فيه %1$s حسابات فاضية اتحطت لوحدها أول تثبيت</string>
+    <string name="starter_leftovers_sub">مش بنمسح حاجة لوحدنا. شوفهم وقرر.</string>
+    <string name="starter_leftovers_open">شوفهم وقرر</string>
+    <string name="starter_leftovers_short">الحسابات الفاضية</string>
+    <string name="starter_leftovers_body">دول بس اللي هيتشالوا. رصيدهم صفر ومفيش عليهم أي حركة:
+
+%1$s
+
+أي حساب تاني مش هيتلمس، ولو عايز تسيبهم دوس «سيبهم».</string>
+    <string name="starter_leftovers_keep">سيبهم</string>
+    <string name="starter_leftovers_delete">امسح دول</string>
+    <string name="starter_leftovers_done">اتمسح %1$s حساب</string>
     <string name="scan">افحص الرسايل</string>
     <string name="sms_intro_title">قراءة رسايل البنك</string>
     <string name="sms_intro_body">عشان مصروفي يسجل مصاريف الكارت والمحفظة لوحده، محتاج يقرا رسايل البنك. الرسايل بتتقرا على تليفونك بس، ومفيش أي حاجة بتطلع منه.</string>

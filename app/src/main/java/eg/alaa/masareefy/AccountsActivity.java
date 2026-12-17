@@ -113,6 +113,11 @@ public class AccountsActivity extends Activity {
             content.addView(rowFor(a));
         }
 
+        List<Account> leftovers = db.starterLeftovers();
+        if (!leftovers.isEmpty()) {
+            content.addView(leftoverRow(leftovers));
+        }
+
         TextView add = tv("+ " + addLabel(), 15, R.color.ink_bg, true);
         add.setGravity(Gravity.CENTER);
         add.setBackgroundResource(R.drawable.bg_button);
@@ -134,6 +139,52 @@ public class AccountsActivity extends Activity {
         Fonts.apply(content);
         Fonts.apply(summaryHost);
         Fonts.apply(tabsRow);
+    }
+
+    /**
+     * The placeholder accounts an old build seeded, offered for removal and never removed on their
+     * own. He sees exactly which ones before anything happens, and the list is built from what is
+     * true at that moment: a zero balance, no transactions, and one of the six old names.
+     */
+    private LinearLayout leftoverRow(final List<Account> leftovers) {
+        LinearLayout c = card();
+        c.addView(tv(getString(R.string.starter_leftovers_title,
+                Fmt.digits(String.valueOf(leftovers.size()))), 13, R.color.ink_text, true));
+        c.addView(tv(getString(R.string.starter_leftovers_sub), 11, R.color.muted, false));
+        TextView open = tv(getString(R.string.starter_leftovers_open), 13, R.color.accent, true);
+        open.setPadding(0, dp(8), 0, 0);
+        open.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final List<Account> now = db.starterLeftovers();
+                StringBuilder names = new StringBuilder();
+                for (int i = 0; i < now.size(); i++) {
+                    if (names.length() > 0) {
+                        names.append("\n");
+                    }
+                    names.append("• ").append(now.get(i).name);
+                }
+                new Dialogs.ThemedBuilder(AccountsActivity.this)
+                        .setTitle(R.string.starter_leftovers_short)
+                        .setMessage(getString(R.string.starter_leftovers_body, names.toString()))
+                        .setNegativeButton(R.string.starter_leftovers_keep, null)
+                        .setPositiveButton(R.string.starter_leftovers_delete,
+                                new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d, int which) {
+                                        int n = db.deleteStarterLeftovers();
+                                        Toast.makeText(AccountsActivity.this,
+                                                getString(R.string.starter_leftovers_done,
+                                                        Fmt.digits(String.valueOf(n))),
+                                                Toast.LENGTH_SHORT).show();
+                                        render();
+                                    }
+                                })
+                        .show();
+            }
+        });
+        c.addView(open);
+        return c;
     }
 
     /** حسابات / كروت / أصول, in the order he approved. */

@@ -1,0 +1,137 @@
+name: upgrade-check
+
+# The upgrade path, proven on a device: start from the build that seeded six placeholder accounts,
+# put an account and a transaction of his own on top, then install the new build over it and check
+# that nothing of his moved. Separate from emulator-test because it needs two builds and an older
+# commit, and because it answers one question that a single-build suite cannot.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, next ]
+    paths:
+      - 'app/**'
+      - 'scripts/upgrade-check.sh'
+      - '.github/workflows/upgrade.yml'
+
+concurrency:
+  group: upgrade-check
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      # The build that seeded: the last commit before the seeding was removed.
+      SEEDED_SHA: 1f0fd0b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Toolchain
+        run: |
+          set -e
+          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle.zip -d "$HOME"
+          echo "$HOME/gradle-8.7/bin" >> "$GITHUB_PATH"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/emulator" >> "$GITHUB_PATH"
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SM" ]; then
+            yes | "$SM" --licenses > /dev/null 2>&1 || true
+            "$SM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+
+      - name: Build the seeded build and the new build
+        run: |
+          set -e
+          mkdir -p out
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          keytool -genkeypair -keystore /tmp/ci.jks -storepass ciproof -keypass ciproof \
+            -alias ciproof -keyalg RSA -keysize 2048 -validity 30 -dname "CN=CI proof" > /dev/null 2>&1
+          sign() { # unsigned apk, output apk
+            "$BT/zipalign" -f -p 4 "$1" /tmp/aligned.apk
+            "$BT/apksigner" sign --ks /tmp/ci.jks --ks-pass pass:ciproof --key-pass pass:ciproof \
+              --ks-key-alias ciproof --out "$2" /tmp/aligned.apk
+          }
+          # The old build reads its starter list from an asset that is deliberately not in the repo,
+          # so the same six names are written here: generic placeholders, nothing of his.
+          git checkout -q "$SEEDED_SHA"
+          SEED=app/src/main/assets/starter-accounts.json
+          printf '[\n' > "$SEED"
+          printf '  {"name": "\u0646\u0642\u062f\u064a", "kind": "cash"},\n' >> "$SEED"
+          printf '  {"name": "\u0641\u0648\u062f\u0627\u0641\u0648\u0646 \u0643\u0627\u0634", "kind": "debit", "provider": "vodafonecash"},\n' >> "$SEED"
+          printf '  {"name": "\u0627\u062a\u0635\u0627\u0644\u0627\u062a \u0643\u0627\u0634", "kind": "debit", "provider": "etisalatcash"},\n' >> "$SEED"
+          printf '  {"name": "CIB \u062f\u064a\u0628\u062a", "kind": "debit", "provider": "cib"},\n' >> "$SEED"
+          printf '  {"name": "CIB \u0643\u0631\u064a\u062f\u064a\u062a", "kind": "credit", "provider": "cib"},\n' >> "$SEED"
+          printf '  {"name": "\u0627\u0644\u0639\u0631\u0628\u064a \u062f\u064a\u0628\u062a", "kind": "debit", "provider": "arabbank"}\n' >> "$SEED"
+          printf ']\n' >> "$SEED"
+          gradle :app:assembleRelease --no-daemon --console=plain
+          sign app/build/outputs/apk/release/app-release-unsigned.apk /tmp/old.apk
+          git checkout -q "$GITHUB_SHA"
+          rm -f app/src/main/assets/starter-accounts.json
+          gradle :app:assembleRelease --no-daemon --console=plain
+          sign app/build/outputs/apk/release/app-release-unsigned.apk /tmp/new.apk
+          ls -l /tmp/old.apk /tmp/new.apk
+          bash scripts/apk-audit.sh /tmp/new.apk | tee out/apk-audit.txt
+          echo "old seeded build: $(unzip -Z1 /tmp/old.apk 2>/dev/null | grep -c starter-accounts || true) starter asset(s)"
+          echo "new build: $(unzip -Z1 /tmp/new.apk 2>/dev/null | grep -c starter-accounts || true) starter asset(s)"
+
+      - name: Boot an emulator
+        run: |
+          set +e
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          CT=$(ls -d "$SDK"/cmdline-tools/*/ 2>/dev/null | head -1)
+          yes | "$CT/bin/sdkmanager" "platform-tools" "emulator" "system-images;android-30;default;x86_64" > out/sdkmanager.log 2>&1
+          tail -5 out/sdkmanager.log
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$CT/bin/avdmanager" create avd -n test -k "system-images;android-30;default;x86_64" -d pixel_5 --force >> out/sdkmanager.log 2>&1
+          sudo chmod 666 /dev/kvm 2>&1 | tee -a out/diagnostics.txt
+          "$SDK/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -memory 2048 -cores 2 -gpu swiftshader_indirect > out/emulator.log 2>&1 &
+          timeout 60 adb wait-for-device
+          for i in $(seq 1 60); do
+            b=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$b" = "1" ] && break
+            sleep 5
+          done
+          timeout 20 adb shell input keyevent 82
+          BOOTED=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+          echo "booted=$BOOTED" | tee -a out/diagnostics.txt
+          if [ "$BOOTED" != "1" ]; then echo "BOOT FAILED" | tee -a out/diagnostics.txt; exit 1; fi
+
+      - name: Run the upgrade check
+        continue-on-error: true
+        run: |
+          mkdir -p out
+          OLD_APK=/tmp/old.apk NEW_APK=/tmp/new.apk timeout 2400 bash scripts/upgrade-check.sh
+
+      - name: Publish the result
+        if: always()
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          rm -rf /tmp/pub && mkdir -p /tmp/pub && cd /tmp/pub
+          cp -r "$GITHUB_WORKSPACE"/out/* . 2>/dev/null || echo "no out dir" > report.txt
+          timeout 20 adb logcat -d > logcat.txt 2>/dev/null || echo "no logcat" > logcat.txt
+          git init -q .
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git checkout -q -b upgrade
+          git add -A
+          git commit -q -m "upgrade check $GITHUB_RUN_NUMBER ($GITHUB_SHA)"
+          git push -f "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" upgrade
