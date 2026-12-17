@@ -1,0 +1,22 @@
+--- /tmp/app-release.apk
+--- files inside: 226
+--- assets
+ok     assets/Cairo-Bold.ttf
+ok     assets/Cairo-Regular.ttf
+ok     assets/Cairo-SemiBold.ttf
+ok     assets/catalogue.json
+ok     assets/licenses/OFL-Cairo.txt
+ok     assets/sms_patterns.json
+--- product parts
+ok     classes.dex
+ok     resources.arsc
+ok     AndroidManifest.xml
+--- owner files and keys
+ok     no owner file, no key material
+--- signature files
+ok     META-INF/CIPROOF.RSA
+ok     META-INF/CIPROOF.SF
+ok     META-INF/MANIFEST.MF
+ok     META-INF/com/android/build/gradle/app-metadata.properties
+ok     META-INF/version-control-info.textproto
+AUDIT PASS: only product files are inside
