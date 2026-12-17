@@ -55,9 +55,6 @@ jobs:
             branch: walk
             bars: "no"
     name: emulator (${{ matrix.phase }})
-    # A release dispatch proves the build he installs; the walk drives screens by name through
-    # debug-only doors, so its job has nothing to do there and should not boot an emulator to say so.
-    if: ${{ !(matrix.phase == 'walk' && github.event.inputs.variant == 'release') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -197,7 +194,9 @@ jobs:
           timeout 3450 bash ${{ matrix.script }}
 
       - name: Publish screenshots and report
-        if: always()
+        # A job-level if cannot see the matrix, so the walk's job still starts on a release
+        # dispatch; without this it would publish an empty report and look like a green run.
+        if: always() && !(matrix.phase == 'walk' && github.event.inputs.variant == 'release')
         env:
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
