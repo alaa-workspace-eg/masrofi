@@ -111,6 +111,18 @@ public final class PendingCard {
             } else if (p.cardLast4 != null && p.cardLast4.length() > 0) {
                 parts.add("••" + p.cardLast4);
             }
+            if (p.patternLabel != null && p.patternLabel.length() > 0 && p.kind != null
+                    && p.kind.length() > 0) {
+                parts.add(p.patternLabel);
+            }
+            String filed = "card_payment".equals(p.kind)
+                    ? res.getString(R.string.kind_card_payment)
+                    : (p.needsCategory || TextUtils.isEmpty(p.category)
+                            ? res.getString(R.string.pending_pick_category) : p.category);
+            if (p.subcategory != null && p.subcategory.length() > 0) {
+                filed = filed + " / " + p.subcategory;
+            }
+            parts.add(filed);
             if (p.requiresCreditNature()) parts.add("إيداع · مستني تحديد طبيعته");
             if (ownedDestination != null) parts.add("تحويل لمحفظتك · " + ownedDestination.name);
             else if (!p.counterpartyPhone.isEmpty() && who.isEmpty()) {

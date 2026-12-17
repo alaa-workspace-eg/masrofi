@@ -5,7 +5,7 @@
 #
 # This is deliberately not the test suite. The suite proves the flows it already knows; this walks
 # into every screen the app can open and reports what is actually there.
-set -u
+cd "$(dirname "$0")/.." || exit 1
 OUT=${OUT:-out}
 mkdir -p "$OUT"
 source scripts/emu-head.sh
