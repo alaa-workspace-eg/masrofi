@@ -129,3 +129,67 @@ if grep -q "FATAL EXCEPTION" "$OUT/crash.txt"; then
 else
   log "upgrade crash" PASS "no crash after the upgrade"
 fi
+
+# --- the cleanup he approved: offered once, previewed, then only the six go
+accounts_screen
+shot 05-leftovers-row
+if has "شوفهم وقرر"; then
+  log "leftovers offered" PASS "the accounts screen offers the placeholder cleanup"
+  tap "شوفهم وقرر"; sleep 2
+  shot 06-leftovers-preview
+  PREVIEW=$(python3 scripts/ui.py text)
+  { echo "--- leftovers preview"; echo "$PREVIEW"; } >> "$OUT/report.txt"
+  NAMED=0
+  for name in نقدي "فودافون كاش" "اتصالات كاش" "CIB ديبت" "CIB كريديت" "العربي ديبت"; do
+    echo "$PREVIEW" | grep -q "$name" && NAMED=$((NAMED + 1))
+  done
+  if [ "$NAMED" -eq 6 ]; then
+    log "leftovers preview" PASS "the preview names exactly the six placeholders"
+  else
+    log "leftovers preview" FAIL "the preview named $NAMED of the six placeholders"
+  fi
+  if echo "$PREVIEW" | grep -q "Bank Misr"; then
+    log "leftovers preview safe" FAIL "his own account is in the removal list"
+  else
+    log "leftovers preview safe" PASS "his own account is not in the removal list"
+  fi
+  tap "امسح دول"; sleep 3
+  shot 07-leftovers-done
+  DONE=$(python3 scripts/ui.py text)
+  { echo "--- leftovers result"; echo "$DONE"; } >> "$OUT/report.txt"
+  tap "تمام" > /dev/null 2>&1 || true; sleep 2
+  accounts_screen
+  shot 08-accounts-after-cleanup
+  AFTER_CLEAN=$(python3 scripts/ui.py text)
+  { echo "--- accounts after the cleanup"; echo "$AFTER_CLEAN"; } >> "$OUT/report.txt"
+  LEFT=0
+  for name in نقدي "فودافون كاش" "اتصالات كاش" "CIB ديبت" "CIB كريديت" "العربي ديبت"; do
+    echo "$AFTER_CLEAN" | grep -q "$name" && LEFT=$((LEFT + 1))
+  done
+  if [ "$LEFT" -eq 0 ]; then
+    log "leftovers removed" PASS "all six placeholders are gone from the accounts screen"
+  else
+    log "leftovers removed" FAIL "$LEFT of the six placeholders are still listed"
+  fi
+  if echo "$AFTER_CLEAN" | grep -q "Bank Misr"; then
+    log "his account kept" PASS "his own account survived the cleanup"
+  else
+    log "his account kept" FAIL "the cleanup took his own account"
+  fi
+  timeout 30 adb shell am start -n $PKG/.TransactionsActivity > /dev/null 2>&1
+  sleep 4
+  AFTER_CLEAN_TX=$(python3 scripts/ui.py text | tr -d ',')
+  { echo "--- transactions after the cleanup"; echo "$AFTER_CLEAN_TX"; } >> "$OUT/report.txt"
+  if echo "$AFTER_CLEAN_TX" | grep -q "١٢٣.٠٠\|123.00"; then
+    log "ledger kept" PASS "his transaction is still there after the cleanup"
+  else
+    log "ledger kept" FAIL "the cleanup touched his ledger"
+  fi
+  if has "شوفهم وقرر"; then
+    log "cleanup once" FAIL "the placeholder row is still offering itself after being answered"
+  else
+    log "cleanup once" PASS "the question is answered and does not come back"
+  fi
+else
+  log "leftovers offered" FAIL "the accounts screen did not offer the placeholder cleanup"
+fi

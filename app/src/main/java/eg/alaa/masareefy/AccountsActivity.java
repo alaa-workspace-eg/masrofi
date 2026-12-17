@@ -114,7 +114,7 @@ public class AccountsActivity extends Activity {
         }
 
         List<Account> leftovers = db.starterLeftovers();
-        if (!leftovers.isEmpty()) {
+        if (!leftovers.isEmpty() && !"1".equals(db.setting(LEFTOVERS_DISMISSED, ""))) {
             content.addView(leftoverRow(leftovers));
         }
 
@@ -146,6 +146,9 @@ public class AccountsActivity extends Activity {
      * own. He sees exactly which ones before anything happens, and the list is built from what is
      * true at that moment: a zero balance, no transactions, and one of the six old names.
      */
+    /** Once he has answered the placeholder question, it does not come back and ask again. */
+    private static final String LEFTOVERS_DISMISSED = "starter_leftovers_dismissed";
+
     private LinearLayout leftoverRow(final List<Account> leftovers) {
         LinearLayout c = card();
         c.addView(tv(getString(R.string.starter_leftovers_title,
@@ -167,17 +170,19 @@ public class AccountsActivity extends Activity {
                 new Dialogs.ThemedBuilder(AccountsActivity.this)
                         .setTitle(R.string.starter_leftovers_short)
                         .setMessage(getString(R.string.starter_leftovers_body, names.toString()))
-                        .setNegativeButton(R.string.starter_leftovers_keep, null)
+                        .setNegativeButton(R.string.starter_leftovers_keep,
+                                new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface d, int which) {
+                                        db.setSetting(LEFTOVERS_DISMISSED, "1");
+                                        render();
+                                    }
+                                })
                         .setPositiveButton(R.string.starter_leftovers_delete,
                                 new DialogInterface.OnClickListener() {
                                     @Override
                                     public void onClick(DialogInterface d, int which) {
-                                        int n = db.deleteStarterLeftovers();
-                                        Toast.makeText(AccountsActivity.this,
-                                                getString(R.string.starter_leftovers_done,
-                                                        Fmt.digits(String.valueOf(n))),
-                                                Toast.LENGTH_SHORT).show();
-                                        render();
+                                        applyLeftoverCleanup(now);
                                     }
                                 })
                         .show();
@@ -185,6 +190,31 @@ public class AccountsActivity extends Activity {
         });
         c.addView(open);
         return c;
+    }
+
+    /**
+     * What actually happened, said plainly and once: the names that went, and how many accounts he
+     * still has. Nothing else was touched, and the row does not come back afterwards.
+     */
+    private void applyLeftoverCleanup(List<Account> going) {
+        StringBuilder names = new StringBuilder();
+        for (int i = 0; i < going.size(); i++) {
+            if (names.length() > 0) {
+                names.append("\n");
+            }
+            names.append("• ").append(going.get(i).name);
+        }
+        int removed = db.deleteStarterLeftovers();
+        db.setSetting(LEFTOVERS_DISMISSED, "1");
+        int left = db.accountsFull().size();
+        new Dialogs.ThemedBuilder(AccountsActivity.this)
+                .setTitle(getString(R.string.starter_leftovers_removed_title,
+                        Fmt.digits(String.valueOf(removed))))
+                .setMessage(getString(R.string.starter_leftovers_removed_body, names.toString(),
+                        Fmt.digits(String.valueOf(left))))
+                .setPositiveButton(R.string.starter_leftovers_ok, null)
+                .show();
+        render();
     }
 
     /** حسابات / كروت / أصول, in the order he approved. */

@@ -50,6 +50,14 @@
     <string name="starter_leftovers_keep">سيبهم</string>
     <string name="starter_leftovers_delete">امسح دول</string>
     <string name="starter_leftovers_done">اتمسح %1$s حساب</string>
+    <string name="starter_leftovers_removed_title">اتشال %1$s حساب</string>
+    <string name="starter_leftovers_removed_body">دول اللي اتشالوا:
+
+%1$s
+
+%2$s حساب تاني زي ما هو، ومفيش حركة ولا رصيد اتغيّر.</string>
+    <string name="starter_leftovers_none_left">مفيش حسابات فاضية باقية</string>
+    <string name="starter_leftovers_ok">تمام</string>
     <string name="scan">افحص الرسايل</string>
     <string name="sms_intro_title">قراءة رسايل البنك</string>
     <string name="sms_intro_body">عشان مصروفي يسجل مصاريف الكارت والمحفظة لوحده، محتاج يقرا رسايل البنك. الرسايل بتتقرا على تليفونك بس، ومفيش أي حاجة بتطلع منه.</string>
