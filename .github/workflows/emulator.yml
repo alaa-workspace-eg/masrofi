@@ -55,6 +55,9 @@ jobs:
             branch: walk
             bars: "no"
     name: emulator (${{ matrix.phase }})
+    # A release dispatch proves the build he installs; the walk drives screens by name through
+    # debug-only doors, so its job has nothing to do there and should not boot an emulator to say so.
+    if: ${{ !(matrix.phase == 'walk' && github.event.inputs.variant == 'release') }}
     steps:
       - uses: actions/checkout@v4
 
@@ -177,14 +180,16 @@ jobs:
           if [ "$BOOTED" != "1" ]; then echo "BOOT FAILED - emulator never came up" | tee -a out/diagnostics.txt; exit 1; fi
 
       # bar-check walks the screens through debug-only intent doors, which a release build does
-      # not open, so it belongs to the debug run only.
+      # not open, so it belongs to the debug run only. Read the variant from the event, not from
+      # env: a job-level env value does not resolve inside a step's if, and the test that used it
+      # skipped itself on every run for that reason alone.
       - name: Bar direction on every screen
-        if: matrix.bars == 'yes' && env.VARIANT == 'debug'
+        if: matrix.bars == 'yes' && github.event.inputs.variant != 'release'
         continue-on-error: true
         run: timeout 600 bash scripts/bar-check.sh
 
       - name: Drive the app
-        if: env.VARIANT == 'debug' || matrix.phase != 'walk'
+        if: github.event.inputs.variant != 'release' || matrix.phase != 'walk'
         continue-on-error: true
         run: |
           mkdir -p out

@@ -63,11 +63,20 @@ fi
 
 # --- an account of his own, with a balance, on top
 tap "إضافة حساب"; sleep 2
+if ! has "ابحث عن بنكك أو محفظتك"; then
+  # The add button did not land on the provider grid. Open the form by name so the data path is
+  # still proven, and say so: a screen that would not open is the walk's business, not this gate's.
+  log "account form" INFO "the accounts screen's add button did not open the provider grid; opened the form by name"
+  timeout 30 adb shell am start -n $PKG/.AddAccountActivity > /dev/null 2>&1
+  sleep 3
+fi
 tap "CIB"; sleep 2
-if need "اسم الحساب" "his own account"; then
+# The name field opens already filled with the provider name, so its hint never reaches the
+# screen. The balance field is empty, so its hint is the honest marker for "the form is up".
+if need "الرصيد الحالي" "his own account"; then
+  { echo "--- account form"; python3 scripts/ui.py text; } >> "$OUT/report.txt"
   python3 scripts/ui.py tapfield 0 > /dev/null 2>&1
-  timeout 20 adb shell input keyevent KEYCODE_MOVE_END > /dev/null 2>&1
-  for i in 1 2 3 4 5 6 7 8 9 10; do timeout 15 adb shell input keyevent 67 > /dev/null 2>&1; done
+  clear_field
   timeout 20 adb shell input text 'Bank%sMisr' > /dev/null 2>&1
   python3 scripts/ui.py tapfield 1 > /dev/null 2>&1
   timeout 20 adb shell input text '4411' > /dev/null 2>&1
@@ -77,13 +86,29 @@ if need "اسم الحساب" "his own account"; then
   tap "التالي"; sleep 2
   tap "حفظ"; sleep 3
   log "his account" INFO "a named account with a balance was added on top of the seeded ones"
+  accounts_screen
+  if has "Bank Misr"; then
+    log "his account listed" PASS "his own account is on the accounts screen with the seeded ones"
+  else
+    log "his account listed" FAIL "his own account was not saved on top of the seeded ones"
+  fi
 else
   log "his account" FAIL "the account form did not open"
 fi
 
-# --- a transaction against it, so the ledger has something to lose
+# --- a transaction against his own account, so the ledger has something to lose and the six
+# placeholders stay untouched. An expense parked on cash would make cash his, and the cleanup
+# would rightly keep it, which is not the thing this gate is proving.
 relaunch
-entry_open; entry_digits 123; entry_to_category; tap "بقالة"; sleep 1; entry_save
+entry_open
+python3 scripts/ui.py tapid entry_from_chip > /dev/null 2>&1; sleep 2
+tap "Bank Misr"; sleep 2
+if has "Bank Misr"; then
+  log "entry account" PASS "the entry is pointed at his own account, so the six stay untouched"
+else
+  log "entry account" FAIL "the entry would not take his own account; the expense is going somewhere else"
+fi
+entry_digits 123; entry_to_category; tap "بقالة"; sleep 1; entry_save
 sleep 2
 
 accounts_screen
@@ -195,6 +220,12 @@ if echo "$(accounts_all_names)" | grep -q "شوفهم وقرر"; then
     log "his account kept" PASS "his own account survived the cleanup"
   else
     log "his account kept" FAIL "the cleanup took his own account"
+  fi
+  CLEAN_COUNT=$(home_account_count)
+  if [ "$CLEAN_COUNT" = "1" ]; then
+    log "cleanup count" PASS "the home pill counts one account after the cleanup, his own"
+  else
+    log "cleanup count" FAIL "the home pill counts $CLEAN_COUNT accounts after the cleanup, expected one"
   fi
   timeout 30 adb shell am start -n $PKG/.TransactionsActivity > /dev/null 2>&1
   sleep 4
