@@ -28,10 +28,24 @@ accounts_screen() {
   sleep 4
 }
 
+# Every account name on the screen, not just the four that fit: the list scrolls, and a check that
+# reads only the first screen calls six accounts four.
+accounts_all_names() {
+  local out="" i
+  timeout 15 adb shell input swipe 540 700 540 1600 120 > /dev/null 2>&1
+  sleep 1
+  for i in 1 2 3 4 5; do
+    out="$out $(python3 scripts/ui.py text 2>/dev/null)"
+    timeout 15 adb shell input swipe 540 1600 540 950 300 > /dev/null 2>&1
+    sleep 1
+  done
+  printf '%s' "$out"
+}
+
 # --- the old build seeded on its own
 accounts_screen
 shot 01-seeded-accounts
-BEFORE=$(python3 scripts/ui.py text)
+BEFORE=$(accounts_all_names)
 { echo "--- accounts as the old build left them"; echo "$BEFORE"; } >> "$OUT/report.txt"
 FOUND=0
 for name in نقدي "فودافون كاش" "اتصالات كاش" "CIB ديبت" "CIB كريديت" "العربي ديبت"; do
@@ -69,13 +83,13 @@ entry_open; entry_digits 123; entry_to_category; tap "بقالة"; sleep 1; entr
 sleep 2
 
 accounts_screen
-BEFORE_ACCOUNTS=$(python3 scripts/ui.py text)
+BEFORE_ACCOUNTS=$(accounts_all_names)
 { echo "--- accounts before the upgrade"; echo "$BEFORE_ACCOUNTS"; } >> "$OUT/report.txt"
 timeout 30 adb shell am start -n $PKG/.TransactionsActivity > /dev/null 2>&1
 sleep 4
 BEFORE_TX=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- transactions before the upgrade"; echo "$BEFORE_TX"; } >> "$OUT/report.txt"
-BEFORE_ROWS=$(echo "$BEFORE_TX" | grep -o '[٠-٩]* معاملة' | head -1)
+BEFORE_ROWS=$(echo "$BEFORE_TX" | python3 -c "import sys,re; s=sys.stdin.read(); m=re.search(r'([٠-٩]+)\s*معاملة', s); print(m.group(1) if m else '')")
 
 # --- the new build goes on top of it, the way an update arrives
 timeout 240 adb install -r "$NEW_APK" >> "$OUT/report.txt" 2>&1 \
@@ -88,7 +102,7 @@ shot 02-home-after-upgrade
 
 accounts_screen
 shot 03-accounts-after-upgrade
-AFTER_ACCOUNTS=$(python3 scripts/ui.py text)
+AFTER_ACCOUNTS=$(accounts_all_names | tr -d ',')
 { echo "--- accounts after the upgrade"; echo "$AFTER_ACCOUNTS"; } >> "$OUT/report.txt"
 
 KEPT=0
@@ -111,7 +125,7 @@ sleep 4
 shot 04-transactions-after-upgrade
 AFTER_TX=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- transactions after the upgrade"; echo "$AFTER_TX"; } >> "$OUT/report.txt"
-AFTER_ROWS=$(echo "$AFTER_TX" | grep -o '[٠-٩]* معاملة' | head -1)
+AFTER_ROWS=$(echo "$AFTER_TX" | python3 -c "import sys,re; s=sys.stdin.read(); m=re.search(r'([٠-٩]+)\s*معاملة', s); print(m.group(1) if m else '')")
 if [ -n "$BEFORE_ROWS" ] && [ "$BEFORE_ROWS" = "$AFTER_ROWS" ]; then
   log "ledger survived" PASS "the same number of transactions is there after the upgrade ($AFTER_ROWS)"
 else
@@ -160,7 +174,7 @@ if has "شوفهم وقرر"; then
   tap "تمام" > /dev/null 2>&1 || true; sleep 2
   accounts_screen
   shot 08-accounts-after-cleanup
-  AFTER_CLEAN=$(python3 scripts/ui.py text)
+  AFTER_CLEAN=$(accounts_all_names | tr -d ',')
   { echo "--- accounts after the cleanup"; echo "$AFTER_CLEAN"; } >> "$OUT/report.txt"
   LEFT=0
   for name in نقدي "فودافون كاش" "اتصالات كاش" "CIB ديبت" "CIB كريديت" "العربي ديبت"; do
