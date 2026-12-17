@@ -82,7 +82,8 @@ public class SubscriptionsActivity extends Activity {
         }
         figures.removeAllViews();
         figures.addView(Ui.figures(this,
-                new String[]{Fmt.money(monthly), Fmt.money(monthly * 12), String.valueOf(items.size())},
+                new String[]{Fmt.money(monthly), Fmt.money(monthly * 12),
+                        Fmt.digits(String.valueOf(items.size()))},
                 new String[]{"شهريًا", "في السنة", "اشتراك"}));
     }
 

@@ -83,7 +83,10 @@ public class InstallmentsActivity extends Activity {
             public void onClick(View v) {
                 List<Card> cards = db.cards();
                 if (cards.isEmpty()) {
+                    // A toast that only says "you need a card first" is a dead end: the card is
+                    // the next thing he needs, so the button takes him to it.
                     toast(getString(R.string.need_card_first));
+                    startActivity(new Intent(InstallmentsActivity.this, CardActivity.class));
                     return;
                 }
                 Intent i = new Intent(InstallmentsActivity.this, PlanFormActivity.class);
@@ -160,10 +163,21 @@ public class InstallmentsActivity extends Activity {
         if (manual.length() == 0) {
             remainingInput.setText("");
         }
-        dueLine.setText(nearestDue == null
-                ? "مفيش قسط مستحق"
-                : "مستحق بعد " + daysUntil(nearestDue, today) + " يوم · "
-                        + adapter.activeCount() + " قسط نشط");
+        // With nothing installed, the manual-remaining field and the "nothing due" line are two
+        // controls with nothing behind them, so they stay out of the way until there is something
+        // to be short of. The empty line under them already says what to do.
+        View remainingRow = findViewById(R.id.inst_remaining_row);
+        boolean any = adapter.activeCount() > 0;
+        if (remainingRow != null) {
+            remainingRow.setVisibility(any ? View.VISIBLE : View.GONE);
+        }
+        dueLine.setVisibility(any ? View.VISIBLE : View.GONE);
+        if (any) {
+            dueLine.setText(nearestDue == null
+                    ? "مفيش قسط مستحق"
+                    : "مستحق بعد " + daysUntil(nearestDue, today) + " يوم · "
+                            + adapter.activeCount() + " قسط نشط");
+        }
     }
 
     private void confirmRecord(final Installment in) {
