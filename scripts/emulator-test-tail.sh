@@ -128,13 +128,57 @@ PEND_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- pending screen"; echo "$PEND_TXT"; } >> "$OUT/report.txt"
 if echo "$PEND_TXT" | grep -q "NILE MART"; then log "pending screen" PASS "the queue has its own screen and the message is on it"; else log "pending screen" FAIL "the queue did not open with the message in it"; fi
 if [ "$(pending_count)" -ge 1 ]; then log "pending count" PASS "the screen states how many are waiting ($(pending_count))"; else log "pending count" FAIL "no count on the queue screen"; fi
+# --- the message learns which account it belongs to, and remembers the answer
 tap "✓"; sleep 3
-# A message whose card is not linked asks which account it belongs to; on a fresh install there
-# is none yet, so the ask offers the new-account route and is dismissed here.
-tap "إلغاء" > /dev/null 2>&1 || true
-sleep 1
-shot 24-sms-confirmed
-log "sms confirm" INFO "pending confirm attempted"
+shot 24-attach-ask
+ASK=$(python3 scripts/ui.py text | tr -d ',')
+{ echo "--- attach dialog"; echo "$ASK"; } >> "$OUT/report.txt"
+if echo "$ASK" | grep -q "الحساب ده مش مربوط" && echo "$ASK" | grep -q "3390"; then
+  log "attach asks" PASS "a card no account carries asks which account it belongs to, naming the number"
+else
+  log "attach asks" FAIL "confirming a message with an unlinked card asked nothing"
+fi
+if echo "$ASK" | grep -q "^CIB$\|CIB"; then
+  log "attach lists his accounts" PASS "the dialog lists the account he already has, to choose from"
+else
+  log "attach lists his accounts" FAIL "his own account is not in the list"
+fi
+if echo "$ASK" | grep -q "حساب جديد بالرقم ده"; then
+  log "attach fallback" PASS "a new account from the same number is offered as the fallback"
+else
+  log "attach fallback" FAIL "no new-account route in the dialog"
+fi
+tap "CIB"; sleep 3
+shot 24b-attach-done
+if [ "$(pending_count)" -eq 0 ]; then
+  log "attach filed" PASS "choosing his account filed the message and emptied the queue"
+else
+  log "attach filed" FAIL "the queue still holds $(pending_count) after choosing an account"
+fi
+# The same card again: the choice has to stick, so this one must not ask at all.
+relaunch
+timeout 20 adb emu sms send CIB "Purchase of EGP 90.00 at NILE MART card 3390 on 15-10-2026" || true
+for i in 1 2 3 4 5 6; do
+  sleep 3
+  python3 scripts/ui.py has "محتاجة تأكيد" >/dev/null 2>&1 && break
+  relaunch
+done
+timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 3
+tap "عندك حاجات محتاجة تأكيد"; sleep 2
+tap "✓"; sleep 3
+shot 24c-attach-remembered
+AGAIN=$(python3 scripts/ui.py text)
+{ echo "--- second message with the same card"; echo "$AGAIN"; } >> "$OUT/report.txt"
+if echo "$AGAIN" | grep -q "الحساب ده مش مربوط"; then
+  log "attach remembered" FAIL "the second message with the same card asked again"
+else
+  log "attach remembered" PASS "the same card links by itself the second time"
+fi
+if [ "$(pending_count)" -eq 0 ]; then
+  log "attach remembered filed" PASS "the second message went in without a question"
+else
+  log "attach remembered filed" FAIL "the queue still holds $(pending_count) on the second message"
+fi
 
 # --- a notice from the operator is not an expense
 # The gate used to pass anything carrying a currency word, so bundle and balance notices from
