@@ -133,6 +133,7 @@ def nodes(txt):
             "desc": n.get("content-desc", "") or "",
             "id": n.get("resource-id", "") or "",
             "cls": n.get("class", "") or "",
+            "clickable": n.get("clickable") == "true",
             "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2,
             "x1": x1, "y1": y1, "x2": x2, "y2": y2,
         })
@@ -258,6 +259,17 @@ def main():
         return 0
     if cmd == "text":
         print(" | ".join(n["text"] for n in ns if n["text"]))
+        return 0
+    if cmd == "clickables":
+        # Everything the screen itself says can be pressed, as id|text. This is what the walk
+        # presses: no guessing from ids or from how a control happens to be built.
+        for n in ns:
+            if not n.get("clickable"):
+                continue
+            short = n["id"].split("/")[-1] if n["id"] else ""
+            label = n["text"] or n["desc"]
+            if short or label:
+                print("%s|%s" % (short, label.replace("|", " ")))
         return 0
     if cmd == "ids":
         # One resource id per line, short form: what is actually on this screen, for the walk.

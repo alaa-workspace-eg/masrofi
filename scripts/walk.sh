@@ -87,24 +87,30 @@ for row in "${SCREENS[@]}"; do
     continue
   fi
   w "screen|$act|PASS|opened"
-
-  # The controls that are on this screen and wired to something, capped so one busy screen cannot
-  # eat the whole run.
-  on_screen=$(python3 scripts/ui.py ids 2>/dev/null | sort -u | grep -Fx -f "$OUT/wired-ids.txt" | head -14)
-  for id in $on_screen; do
+  # Everything the screen itself reports as pressable, except the four bar slots: those are driven
+  # by their own pixel taps (they report no geometry) and are proven by the bar checks.
+  python3 scripts/ui.py clickables 2>/dev/null \
+    | grep -v '^nav_home|\|^nav_tx|\|^nav_plan|\|^nav_library|' \
+    | awk -F'|' '!seen[$0]++' | head -16 > "$OUT/walk-controls.txt"
+  while IFS='|' read -r id label; do
+    [ -z "$id$label" ] && continue
     before=$(python3 scripts/ui.py text 2>/dev/null | md5sum | cut -d' ' -f1)
-    python3 scripts/ui.py tapid "$id" > /dev/null 2>&1
+    if [ -n "$id" ]; then
+      python3 scripts/ui.py tapid "$id" > /dev/null 2>&1
+    else
+      python3 scripts/ui.py tap "$label" > /dev/null 2>&1
+    fi
     sleep 2
     after=$(python3 scripts/ui.py text 2>/dev/null | md5sum | cut -d' ' -f1)
     focus=$(timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus \
       | sed 's/.*u0 //; s/}.*//' | tr -d '\r')
     if [ "$before" = "$after" ]; then
-      w "control|$act|$id|NO CHANGE|$focus"
+      w "control|$act|${id:-$label}|NO CHANGE|$focus"
     else
-      w "control|$act|$id|changed|$focus"
+      w "control|$act|${id:-$label}|changed|$focus"
     fi
     open_screen "$act"
-  done
+  done < "$OUT/walk-controls.txt"
 done
 
 w "walk done"

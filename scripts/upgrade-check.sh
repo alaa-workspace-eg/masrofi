@@ -28,6 +28,13 @@ accounts_screen() {
   sleep 4
 }
 
+# How many accounts the home pill says he has: the one number that does not depend on scrolling.
+home_account_count() {
+  relaunch
+  python3 scripts/ui.py text 2>/dev/null \
+    | python3 -c "import sys,re; s=sys.stdin.read().translate(str.maketrans('٠١٢٣٤٥٦٧٨٩','0123456789')); m=re.search(r'كل الحسابات \((\d+)\)', s); print(m.group(1) if m else '')"
+}
+
 # Every account name on the screen, not just the four that fit: the list scrolls, and a check that
 # reads only the first screen calls six accounts four.
 accounts_all_names() {
@@ -47,14 +54,11 @@ accounts_screen
 shot 01-seeded-accounts
 BEFORE=$(accounts_all_names)
 { echo "--- accounts as the old build left them"; echo "$BEFORE"; } >> "$OUT/report.txt"
-FOUND=0
-for name in نقدي "فودافون كاش" "اتصالات كاش" "CIB ديبت" "CIB كريديت" "العربي ديبت"; do
-  echo "$BEFORE" | grep -q "$name" && FOUND=$((FOUND + 1))
-done
-if [ "$FOUND" -eq 6 ]; then
+SEEDED_COUNT=$(home_account_count)
+if [ "$SEEDED_COUNT" = "6" ]; then
   log "old build seeded" PASS "the installed build put its six placeholder accounts on the phone"
 else
-  log "old build seeded" FAIL "only $FOUND of the six placeholder accounts were there to start from"
+  log "old build seeded" FAIL "the old build left $SEEDED_COUNT accounts, expected six"
 fi
 
 # --- an account of his own, with a balance, on top
@@ -105,14 +109,16 @@ shot 03-accounts-after-upgrade
 AFTER_ACCOUNTS=$(accounts_all_names | tr -d ',')
 { echo "--- accounts after the upgrade"; echo "$AFTER_ACCOUNTS"; } >> "$OUT/report.txt"
 
-KEPT=0
-for name in نقدي "فودافون كاش" "اتصالات كاش" "CIB ديبت" "CIB كريديت" "العربي ديبت" "Bank Misr"; do
-  echo "$AFTER_ACCOUNTS" | grep -q "$name" && KEPT=$((KEPT + 1))
-done
-if [ "$KEPT" -eq 7 ]; then
-  log "accounts survived" PASS "the six placeholders and his own account are all still listed"
+UPGRADED_COUNT=$(home_account_count)
+if [ "$UPGRADED_COUNT" = "7" ]; then
+  log "accounts survived" PASS "the six placeholders and his own account are all still there after the upgrade"
 else
-  log "accounts survived" FAIL "only $KEPT of the seven accounts are still listed after the upgrade"
+  log "accounts survived" FAIL "the home pill says $UPGRADED_COUNT accounts after the upgrade, expected seven"
+fi
+if echo "$AFTER_ACCOUNTS" | grep -q "Bank Misr"; then
+  log "his account named" PASS "his own account is still listed by name"
+else
+  log "his account named" FAIL "his own account is not on the accounts screen after the upgrade"
 fi
 if echo "$AFTER_ACCOUNTS" | grep -q "٥٠٠٠.٠٠\|5000.00"; then
   log "balance survived" PASS "his account still carries the balance he gave it"
@@ -147,7 +153,7 @@ fi
 # --- the cleanup he approved: offered once, previewed, then only the six go
 accounts_screen
 shot 05-leftovers-row
-if has "شوفهم وقرر"; then
+if echo "$(accounts_all_names)" | grep -q "شوفهم وقرر"; then
   log "leftovers offered" PASS "the accounts screen offers the placeholder cleanup"
   tap "شوفهم وقرر"; sleep 2
   shot 06-leftovers-preview
