@@ -1477,6 +1477,17 @@ public class MainActivity extends Activity {
             animateTodayTotal(shownTodaySum, todaySum);
         }
         shownTodaySum = todaySum;
+        if (debuggable) {
+            // The one figure that draws as empty boxes when it reads zero: log exactly what it is
+            // being asked to draw, so the next device run answers the question instead of me
+            // guessing at layout attributes.
+            android.util.Log.i("masroofi-hero", "today=\"" + todayTotal.getText() + "\""
+                    + " codepoints=" + todayTotal.getText().toString().codePoints().count()
+                    + " face=" + (todayTotal.getTypeface() == null ? "null"
+                            : todayTotal.getTypeface().toString())
+                    + " size=" + todayTotal.getTextSize()
+                    + " hide=" + Fmt.hideAmounts);
+        }
         // المصروف/الدخل/الصافي and أكبر بند now live inside the mix card, so the cards that
         // repeated them step out of the way and the header gets shorter.
         View numbersCard = findViewById(R.id.numbers_card);
