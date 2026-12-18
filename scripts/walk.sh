@@ -92,22 +92,62 @@ for row in "${SCREENS[@]}"; do
   python3 scripts/ui.py clickables 2>/dev/null \
     | grep -v '^nav_home|\|^nav_tx|\|^nav_plan|\|^nav_library|' \
     | awk -F'|' '!seen[$0]++' | head -16 > "$OUT/walk-controls.txt"
-  while IFS='|' read -r id label; do
+  while IFS='|' read -r id label cls checked cy; do
     [ -z "$id$label" ] && continue
-    before=$(python3 scripts/ui.py text 2>/dev/null | md5sum | cut -d' ' -f1)
-    if [ -n "$id" ]; then
-      python3 scripts/ui.py tapid "$id" > /dev/null 2>&1
+    press() {
+      if [ -n "$id" ]; then python3 scripts/ui.py tapid "$id" > /dev/null 2>&1
+      else python3 scripts/ui.py tap "$label" > /dev/null 2>&1; fi
+    }
+    snap() { python3 scripts/ui.py text 2>/dev/null | md5sum | cut -d' ' -f1; }
+    focus() { timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus \
+      | sed 's/.*u0 //; s/}.*//' | tr -d '\r'; }
+    # A text field is not a button: pressing it moves the caret, and the screen is right not to
+    # change. It is recorded so a screen full of fields is not reported as a screen of dead taps.
+    case "$cls" in
+      *EditText*|*AutoComplete*)
+        press; sleep 1
+        w "field|$act|${id:-$label}|takes the caret, as a field should|$(focus)"
+        open_screen "$act"; continue ;;
+    esac
+    before=$(snap)
+    press; sleep 2
+    after=$(snap)
+    # A switch keeps its state in an attribute, not in the words around it, so judge it by that
+    # and then put it back the way it was found.
+    case "$cls" in
+      *Switch*|*CheckBox*|*RadioButton*|*ToggleButton*)
+        now=$(python3 scripts/ui.py state "${id:-$label}" 2>/dev/null)
+        if [ "$now" != "$checked" ]; then
+          w "toggle|$act|${id:-$label}|flipped $checked -> $now and put back|$(focus)"
+          press; sleep 1
+        else
+          w "toggle|$act|${id:-$label}|did not move|$(focus)"
+        fi
+        open_screen "$act"; continue ;;
+    esac
+    if [ "$before" != "$after" ]; then
+      w "control|$act|${id:-$label}|changed|$(focus)"
     else
-      python3 scripts/ui.py tap "$label" > /dev/null 2>&1
-    fi
-    sleep 2
-    after=$(python3 scripts/ui.py text 2>/dev/null | md5sum | cut -d' ' -f1)
-    focus=$(timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus \
-      | sed 's/.*u0 //; s/}.*//' | tr -d '\r')
-    if [ "$before" = "$after" ]; then
-      w "control|$act|${id:-$label}|NO CHANGE|$focus"
-    else
-      w "control|$act|${id:-$label}|changed|$focus"
+      # A tab or chip that is already the open one does nothing when pressed. Prove the row it
+      # sits in is alive by pressing another member before calling this control dead.
+      rowlive=0
+      while IFS='|' read -r oid olabel ocls ochecked ocy; do
+        [ "$oid$olabel" = "$id$label" ] && continue
+        [ -z "$ocy" ] && continue
+        [ -z "$cy" ] && continue
+        d=$((ocy - cy)); [ "$d" -lt 0 ] && d=$((-d))
+        [ "$d" -gt 45 ] && continue
+        rbefore=$(snap)
+        if [ -n "$oid" ]; then python3 scripts/ui.py tapid "$oid" > /dev/null 2>&1
+        else python3 scripts/ui.py tap "$olabel" > /dev/null 2>&1; fi
+        sleep 2
+        if [ "$rbefore" != "$(snap)" ]; then rowlive=1; break; fi
+      done < "$OUT/walk-controls.txt"
+      if [ "$rowlive" = "1" ]; then
+        w "control|$act|${id:-$label}|already open|the rest of its row responds"
+      else
+        w "control|$act|${id:-$label}|NO CHANGE|$(focus)"
+      fi
     fi
     open_screen "$act"
   done < "$OUT/walk-controls.txt"

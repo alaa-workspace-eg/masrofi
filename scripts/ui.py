@@ -134,6 +134,8 @@ def nodes(txt):
             "id": n.get("resource-id", "") or "",
             "cls": n.get("class", "") or "",
             "clickable": n.get("clickable") == "true",
+            "checked": n.get("checked", "") or "",
+            "focused": n.get("focused", "") or "",
             "cx": (x1 + x2) // 2, "cy": (y1 + y2) // 2,
             "x1": x1, "y1": y1, "x2": x2, "y2": y2,
         })
@@ -268,14 +270,22 @@ def main():
                 continue
             short = n["id"].split("/")[-1] if n["id"] else ""
             label = n["text"] or n["desc"]
+            cls = (n["cls"] or "").split(".")[-1]
             if short or label:
-                print("%s|%s" % (short, label.replace("|", " ")))
+                print("%s|%s|%s|%s|%d" % (short, label.replace("|", " "), cls, n["checked"], n["cy"]))
         return 0
     if cmd == "ids":
         # One resource id per line, short form: what is actually on this screen, for the walk.
         for n in ns:
             if n["id"]:
                 print(n["id"].split("/")[-1])
+        return 0
+    if cmd == "state":
+        # What a toggle says about itself: a switch is judged by its own state, not by whether the
+        # words on the screen changed around it.
+        needle = sys.argv[2]
+        n = find(ns, needle)
+        print((n or {}).get("checked", ""))
         return 0
     if cmd == "has":
         needle = sys.argv[2]
