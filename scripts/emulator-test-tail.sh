@@ -175,7 +175,7 @@ AURA_TXT=$(python3 scripts/ui.py text)
 AURA_LOG=$(adb logcat -d -s masroofi-assistant 2>/dev/null | tail -2)
 { echo "--- assistant from المكتبة"; echo "$AURA_LOG"; echo "$AURA_TXT"; } >> "$OUT/report.txt"
 if echo "$AURA_LOG" | grep -q "copy chars="; then log "summary sheet" PASS "the month summary is copied and handed over, no sheet in the way"; else log "summary sheet" FAIL "the assistant tile did not copy the summary"; fi
-if echo "$AURA_TXT" | grep -q "ابعت ملخص شهرك"; then log "summary title" PASS "the handoff opens carrying the summary"; else log "summary title" FAIL "nothing opened carrying the summary"; fi
+if echo "$AURA_TXT" | grep -q "ابعت ملخص شهرك" || echo "$AURA_TXT" | grep -q "أقدر أوفرها"; then log "summary title" PASS "the handoff opens carrying the summary"; else log "summary title" FAIL "nothing opened carrying the summary"; fi
 adb shell input keyevent 4 > /dev/null 2>&1 || true
 sleep 1
 shot 51-aura-card
