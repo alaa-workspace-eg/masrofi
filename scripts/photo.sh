@@ -32,9 +32,10 @@ tap_one() { # label, or #id
   else python3 scripts/ui.py tap "$1" > /dev/null 2>&1; fi
 }
 
-first_row() { # activity -> the first clickable that is not part of the bar
+first_row() { # activity -> the first clickable that is neither the bar nor a text field
   open_screen "$1"
   python3 scripts/ui.py clickables 2>/dev/null | grep -v '^nav_' \
+    | grep -v 'EditText\|AutoComplete' \
     | awk -F'|' 'NF>1 && $1!="" {print $1; exit}'
 }
 
