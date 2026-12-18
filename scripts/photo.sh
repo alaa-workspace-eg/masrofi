@@ -195,4 +195,33 @@ sleep 7
 photo "s-MainActivity-inside-budget"
 python3 scripts/ui.py text > "$OUT/text-MainActivity-inside-budget.txt" 2>/dev/null
 
+# Phase E: one real expense through the app's own form, then home again. The hero figure has come
+# out as empty boxes when it reads zero and as digits when it reads a real amount, so this puts a
+# real amount on it and photographs the same view, plus a transaction row the chains can open.
+echo "== phase E: an expense, then home"
+budget "entry"
+relaunch
+entry_open
+entry_digits 50
+entry_to_category
+tap "بقالة" > /dev/null 2>&1 || true
+sleep 1
+entry_save
+sleep 2
+photo "s-MainActivity-after-expense"
+python3 scripts/ui.py text > "$OUT/text-MainActivity-after-expense.txt" 2>/dev/null
+open_screen TransactionsActivity
+photo "s-TransactionsActivity-after-expense"
+python3 scripts/ui.py text > "$OUT/text-TransactionsActivity-after-expense.txt" 2>/dev/null
+row=$(python3 scripts/ui.py clickables 2>/dev/null | grep -v '^nav_' | grep -v 'EditText\|AutoComplete' \
+  | awk -F'|' 'NF>1 && $1!="" {print $1; exit}')
+if [ -n "$row" ]; then
+  echo "row|$row" >> "$LOG"
+  tap_one "#$row"; sleep 2
+  photo "tx-open"
+  python3 scripts/ui.py text > "$OUT/text-tx-open.txt" 2>/dev/null
+  if tap_one "تعديل"; then sleep 2; photo "tx-open-edit"; fi
+  if tap_one "حذف"; then sleep 2; photo "tx-open-delete"; fi
+fi
+
 echo "== done: $(grep -c '^photo|' "$LOG") photographs, $(grep -c '|nothing opened' "$LOG") presses that opened nothing"
