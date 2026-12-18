@@ -94,7 +94,12 @@ jobs:
         run: |
           set -e
           ls -l out || true
-          cd out
+          # Only the pictures go up: pushing the whole output directory hit a directory/file
+          # conflict on the branch.
+          mkdir -p /tmp/pub
+          cp out/*.png /tmp/pub/ 2>/dev/null || true
+          cp out/diagnostics.txt /tmp/pub/ 2>/dev/null || true
+          cd /tmp/pub
           git init -q
           git config user.email "ci@masrofi.invalid"
           git config user.name "masrofi shots"
