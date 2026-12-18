@@ -74,6 +74,11 @@ SCREENS=(
   "PlanFormActivity|بند"
 )
 
+# The demo data goes in before anything is photographed: a screen photographed empty says nothing
+# about the screen. Every figure in it is invented, and it only exists in a debug build.
+timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true > /dev/null 2>&1
+sleep 7
+
 echo "== phase A: every screen"
 for row in "${SCREENS[@]}"; do
   act=${row%%|*}
