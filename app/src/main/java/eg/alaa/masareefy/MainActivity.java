@@ -1477,7 +1477,8 @@ public class MainActivity extends Activity {
             animateTodayTotal(shownTodaySum, todaySum);
         }
         shownTodaySum = todaySum;
-        if (debuggable) {
+        if ((getApplicationInfo().flags
+                & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0) {
             // The one figure that draws as empty boxes when it reads zero: log exactly what it is
             // being asked to draw, so the next device run answers the question instead of me
             // guessing at layout attributes.
