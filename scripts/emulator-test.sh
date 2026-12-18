@@ -118,12 +118,28 @@ if bar_tap nav_aura ""; then
   fi
   adb shell input keyevent 4 > /dev/null 2>&1 || true
   sleep 1
+  # The share sheet can take more than one back press. If it still has the screen, the next tap
+  # lands on the sheet and the transaction row is never found, which read as "no row to tap".
+  for i in 1 2 3; do
+    if timeout 20 adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*$PKG"; then break; fi
+    adb shell input keyevent 4 > /dev/null 2>&1 || true
+    sleep 1
+  done
+  wake_app
+  sleep 1
 else
   log "assistant slot" FAIL "the middle slot did not answer"
 fi
 
 # --- a transaction opens: he can read it, correct it, or delete it
-if tap "Coffee"; then
+scroll_top
+TAPPED=0
+for i in 1 2 3; do
+  if tap "Coffee"; then TAPPED=1; break; fi
+  scroll_top
+  sleep 1
+done
+if [ "$TAPPED" = "1" ]; then
   sleep 2
   shot 11c-transaction-open
   TXD=$(python3 scripts/ui.py text)
