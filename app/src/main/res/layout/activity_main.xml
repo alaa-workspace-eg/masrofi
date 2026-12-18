@@ -15,25 +15,27 @@
         android:id="@+id/list"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginBottom="72dp"
         android:divider="@null"
         android:dividerHeight="10dp"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
         android:paddingTop="8dp"
-        android:paddingBottom="128dp"
+        android:paddingBottom="8dp"
         android:clipToPadding="false"
         android:scrollbars="none"
         android:listSelector="@android:color/transparent"
         android:cacheColorHint="@android:color/transparent" />
 
-        <!-- Floats above the bar, clear of the list's 96dp bottom padding so it never sits on a figure. -->
+        <!-- Its own lane under the list, so it never sits on a figure: the button used to float
+             over the cards and covered the bottom of whichever one was under it. -->
         <TextView
             android:id="@+id/btn_add_expense"
             android:layout_width="56dp"
             android:layout_height="56dp"
             android:layout_gravity="bottom|end"
             android:layout_marginEnd="20dp"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="8dp"
             android:background="@drawable/bg_fab"
             android:elevation="14dp"
             android:outlineProvider="background"

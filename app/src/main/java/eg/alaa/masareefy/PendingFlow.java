@@ -69,7 +69,8 @@ final class PendingFlow {
         b.setMessage(owner.getString(R.string.attach_body, shown));
         // The choices are laid out as rows instead of handed to the dialog's own list: the list
         // rendered empty on the device while the message and the buttons drew, and a chooser he
-        // cannot read is the one thing this flow must not be.
+        // cannot read is the one thing this flow must not be. Each row is a surface with the
+        // account on it and a chevron, so it reads as something to press rather than a label.
         final AlertDialog[] holder = new AlertDialog[1];
         LinearLayout rows = new LinearLayout(owner);
         rows.setOrientation(LinearLayout.VERTICAL);
@@ -77,14 +78,11 @@ final class PendingFlow {
         rows.setPadding(pad, pad / 2, pad, pad / 2);
         for (int i = 0; i < accounts.size(); i++) {
             final Account a = accounts.get(i);
-            TextView row = new TextView(owner);
             String label = a.name == null ? "" : a.name.trim();
-            row.setText(label.length() > 0 ? label : (a.mask == null ? "" : a.mask));
-            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-            row.setTextColor(owner.getResources().getColor(R.color.ink_text));
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(0, pad / 2, 0, pad / 2);
-            row.setOnClickListener(new View.OnClickListener() {
+            if (label.length() == 0) {
+                label = a.mask == null ? "" : a.mask;
+            }
+            rows.addView(choiceRow(owner, label, false, new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
                     if (byTail) db.attachCardTail(a.id, key);
@@ -96,20 +94,53 @@ final class PendingFlow {
                         after.run();
                     }
                 }
-            });
-            rows.addView(row);
+            }));
         }
+        rows.addView(choiceRow(owner, owner.getString(R.string.attach_new), true,
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        if (holder[0] != null) holder[0].dismiss();
+                        newAccount(owner, key);
+                    }
+                }));
         ScrollView scroller = new ScrollView(owner);
         scroller.addView(rows);
         b.setView(scroller);
         b.setNegativeButton(R.string.cancel, null);
-        b.setNeutralButton(R.string.attach_new, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface d, int which) {
-                newAccount(owner, key);
-            }
-        });
         holder[0] = b.show();
+    }
+
+    /** One pressable choice: a surface, the name, and a chevron pointing the way forward. */
+    private static View choiceRow(Activity owner, String label, boolean accent,
+                                  View.OnClickListener click) {
+        int pad = dp(owner, 16);
+        LinearLayout row = new LinearLayout(owner);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundResource(accent ? R.drawable.bg_pill_on : R.drawable.bg_pill_soft);
+        row.setPadding(pad, dp(owner, 12), pad, dp(owner, 12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = dp(owner, 8);
+        row.setLayoutParams(lp);
+
+        TextView name = new TextView(owner);
+        name.setText(label);
+        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        name.setTextColor(owner.getResources().getColor(accent ? R.color.accent : R.color.ink_text));
+        name.setTypeface(accent ? Fonts.semi() : Fonts.regular());
+        row.addView(name, new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+        TextView chevron = new TextView(owner);
+        chevron.setText("\u2039");
+        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        chevron.setTextColor(owner.getResources().getColor(accent ? R.color.accent : R.color.muted));
+        row.addView(chevron);
+
+        row.setOnClickListener(click);
+        return row;
     }
 
     private static int dp(Activity owner, int value) {

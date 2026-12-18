@@ -321,7 +321,7 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        // The add button floats over the list, not inside the header, so look for it on the activity.
+        // The add button has its own lane under the list, so it is looked for on the activity.
         TextView openEntry = (TextView) findViewById(R.id.btn_add_expense);
         if (openEntry != null) {
             openEntry.setOnClickListener(new View.OnClickListener() {
