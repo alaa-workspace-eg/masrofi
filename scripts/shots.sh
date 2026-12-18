@@ -67,15 +67,21 @@ adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
 sleep 2
 adb shell am start -n "$PKG/.MainActivity" > /dev/null 2>&1 || true
 sleep 8
-adb shell am start -n "$PKG/.PendingActivity" > /dev/null 2>&1 || true
+# The queue opens from its row on home; starting the activity directly does not take.
+python3 scripts/ui.py tap "عندك حاجات محتاجة تأكيد" > /dev/null 2>&1 || true
 sleep 6
 shot 4-before-queue.png
 
 echo "== 5 after: the same queue grouped by merchant"
 # Installed over the same data: the messages must still be there to be grouped.
 adb install -r /tmp/grouped.apk > /dev/null 2>&1 || { echo "install failed: grouped"; exit 1; }
-adb shell am start -n "$PKG/.PendingActivity" > /dev/null 2>&1 || true
+adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
+sleep 2
+adb shell am start -n "$PKG/.MainActivity" > /dev/null 2>&1 || true
 sleep 8
+python3 scripts/ui.py tap "عندك حاجات محتاجة تأكيد" > /dev/null 2>&1 || true
+sleep 6
 shot 5-after-queue-grouped.png
+adb logcat -d -s AndroidRuntime 2>/dev/null | tail -20 > out/crash-grouped.txt || true
 
 echo "== done"
