@@ -30,6 +30,8 @@
     <string name="pending_title">مصاريف من رسايل البنك — محتاجة تأكيد</string>
     <string name="pending_add">أضف</string>
     <string name="pending_ignore">تجاهل</string>
+    <string name="pending_group_count">%1$s رسالة</string>
+    <string name="pending_unknown_merchant">من غير اسم</string>
     <string name="pending_empty">مفيش رسايل محتاجة تأكيد</string>
     <string name="pending_screen_title">حاجات محتاجة تأكيد</string>
     <string name="pending_screen_count">%1$s رسالة مستنية قرارك</string>

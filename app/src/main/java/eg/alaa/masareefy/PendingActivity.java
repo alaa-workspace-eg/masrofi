@@ -70,11 +70,41 @@ public class PendingActivity extends Activity {
         list.setVisibility(any ? View.VISIBLE : View.GONE);
         // PendingCard draws the queue and calls back here after every change, so the empty line and
         // the list always agree with what is in the database.
-        PendingCard.fill(list, this, db, new Runnable() {
-            @Override
-            public void run() {
-                render();
+        // SHOTS ONLY: what the queue would look like grouped by merchant, one row per group with
+        // a count. Not a working screen: pressing a row does nothing here.
+        list.removeAllViews();
+        java.util.LinkedHashMap<String, java.util.List<PendingExpense>> groups =
+                new java.util.LinkedHashMap<String, java.util.List<PendingExpense>>();
+        for (PendingExpense p : db.pendingList()) {
+            String key = p.merchant == null || p.merchant.trim().length() == 0
+                    ? (p.payee == null || p.payee.trim().length() == 0
+                            ? getString(R.string.pending_unknown_merchant) : p.payee.trim())
+                    : p.merchant.trim();
+            java.util.List<PendingExpense> g = groups.get(key);
+            if (g == null) {
+                g = new java.util.ArrayList<PendingExpense>();
+                groups.put(key, g);
             }
-        });
+            g.add(p);
+        }
+        for (java.util.Map.Entry<String, java.util.List<PendingExpense>> e : groups.entrySet()) {
+            long sum = 0;
+            for (PendingExpense p : e.getValue()) {
+                sum += p.amountCents;
+            }
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setBackgroundResource(R.drawable.bg_card);
+            row.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Ui.dp(this, 8);
+            row.setLayoutParams(lp);
+            row.addView(Ui.strong(this, e.getKey()));
+            row.addView(Ui.muted(this, getString(R.string.pending_group_count,
+                    Fmt.digits(String.valueOf(e.getValue().size())))
+                    + " · " + Fmt.money(sum) + " " + getString(R.string.egp)));
+            list.addView(row);
+        }
     }
 }
