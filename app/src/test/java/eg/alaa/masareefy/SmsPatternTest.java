@@ -436,4 +436,33 @@ public class SmsPatternTest {
         assertEquals("5071", r.cardLast4);
         assertEquals("testshop", r.merchant);
     }
+
+    /** A purchase names only the card's last four, so that is what a link has to remember. */
+    @Test
+    public void aCardTailLinksAnAccountAndSticks() {
+        Context app = RuntimeEnvironment.getApplication();
+        try (ExpenseDb db = new ExpenseDb(app, null)) {
+            Account bank = new Account(); bank.name = "حساب تجريبي"; bank.provider = "cib";
+            db.saveAccount(bank);
+            String body = "Purchase of EGP 250.00 at NILE MART card 3390 on 14-10-2026";
+            assertEquals(SmsIngest.STORED, SmsIngest.storeStatus(app, db, parser(), "CIB", body, 1800000000000L, true));
+            PendingExpense p = db.pendingList().get(0);
+            assertEquals("3390", p.cardLast4);
+            assertEquals("", p.account == null ? "" : p.account.trim());
+            // Nothing carries the card yet, so nothing may be assumed.
+            assertNull(db.smsAccount(p));
+            db.attachCardTail(bank.id, "3390");
+            assertNotNull(db.smsAccount(p));
+            assertEquals(bank.id, db.smsAccount(p).id);
+            // A second message on the same card finds it without being told again.
+            String again = "Purchase of EGP 90.00 at NILE MART card 3390 on 15-10-2026";
+            assertEquals(SmsIngest.STORED, SmsIngest.storeStatus(app, db, parser(), "CIB", again, 1800000060000L, true));
+            PendingExpense second = null;
+            for (PendingExpense q : db.pendingList()) {
+                if (q.amountCents == 9000L) second = q;
+            }
+            assertNotNull(second);
+            assertEquals(bank.id, db.smsAccount(second).id);
+        }
+    }
 }

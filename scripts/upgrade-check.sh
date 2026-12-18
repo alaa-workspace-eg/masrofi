@@ -86,8 +86,10 @@ if need "الرصيد الحالي" "his own account"; then
   tap "التالي"; sleep 2
   tap "حفظ"; sleep 3
   log "his account" INFO "a named account with a balance was added on top of the seeded ones"
+  # The list scrolls and the six seeded accounts push his own past the fold, so read it the way
+  # a person would rather than only the first screen.
   accounts_screen
-  if has "Bank Misr"; then
+  if echo "$(accounts_all_names)" | grep -q "Bank Misr"; then
     log "his account listed" PASS "his own account is on the accounts screen with the seeded ones"
   else
     log "his account listed" FAIL "his own account was not saved on top of the seeded ones"

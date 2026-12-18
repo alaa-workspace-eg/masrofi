@@ -145,7 +145,12 @@ public final class PendingCard {
                     }
                     if (p.requiresCreditNature()) {
                         CreditNature.choose(owner, nature -> {
-                            if (record(owner, db, p, nature) != null) after.run();
+                            Expense made = record(owner, db, p, nature);
+                            if (made != null) {
+                                // A message filed this way still has a card that belongs somewhere.
+                                PendingFlow.afterRecord(owner, db, p, made, after);
+                                after.run();
+                            }
                         });
                         return;
                     }
@@ -232,8 +237,12 @@ public final class PendingCard {
                 if (p.merchant != null && p.merchant.length() > 0) {
                     db.rememberMerchant(p.merchant, p.category);
                 }
-                record(owner, db, p);
-                after.run();
+                Expense made = record(owner, db, p);
+                if (made != null) {
+                    // The category was the only thing missing; the card still needs an account.
+                    PendingFlow.afterRecord(owner, db, p, made, after);
+                    after.run();
+                }
             }
         });
         b.setNegativeButton(R.string.cancel, null);

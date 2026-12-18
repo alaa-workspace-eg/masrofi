@@ -24,8 +24,12 @@ final class PendingFlow {
     static void afterRecord(final Activity owner, final ExpenseDb db, final PendingExpense p,
                             final Expense e, final Runnable after) {
         String mask = p.account == null ? "" : p.account.trim();
-        if (mask.length() > 0 && db.smsAccount(p) == null) {
-            askAttach(owner, db, mask, after);
+        String tail = p.cardLast4 == null ? "" : p.cardLast4.trim();
+        // A purchase names only the card's last four, so that is what a link has to remember.
+        boolean byTail = mask.length() == 0 && tail.matches("[0-9]{4}");
+        String key = mask.length() > 0 ? mask : (byTail ? tail : "");
+        if (key.length() > 0 && db.smsAccount(p) == null) {
+            askAttach(owner, db, byTail ? "\u2022\u2022" + key : key, key, byTail, after);
         }
         offerPairLink(owner, db, e, after);
     }
@@ -38,24 +42,24 @@ final class PendingFlow {
      * it, so the account ends up with a name he chose instead of the last four digits. Whichever
      * he picks is written onto the account, and from then on the same number links by itself.
      */
-    static void askAttach(final Activity owner, final ExpenseDb db, final String mask,
-                          final Runnable after) {
+    static void askAttach(final Activity owner, final ExpenseDb db, final String shown,
+                          final String key, final boolean byTail, final Runnable after) {
         final List<Account> accounts = db.accountsFull();
         Dialogs.ThemedBuilder b = new Dialogs.ThemedBuilder(owner);
         b.setTitle(R.string.attach_title);
         if (accounts.isEmpty()) {
-            b.setMessage(owner.getString(R.string.attach_body_no_accounts, mask));
+            b.setMessage(owner.getString(R.string.attach_body_no_accounts, shown));
             b.setNegativeButton(R.string.cancel, null);
             b.setPositiveButton(R.string.attach_new, new DialogInterface.OnClickListener() {
                 @Override
                 public void onClick(DialogInterface d, int which) {
-                    newAccount(owner, mask);
+                    newAccount(owner, key);
                 }
             });
             b.show();
             return;
         }
-        b.setMessage(owner.getString(R.string.attach_body, mask));
+        b.setMessage(owner.getString(R.string.attach_body, shown));
         String[] names = new String[accounts.size()];
         for (int i = 0; i < accounts.size(); i++) {
             names[i] = accounts.get(i).name;
@@ -63,7 +67,8 @@ final class PendingFlow {
         b.setItems(names, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface d, int which) {
-                db.attachMask(accounts.get(which).id, mask);
+                if (byTail) db.attachCardTail(accounts.get(which).id, key);
+                else db.attachMask(accounts.get(which).id, key);
                 Toast.makeText(owner, owner.getString(R.string.attach_remembered,
                         accounts.get(which).name), Toast.LENGTH_SHORT).show();
                 if (after != null) {
@@ -75,7 +80,7 @@ final class PendingFlow {
         b.setNeutralButton(R.string.attach_new, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface d, int which) {
-                newAccount(owner, mask);
+                newAccount(owner, key);
             }
         });
         b.show();

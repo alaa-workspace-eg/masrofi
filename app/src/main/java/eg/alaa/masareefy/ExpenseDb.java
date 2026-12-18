@@ -2233,7 +2233,6 @@ public class ExpenseDb extends SQLiteOpenHelper {
     }
 
     Account smsAccount(PendingExpense p) {
-        boolean cib = p.patternLabel != null && p.patternLabel.startsWith("CIB");
         boolean cardAlias = "cib_atm_withdrawal".equals(p.kind);
         boolean vodafone = p.kind.startsWith("vodafone_wallet_");
         if (vodafone) {
@@ -2248,26 +2247,68 @@ public class ExpenseDb extends SQLiteOpenHelper {
             }
             return result;
         }
-        if (p.account == null || p.account.trim().isEmpty()) return null;
         String tail = p.cardLast4;
+        boolean tailKnown = tail != null && tail.matches("[0-9]{4}");
+        if (p.account == null || p.account.trim().isEmpty()) {
+            // A purchase names only the card's last four, never the masked number. An account that
+            // already carries that tail, as its mask or as a card alias, is the answer, and only
+            // when there is exactly one of them.
+            if (!tailKnown) return null;
+            Account byTail = null;
+            int tailCount = 0;
+            for (Account a : accountsFull()) {
+                if (a.isAsset() || ("credit".equals(p.cardType) && !a.isCredit())
+                        || ("debit".equals(p.cardType) && a.isCredit())) continue;
+                String m = a.mask == null ? "" : a.mask.replace(" ", "");
+                if (tail.equals(a.debitCardTail) || m.endsWith(tail)) {
+                    byTail = a;
+                    tailCount++;
+                }
+            }
+            return tailCount == 1 ? byTail : null;
+        }
         Account exact = null, suffix = null;
         int exactCount = 0, suffixCount = 0;
         for (Account a : accountsFull()) {
             if (a.isAsset() || ("credit".equals(p.cardType) && !a.isCredit())
                     || ("debit".equals(p.cardType) && a.isCredit())) continue;
             if (cardAlias) {
-                if (tail != null && tail.matches("[0-9]{4}") && tail.equals(a.debitCardTail)) {
+                if (tailKnown && tail.equals(a.debitCardTail)) {
                     exact = a; exactCount++;
                 }
                 continue;
             }
             String mask = a.mask == null ? "" : a.mask.replace(" ", "");
             if (mask.equals(p.account.replace(" ", ""))) { exact = a; exactCount++; }
-            if (cib && "cib".equals(a.provider) && tail != null && tail.matches("[0-9]{4}")
-                    && mask.endsWith(tail)) { suffix = a; suffixCount++; }
+            // The same card on the same account, whether the bank wrote the full mask or only the
+            // tail: a CIB purchase used to be the only shape allowed to match this way.
+            if (tailKnown && (tail.equals(a.debitCardTail) || mask.endsWith(tail))) {
+                suffix = a;
+                suffixCount++;
+            }
         }
         if (exactCount > 0) return exactCount == 1 ? exact : null;
         return suffixCount == 1 ? suffix : null;
+    }
+
+    /**
+     * Remembers which account a card's last four digits belong to.
+     *
+     * <p>A card tail is an alias, not a masked number: it goes on debit_card_tail so the real mask
+     * the bank writes is left alone. An account that has no mask yet keeps the tail as its mask,
+     * because that is the only number he will ever see for it.
+     */
+    public void attachCardTail(long accountId, String tail) {
+        Account target = null;
+        for (Account a : accountsFull()) {
+            if (a.id == accountId) target = a;
+        }
+        if (target == null || tail == null || !tail.matches("[0-9]{4}")) return;
+        ContentValues cv = new ContentValues();
+        String mask = target.mask == null ? "" : target.mask.trim();
+        if (mask.length() == 0) cv.put("mask", tail);
+        else cv.put("debit_card_tail", tail);
+        getWritableDatabase().update("accounts", cv, "_id=?", new String[]{String.valueOf(accountId)});
     }
 
     public void saveAccount(Account a) {
