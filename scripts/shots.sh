@@ -16,6 +16,13 @@ start_home() { # extra args
   adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
   adb shell am start -n "$PKG/.MainActivity" "$@" > /dev/null 2>&1 || true
   sleep 7
+  # The first launch asks about reading bank messages. Decline it by the button, then by a back
+  # press, so the card is not sitting over the screen in every photograph.
+  for label in "مش دلوقتي" "مش دلوقتي " "Not now"; do
+    if python3 scripts/ui.py tap "$label" > /dev/null 2>&1; then sleep 2; break; fi
+  done
+  adb shell input keyevent 4 > /dev/null 2>&1 || true
+  sleep 2
 }
 
 shot() {
@@ -41,6 +48,8 @@ shot 3-safe-line-on.png
 echo "== 4 before: the queue as it is"
 install_apk /tmp/new.apk
 adb shell pm grant "$PKG" android.permission.RECEIVE_SMS > /dev/null 2>&1 || true
+adb shell pm grant "$PKG" android.permission.READ_SMS > /dev/null 2>&1 || true
+adb shell pm grant "$PKG" android.permission.RECEIVE_SMS > /dev/null 2>&1 || true
 start_home --ez seed_demo true
 i=0
 for merchant in "NILE MART" "CARREFOUR" "UBER" "TALABAT" "SHELL" "AMAZON EG"; do
@@ -60,7 +69,8 @@ sleep 6
 shot 4-before-queue.png
 
 echo "== 5 after: the same queue grouped by merchant"
-install_apk /tmp/grouped.apk
+# Installed over the same data: the messages must still be there to be grouped.
+adb install -r /tmp/grouped.apk > /dev/null 2>&1 || { echo "install failed: grouped"; exit 1; }
 adb shell am start -n "$PKG/.PendingActivity" > /dev/null 2>&1 || true
 sleep 8
 shot 5-after-queue-grouped.png
