@@ -12,6 +12,7 @@ import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
@@ -205,13 +206,13 @@ public class ScanActivity extends Activity {
 
     private void showBad() {
         List<String> bad = ScanEngine.LAST_BAD;
-        StringBuilder sb = new StringBuilder();
+        List<String> lines = new ArrayList<String>();
         for (int i = 0; i < bad.size() && i < 8; i++) {
-            sb.append("• ").append(bad.get(i)).append("\n\n");
+            lines.add(bad.get(i));
         }
         AlertDialog dlg = new Dialogs.ThemedBuilder(this)
                 .setTitle("رسايل محتاجة قرار")
-                .setMessage(sb.toString().trim())
+                .setView(Ui.listBody(this, null, lines, null))
                 .setPositiveButton("تمام", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {

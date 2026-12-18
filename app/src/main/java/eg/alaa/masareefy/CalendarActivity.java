@@ -12,6 +12,7 @@ import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.HashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -197,23 +198,23 @@ public class CalendarActivity extends Activity {
         long from = start.getTimeInMillis();
         long to = from + 86400000L;
         List<Expense> all = db.expensesSince(from);
-        StringBuilder sb = new StringBuilder();
+        List<String> lines = new ArrayList<String>();
         for (int i = 0; i < all.size(); i++) {
             Expense e = all.get(i);
             if (e.createdAt < from || e.createdAt >= to || e.isTransfer) {
                 continue;
             }
-            sb.append("• ").append(e.category).append(" · ")
-                    .append(Fmt.money(e.amountCents)).append(" ج.م");
+            StringBuilder row = new StringBuilder();
+            row.append(e.category).append(" · ").append(Fmt.money(e.amountCents)).append(" ج.م");
             if (e.note != null && e.note.length() > 0) {
-                sb.append(" · ").append(e.note);
+                row.append(" · ").append(e.note);
             }
-            sb.append("\n");
+            lines.add(row.toString());
         }
-        String msg = sb.length() == 0 ? "مفيش مصاريف مسجلة في اليوم ده." : sb.toString().trim();
         AlertDialog dlg = new Dialogs.ThemedBuilder(this)
                 .setTitle("يوم " + day)
-                .setMessage(msg)
+                .setView(Ui.listBody(this, null, lines, lines.isEmpty()
+                        ? "مفيش مصاريف مسجلة في اليوم ده." : null))
                 .setPositiveButton("تمام", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface d, int w) {

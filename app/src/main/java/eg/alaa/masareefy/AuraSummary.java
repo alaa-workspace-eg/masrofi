@@ -37,13 +37,13 @@ public final class AuraSummary {
         long in = db.sumSince(since, "in");
         StringBuilder sb = new StringBuilder();
         sb.append("دي مصاريف شهر ").append(monthName()).append(":\n");
-        sb.append("• إجمالي المصروف: ").append(Fmt.money(out)).append(" ج.م\n");
+        sb.append("\u200F• إجمالي المصروف: ").append(Fmt.money(out)).append(" ج.م\n");
         if (in > 0) {
-            sb.append("• الدخل: ").append(Fmt.money(in)).append(" ج.م\n");
+            sb.append("\u200F• الدخل: ").append(Fmt.money(in)).append(" ج.م\n");
         }
         List<String[]> top = db.topCategories(since, 5);
         if (!top.isEmpty()) {
-            sb.append("• أكبر الفئات: ");
+            sb.append("\u200F• أكبر الفئات: ");
             for (int i = 0; i < top.size(); i++) {
                 if (i > 0) {
                     sb.append("، ");
@@ -55,7 +55,7 @@ public final class AuraSummary {
         long monthBudget = db.monthlyBudget();
         LinkedHashMap<String, Long> caps = db.categoryBudgets();
         if (monthBudget > 0 || !caps.isEmpty()) {
-            sb.append("• الميزانيات: ");
+            sb.append("\u200F• الميزانيات: ");
             boolean first = true;
             if (monthBudget > 0) {
                 sb.append("الشهر ").append(Fmt.money(out)).append("/").append(Fmt.money(monthBudget));
@@ -74,7 +74,7 @@ public final class AuraSummary {
         }
         List<Goal> goals = db.goals();
         if (!goals.isEmpty()) {
-            sb.append("• الأهداف: ");
+            sb.append("\u200F• الأهداف: ");
             for (int i = 0; i < goals.size(); i++) {
                 Goal g = goals.get(i);
                 if (i > 0) {
@@ -88,7 +88,7 @@ public final class AuraSummary {
         long[] split = db.essentialSplit(since);
         long splitTotal = split[0] + split[1];
         if (splitTotal > 0) {
-            sb.append("• أساسي ").append(Fmt.digits(String.valueOf(Math.round(split[0] * 100.0 / splitTotal)))).append("%")
+            sb.append("\u200F• أساسي ").append(Fmt.digits(String.valueOf(Math.round(split[0] * 100.0 / splitTotal)))).append("%")
                     .append(" وكمالي ").append(Fmt.digits(String.valueOf(Math.round(split[1] * 100.0 / splitTotal)))).append("%\n");
         }
         sb.append("\nقولّي إيه أكتر حاجة أقدر أوفرها الشهر الجاي.");

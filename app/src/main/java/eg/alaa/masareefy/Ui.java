@@ -15,6 +15,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.List;
+
 /** Shared pieces for the screens built in code, so a new screen looks like the older ones. */
 public final class Ui {
 
@@ -67,6 +69,47 @@ public final class Ui {
         TextView t = line(c, text, 15, c.getResources().getColor(R.color.ink_text));
         Fonts.markBold(t);
         return t;
+    }
+
+    /**
+     * A list for a dialog, laid out as rows instead of one block of text.
+     *
+     * <p>A "• name" line inside an Arabic sentence is a bidi trap: the marker is a neutral
+     * character, so it lands on the left of the name and every row starts in a different place.
+     * Here the marker is its own view on the start side of an RTL row, which puts it on the right
+     * and lines the names up in one column.
+     */
+    public static View listBody(Context c, String intro, List<String> items, String tail) {
+        LinearLayout box = new LinearLayout(c);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int pad = dp(c, 18);
+        box.setPadding(pad, dp(c, 8), pad, 0);
+        if (intro != null && intro.length() > 0) {
+            box.addView(muted(c, intro));
+        }
+        for (int i = 0; i < items.size(); i++) {
+            LinearLayout row = new LinearLayout(c);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(MATCH, WRAP);
+            rlp.topMargin = dp(c, 6);
+            row.setLayoutParams(rlp);
+            TextView dot = line(c, "\u2022", 13, c.getResources().getColor(R.color.accent));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(c, 14), WRAP);
+            row.addView(dot, dlp);
+            TextView name = line(c, items.get(i), 14, c.getResources().getColor(R.color.ink_text));
+            row.addView(name, new LinearLayout.LayoutParams(0, WRAP, 1f));
+            box.addView(row);
+        }
+        if (tail != null && tail.length() > 0) {
+            TextView t = muted(c, tail);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(MATCH, WRAP);
+            tlp.topMargin = dp(c, 12);
+            box.addView(t, tlp);
+        }
+        return box;
     }
 
     public static LinearLayout card(Context c) {

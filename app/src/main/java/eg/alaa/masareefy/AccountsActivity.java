@@ -14,6 +14,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** الحسابات: name, the masked number the bank writes, and the balance the app tracks. */
@@ -160,16 +161,15 @@ public class AccountsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 final List<Account> now = db.starterLeftovers();
-                StringBuilder names = new StringBuilder();
+                List<String> names = new ArrayList<String>();
                 for (int i = 0; i < now.size(); i++) {
-                    if (names.length() > 0) {
-                        names.append("\n");
-                    }
-                    names.append("• ").append(now.get(i).name);
+                    names.add(now.get(i).name);
                 }
                 new Dialogs.ThemedBuilder(AccountsActivity.this)
                         .setTitle(R.string.starter_leftovers_short)
-                        .setMessage(getString(R.string.starter_leftovers_body, names.toString()))
+                        .setView(Ui.listBody(AccountsActivity.this,
+                                getString(R.string.starter_leftovers_intro), names,
+                                getString(R.string.starter_leftovers_tail)))
                         .setNegativeButton(R.string.starter_leftovers_keep,
                                 new DialogInterface.OnClickListener() {
                                     @Override
@@ -197,12 +197,9 @@ public class AccountsActivity extends Activity {
      * still has. Nothing else was touched, and the row does not come back afterwards.
      */
     private void applyLeftoverCleanup(List<Account> going) {
-        StringBuilder names = new StringBuilder();
+        List<String> names = new ArrayList<String>();
         for (int i = 0; i < going.size(); i++) {
-            if (names.length() > 0) {
-                names.append("\n");
-            }
-            names.append("• ").append(going.get(i).name);
+            names.add(going.get(i).name);
         }
         int removed = db.deleteStarterLeftovers();
         db.setSetting(LEFTOVERS_DISMISSED, "1");
@@ -210,8 +207,10 @@ public class AccountsActivity extends Activity {
         new Dialogs.ThemedBuilder(AccountsActivity.this)
                 .setTitle(getString(R.string.starter_leftovers_removed_title,
                         Fmt.digits(String.valueOf(removed))))
-                .setMessage(getString(R.string.starter_leftovers_removed_body, names.toString(),
-                        Fmt.digits(String.valueOf(left))))
+                .setView(Ui.listBody(AccountsActivity.this,
+                        getString(R.string.starter_leftovers_removed_intro), names,
+                        getString(R.string.starter_leftovers_removed_tail,
+                                Fmt.digits(String.valueOf(left)))))
                 .setPositiveButton(R.string.starter_leftovers_ok, null)
                 .show();
         render();

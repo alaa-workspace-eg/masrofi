@@ -42,12 +42,14 @@
     <string name="starter_leftovers_sub">مش بنمسح حاجة لوحدنا. شوفهم وقرر.</string>
     <string name="starter_leftovers_open">شوفهم وقرر</string>
     <string name="starter_leftovers_short">الحسابات الفاضية</string>
-    <string name="starter_leftovers_body">دول بس اللي هيتشالوا. رصيدهم صفر ومفيش عليهم أي حركة:\n\n%1$s.\n\nأي حساب تاني مش هيتلمس، ولو عايز تسيبهم دوس «سيبهم».</string>
+    <string name="starter_leftovers_intro">دول بس اللي هيتشالوا. رصيدهم صفر ومفيش عليهم أي حركة:</string>
+    <string name="starter_leftovers_tail">أي حساب تاني مش هيتلمس، ولو عايز تسيبهم دوس «سيبهم».</string>
     <string name="starter_leftovers_keep">سيبهم</string>
     <string name="starter_leftovers_delete">امسح دول</string>
     <string name="starter_leftovers_done">اتمسح %1$s حساب</string>
     <string name="starter_leftovers_removed_title">اتشال %1$s حساب</string>
-    <string name="starter_leftovers_removed_body">دول اللي اتشالوا:\n\n%1$s.\n\n%2$s حساب تاني زي ما هو، ومفيش حركة ولا رصيد اتغيّر.</string>
+    <string name="starter_leftovers_removed_intro">دول اللي اتشالوا:</string>
+    <string name="starter_leftovers_removed_tail">%1$s حساب تاني زي ما هو، ومفيش حركة ولا رصيد اتغيّر.</string>
     <string name="starter_leftovers_none_left">مفيش حسابات فاضية باقية</string>
     <string name="starter_leftovers_ok">تمام</string>
     <string name="scan">افحص الرسايل</string>
