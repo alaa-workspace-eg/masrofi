@@ -100,6 +100,11 @@ public final class Ui {
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(dp(c, 14), WRAP);
             row.addView(dot, dlp);
             TextView name = line(c, items.get(i), 14, c.getResources().getColor(R.color.ink_text));
+            // Every name starts at the same right edge as the marker, including the ones that
+            // begin with Latin letters: without this they sit left-aligned in a wide box and the
+            // column reads ragged even though the markers line up.
+            name.setGravity(Gravity.START);
+            name.setTextDirection(View.TEXT_DIRECTION_RTL);
             row.addView(name, new LinearLayout.LayoutParams(0, WRAP, 1f));
             box.addView(row);
         }
