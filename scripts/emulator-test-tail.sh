@@ -163,21 +163,18 @@ relaunch
 wake_app
 # The bar's middle mark is gone (it was the leftover from the shared bar with أورا), so the
 # month summary is reached from its own tile in المكتبة.
-lib_open || log "summary route" FAIL "could not reach المكتبة for the summary sheet"
+lib_open || log "summary route" FAIL "could not reach المكتبة for the assistant tile"
+adb logcat -c > /dev/null 2>&1 || true
 tap "المساعد" > /dev/null 2>&1 || true
-sleep 2
-if ! python3 scripts/ui.py has "ملخص شهرك" > /dev/null 2>&1; then
-  tap "ملخص شهرك" > /dev/null 2>&1 || true
-  sleep 2
-fi
-sleep 2
+sleep 3
 shot 50-aura-sheet
 AURA_TXT=$(python3 scripts/ui.py text)
-{ echo "--- summary sheet"; echo "$AURA_TXT"; } >> "$OUT/report.txt"
-if python3 scripts/ui.py has "اسأل عن شهرك" >/dev/null 2>&1 || echo "$AURA_TXT" | grep -q "اسأل عن شهرك"; then log "summary sheet" PASS "summary sheet with the ask button, no brand name"; else log "summary sheet" FAIL "summary sheet missing"; fi
-if echo "$AURA_TXT" | grep -q "ملخص شهرك"; then log "summary title" PASS "the sheet is titled in our own words"; else log "summary title" FAIL "no summary title"; fi
-if echo "$AURA_TXT" | grep -q "إجمالي المصروف"; then log "aura summary" PASS "month summary text built"; else log "aura summary" FAIL "summary text missing"; fi
-tap "إلغاء"; sleep 1
+AURA_LOG=$(adb logcat -d -s masroofi-assistant 2>/dev/null | tail -2)
+{ echo "--- assistant from المكتبة"; echo "$AURA_LOG"; echo "$AURA_TXT"; } >> "$OUT/report.txt"
+if echo "$AURA_LOG" | grep -q "copy chars="; then log "summary sheet" PASS "the month summary is copied and handed over, no sheet in the way"; else log "summary sheet" FAIL "the assistant tile did not copy the summary"; fi
+if echo "$AURA_TXT" | grep -q "ابعت ملخص شهرك"; then log "summary title" PASS "the handoff opens carrying the summary"; else log "summary title" FAIL "nothing opened carrying the summary"; fi
+adb shell input keyevent 4 > /dev/null 2>&1 || true
+sleep 1
 shot 51-aura-card
 HOME_TXT=$(python3 scripts/ui.py text)
 { echo "--- home with aura card"; echo "$HOME_TXT"; } >> "$OUT/report.txt"
