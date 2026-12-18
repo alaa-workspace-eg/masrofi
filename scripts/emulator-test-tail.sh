@@ -45,6 +45,45 @@ else
   log "accounts opened" FAIL "the bottom bar did not open الحسابات"
 fi
 
+# --- a cash account asks only for what cash has: a name and a balance
+relaunch
+if [ "$ROOTED" = "1" ]; then
+  timeout 30 adb shell am start -n $PKG/.AccountsActivity > /dev/null 2>&1; sleep 4
+fi
+tap "إضافة حساب"; sleep 2
+tap "نقد"; sleep 2
+if need "اسم الحساب" "cash form"; then
+  shot 15b-cash-form
+  CASH=$(python3 scripts/ui.py text)
+  { echo "--- cash account form"; echo "$CASH"; } >> "$OUT/report.txt"
+  if echo "$CASH" | grep -q "الرقم المقنّع"; then
+    log "cash form" FAIL "the cash form still asks for a masked card number"
+  else
+    log "cash form" PASS "the cash form asks for no card number"
+  fi
+  if echo "$CASH" | grep -q "الرصيد سالب"; then
+    log "cash negative" FAIL "the cash form offers a negative balance"
+  else
+    log "cash negative" PASS "the cash form offers no negative balance"
+  fi
+  if echo "$CASH" | grep -q "الرصيد الحالي"; then
+    log "cash balance" PASS "the cash form asks for a balance"
+  else
+    log "cash balance" FAIL "the cash form has no balance field"
+  fi
+  if echo "$CASH" | grep -q "نقدي"; then
+    log "cash name" PASS "the cash account is offered as نقدي"
+  else
+    log "cash name" FAIL "the cash account is not named نقدي"
+  fi
+  timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
+  sleep 1
+  timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
+  sleep 1
+else
+  log "cash form" FAIL "the cash account form did not open"
+fi
+
 # --- المدفوعات: three tabs
 relaunch
 if lib "الاشتراكات والأقساط"; then log "library opened" PASS "المكتبة opens from the bar and carries its rows"; else log "library opened" FAIL "no library rows on the المكتبة screen"; fi
