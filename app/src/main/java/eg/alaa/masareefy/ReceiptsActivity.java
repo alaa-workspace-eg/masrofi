@@ -101,6 +101,14 @@ public class ReceiptsActivity extends Activity {
                 });
                 Ui.add(card, open, 4);
             }
+            // Tapping a receipt opens it: the amount, the place and the note are his to correct,
+            // and the delete lives inside the same sheet instead of only on a long press.
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    editReceipt(r);
+                }
+            });
             card.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override
                 public boolean onLongClick(View v) {
@@ -112,6 +120,61 @@ public class ReceiptsActivity extends Activity {
             lp.topMargin = Ui.dp(this, 10);
             list.addView(card, lp);
         }
+    }
+
+    /** The receipt he already saved, opened for correction. */
+    private void editReceipt(final String[] r) {
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int p = Ui.dp(this, 16);
+        form.setPadding(p, p, p, p);
+        final EditText merchant = Ui.input(this, "التاجر أو المكان");
+        merchant.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        merchant.setText(r[4] == null ? "" : r[4]);
+        final EditText amount = Ui.input(this, "المبلغ");
+        amount.setText(Fmt.money(Long.parseLong(r[3])));
+        final EditText note = Ui.input(this, "ملاحظة (اختياري)");
+        note.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        note.setText(r[2] == null ? "" : r[2]);
+        form.addView(merchant);
+        form.addView(amount);
+        form.addView(note);
+        final AlertDialog dlg = new Dialogs.ThemedBuilder(this)
+                .setTitle("تعديل الإيصال")
+                .setView(form)
+                .setPositiveButton("حفظ", null)
+                .setNegativeButton("إلغاء", null)
+                .setNeutralButton("حذف", null)
+                .create();
+        dlg.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface d) {
+                Dialogs.style(dlg, false);
+                dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        String m = merchant.getText().toString().trim();
+                        long cents = Fmt.parseCents(amount.getText().toString());
+                        if (m.length() == 0 || cents <= 0) {
+                            Ui.toast(ReceiptsActivity.this, "اكتب التاجر والمبلغ");
+                            return;
+                        }
+                        db.updateReceipt(Long.parseLong(r[0]), note.getText().toString().trim(),
+                                cents, m);
+                        dlg.dismiss();
+                        render();
+                    }
+                });
+                dlg.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        dlg.dismiss();
+                        confirmDelete(r[0]);
+                    }
+                });
+            }
+        });
+        dlg.show();
     }
 
     private void confirmDelete(final String id) {

@@ -3419,6 +3419,15 @@ public class ExpenseDb extends SQLiteOpenHelper {
         return out;
     }
 
+    /** What he can correct on a receipt after saving it: the place, the amount and the note. */
+    public void updateReceipt(long id, String note, long amountCents, String merchant) {
+        ContentValues cv = new ContentValues();
+        cv.put("note", note);
+        cv.put("amount_cents", amountCents);
+        cv.put("merchant", merchant);
+        getWritableDatabase().update("receipts", cv, "_id=?", new String[]{String.valueOf(id)});
+    }
+
     public void deleteReceipt(long id) {
         getWritableDatabase().delete("receipts", "_id=?", new String[]{String.valueOf(id)});
     }

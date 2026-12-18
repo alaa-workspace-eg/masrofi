@@ -308,8 +308,18 @@ public class GoalFormActivity extends Activity {
         g.icon = icon;
         g.color = color;
         if (autoSwitch.isChecked()) {
+            // An automatic transfer with no amount, or with no account to take it from, would be
+            // saved and then quietly do nothing every month. Say so here instead.
             long auto = Fmt.parseCents(autoIn.getText().toString());
-            g.autoCents = auto < 0 ? 0 : auto;
+            if (auto <= 0) {
+                Toast.makeText(this, R.string.goal_auto_need_amount, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            if (accountId == 0) {
+                Toast.makeText(this, R.string.goal_auto_need_account, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            g.autoCents = auto;
             g.autoCycle = cycle;
             g.accountId = accountId;
         }

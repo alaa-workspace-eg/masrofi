@@ -205,6 +205,9 @@ public class CalendarActivity extends Activity {
                 continue;
             }
             StringBuilder row = new StringBuilder();
+            // A salary on this day is not a day of spending: say which way the money went instead
+            // of listing an income next to the purchases as if it were one of them.
+            row.append("in".equals(e.direction) ? "داخل" : "مصروف").append(" · ");
             row.append(e.category).append(" · ").append(Fmt.money(e.amountCents)).append(" ج.م");
             if (e.note != null && e.note.length() > 0) {
                 row.append(" · ").append(e.note);

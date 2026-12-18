@@ -399,6 +399,8 @@
     <string name="goal_projection_deadline">عشان توصل في الميعاد: %1$s ج.م كل شهر لمدة %2$d شهر.</string>
     <string name="goal_icon_color">الأيقونة واللون</string>
     <string name="goal_auto_title">خصم تلقائي</string>
+    <string name="goal_auto_need_amount">اكتب مبلغ الخصم التلقائي، أو اقفله.</string>
+    <string name="goal_auto_need_account">اختار الحساب اللي هيتخصم منه، أو اقفل الخصم التلقائي.</string>
     <string name="goal_auto_amount_hint">المبلغ</string>
     <string name="goal_auto_note_none">دون حساب: يتم تسجيل المبلغ فقط للهدف دون خصم</string>
     <string name="goal_auto_note_account">على حساب %1$s — الخصم الفعلي لسه مش مفعّل، المبلغ بيتسجل للهدف بس</string>
