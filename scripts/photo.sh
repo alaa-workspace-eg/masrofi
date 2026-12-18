@@ -117,7 +117,7 @@ for row in "${SCREENS[@]}"; do
   python3 scripts/ui.py clickables 2>/dev/null \
     | grep -v '^nav_' \
     | grep -v 'EditText\|AutoComplete' \
-    | awk -F'|' '!seen[$1 $2]++' | head -6 > "$OUT/controls-$act.txt"
+    | awk -F'|' '!seen[$1 $2]++' | head -10 > "$OUT/controls-$act.txt"
   i=0
   while IFS='|' read -r id label cls checked cy; do
     [ -z "$id$label" ] && continue
@@ -182,8 +182,25 @@ fi
 # Downloads through the system picker, then the same picker hands it back.
 chain backup-save BackupActivity "احفظ نسخة" "Save"
 chain backup-restore BackupActivity "رجّع نسخة" "backup"
-chain seasonal PlanActivity "إضافة بند موسمي" "الشهر"
-chain seasonal-b PlanActivity "إضافة بند موسمي" "ديسمبر"
+# The seasonal card sits under the budget card, so the screen is scrolled to it before the button
+# is pressed; without that the chain pressed nothing and photographed the top of the screen twice.
+chain_scrolled() { # name activity label...
+  name=$1; shift; act=$1; shift
+  budget "chain $name"
+  open_screen "$act"
+  scroll_to_bottom
+  photo "$name-0"
+  i=0
+  for lbl in "$@"; do
+    i=$((i + 1))
+    if tap_one "$lbl"; then sleep 2; photo "$name-$i"; p "chain|$name|tapped $lbl"
+    else p "chain|$name|could not tap \"$lbl\""; break; fi
+  done
+  python3 scripts/ui.py text > "$OUT/text-$name.txt" 2>/dev/null
+}
+chain_scrolled seasonal PlanActivity "إضافة بند موسمي" "الشهر"
+chain_scrolled seasonal-b PlanActivity "إضافة بند موسمي" "ديسمبر"
+chain installments-add InstallmentsActivity "أضف قسط"
 
 # Phase D: the same home screen from the other side of the budget. The line under the amount has
 # two states and both have to be read, so the demo data gets one more invented salary first.
