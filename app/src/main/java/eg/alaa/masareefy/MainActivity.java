@@ -369,6 +369,12 @@ public class MainActivity extends Activity {
             }
         });
 
+        findViewById(R.id.nav_aura).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Assistant.handoff(MainActivity.this);
+            }
+        });
         findViewById(R.id.nav_tx).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
