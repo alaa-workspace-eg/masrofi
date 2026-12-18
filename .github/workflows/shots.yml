@@ -1,0 +1,103 @@
+name: shots
+
+# Three before/after pairs for three open questions, photographed on a device. Throwaway builds:
+# the safe-line and grouped-queue variants come from branches whose names start with shots/ and
+# nothing from them is ever published as a release.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: shots
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OLD_SHA: 1db7c2c
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Toolchain
+        run: |
+          set -e
+          curl -sSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          unzip -q /tmp/gradle.zip -d "$HOME"
+          echo "$HOME/gradle-8.7/bin" >> "$GITHUB_PATH"
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "$SDK/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK/emulator" >> "$GITHUB_PATH"
+          SM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          if [ -n "$SM" ]; then
+            yes | "$SM" --licenses > /dev/null 2>&1 || true
+            "$SM" "platforms;android-34" "build-tools;34.0.0" > /dev/null 2>&1 || true
+          fi
+
+      - name: Build the four builds
+        run: |
+          set -e
+          mkdir -p out
+          build() { gradle :app:assembleDebug --no-daemon --console=plain -q \
+            -Dorg.gradle.internal.repository.max.tentatives=6 \
+            -Dorg.gradle.internal.repository.initial.backoff=3000; }
+          one() { # ref, output
+            git checkout -q "$1"
+            for attempt in 1 2 3; do if build; then break; fi; sleep 45; done
+            cp app/build/outputs/apk/debug/app-debug.apk "$2"
+            echo "$1 -> $2 $(wc -c < "$2") bytes"
+          }
+          one "$OLD_SHA" /tmp/old.apk
+          one "$GITHUB_SHA" /tmp/new.apk
+          one origin/shots/safe-line /tmp/safe.apk
+          one origin/shots/queue-grouped /tmp/grouped.apk
+
+      - name: Boot an emulator
+        run: |
+          set +e
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          CT=$(ls -d "$SDK"/cmdline-tools/*/ 2>/dev/null | head -1)
+          yes | "$CT/bin/sdkmanager" "platform-tools" "emulator" "system-images;android-30;default;x86_64" > out/sdkmanager.log 2>&1
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$CT/bin/avdmanager" create avd -n test -k "system-images;android-30;default;x86_64" -d pixel_5 --force >> out/sdkmanager.log 2>&1
+          sudo chmod 666 /dev/kvm 2>&1 | tee -a out/diagnostics.txt
+          "$SDK/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -memory 2048 -cores 2 -gpu swiftshader_indirect > out/emulator.log 2>&1 &
+          timeout 60 adb wait-for-device
+          for i in $(seq 1 60); do
+            b=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')
+            [ "$b" = "1" ] && break
+            sleep 5
+          done
+          timeout 20 adb shell input keyevent 82
+          echo "booted=$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" | tee -a out/diagnostics.txt
+
+      - name: Take the five photographs
+        continue-on-error: true
+        run: OUT=out bash scripts/shots.sh
+
+      - name: Publish
+        if: always()
+        run: |
+          set -e
+          ls -l out || true
+          cd out
+          git init -q
+          git config user.email "ci@masrofi.invalid"
+          git config user.name "masrofi shots"
+          git add -A
+          git commit -q -m "shots run ${{ github.run_number }} (${{ github.sha }}, debug)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:shots
