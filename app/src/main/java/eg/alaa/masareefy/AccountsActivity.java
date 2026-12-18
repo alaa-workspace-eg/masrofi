@@ -150,6 +150,15 @@ public class AccountsActivity extends Activity {
     /** Once he has answered the placeholder question, it does not come back and ask again. */
     private static final String LEFTOVERS_DISMISSED = "starter_leftovers_dismissed";
 
+    /** The list ends with a full stop, so it reads as a finished sentence before the next line. */
+    private static void endWithStop(List<String> names) {
+        if (names.isEmpty()) {
+            return;
+        }
+        int last = names.size() - 1;
+        names.set(last, names.get(last) + ".");
+    }
+
     private LinearLayout leftoverRow(final List<Account> leftovers) {
         LinearLayout c = card();
         c.addView(tv(getString(R.string.starter_leftovers_title,
@@ -165,6 +174,7 @@ public class AccountsActivity extends Activity {
                 for (int i = 0; i < now.size(); i++) {
                     names.add(now.get(i).name);
                 }
+                endWithStop(names);
                 new Dialogs.ThemedBuilder(AccountsActivity.this)
                         .setTitle(R.string.starter_leftovers_short)
                         .setView(Ui.listBody(AccountsActivity.this,
@@ -201,6 +211,7 @@ public class AccountsActivity extends Activity {
         for (int i = 0; i < going.size(); i++) {
             names.add(going.get(i).name);
         }
+        endWithStop(names);
         int removed = db.deleteStarterLeftovers();
         db.setSetting(LEFTOVERS_DISMISSED, "1");
         int left = db.accountsFull().size();
