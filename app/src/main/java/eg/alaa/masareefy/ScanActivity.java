@@ -68,6 +68,27 @@ public class ScanActivity extends Activity {
         fromDate = Ui.input(this, "يوم/شهر/سنة");
         fromDate.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
         fromDate.setVisibility(View.GONE);
+        // The field starts with a real date and every keystroke re-counts, so the line under it
+        // never sits on "اكتب التاريخ الأول" while a date is already in the box.
+        fromDate.setText(defaultFrom());
+        fromMillis = parseDate(fromDate.getText().toString());
+        fromDate.addTextChangedListener(new android.text.TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int a, int b, int c) {
+            }
+
+            @Override
+            public void afterTextChanged(android.text.Editable s) {
+                fromMillis = parseDate(s.toString());
+                if (chip == ScanEngine.FROM) {
+                    refreshCount();
+                }
+            }
+        });
         Ui.add(root, fromDate, 10);
 
         countLine = Ui.line(this, "", 15, getResources().getColor(R.color.ink_text));
@@ -134,9 +155,27 @@ public class ScanActivity extends Activity {
         return ScanEngine.sinceFor(this, chip, fromMillis);
     }
 
+    private String defaultFrom() {
+        Calendar c = Calendar.getInstance();
+        c.add(Calendar.MONTH, -1);
+        return new SimpleDateFormat("d/M/yyyy", Locale.US).format(c.getTime());
+    }
+
     private long parseDate(String raw) {
+        // A date he typed is either a date or not one. Falling back to "a month ago" silently
+        // would scan a period he did not ask for and show a count for it.
+        String clean = Fmt.latin(raw == null ? "" : raw.trim());
+        if (clean.length() == 0) {
+            return 0;
+        }
         try {
-            Date d = new SimpleDateFormat("d/M/yyyy", Locale.US).parse(raw.trim());
+            SimpleDateFormat f = new SimpleDateFormat("d/M/yyyy", Locale.US);
+            f.setLenient(false);
+            java.text.ParsePosition pos = new java.text.ParsePosition(0);
+            Date d = f.parse(clean, pos);
+            if (d == null || pos.getIndex() != clean.length()) {
+                return 0;
+            }
             Calendar c = Calendar.getInstance();
             c.setTime(d);
             c.set(Calendar.HOUR_OF_DAY, 0);
@@ -145,15 +184,13 @@ public class ScanActivity extends Activity {
             c.set(Calendar.MILLISECOND, 0);
             return c.getTimeInMillis();
         } catch (Exception e) {
-            Calendar c = Calendar.getInstance();
-            c.add(Calendar.MONTH, -1);
-            return c.getTimeInMillis();
+            return 0;
         }
     }
 
     private void refreshCount() {
         if (chip == ScanEngine.FROM && fromMillis <= 0) {
-            countLine.setText("اكتب التاريخ الأول");
+            countLine.setText("التاريخ مش مفهوم — اكتبه زي 15/10/2026");
             return;
         }
         countLine.setText("بنجهز العدد…");
@@ -175,6 +212,12 @@ public class ScanActivity extends Activity {
 
     private void startScan() {
         final long since = since();
+        // ScanEngine falls back to today when the date is missing, which would scan a period he
+        // did not ask for. Refuse here instead, where he can see why.
+        if (chip == ScanEngine.FROM && fromMillis <= 0) {
+            countLine.setText("التاريخ مش مفهوم — اكتبه زي 15/10/2026");
+            return;
+        }
         start.setEnabled(false);
         start.setText("بيفحص…");
         new Thread(new Runnable() {

@@ -6,6 +6,8 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import java.util.List;
+
 /**
  * حاجات محتاجة تأكيد: the bank messages that were read but not believed yet, on a screen of their
  * own.
@@ -68,13 +70,21 @@ public class PendingActivity extends Activity {
         }
         empty.setVisibility(any ? View.GONE : View.VISIBLE);
         list.setVisibility(any ? View.VISIBLE : View.GONE);
-        // PendingCard draws the queue and calls back here after every change, so the empty line and
-        // the list always agree with what is in the database.
-        PendingCard.fill(list, this, db, new Runnable() {
+        list.removeAllViews();
+        if (!any) {
+            return;
+        }
+        // One row per merchant instead of one row per message: sixty-six payments from six shops
+        // is not a to-do list he can work through. The messages are one tap deeper, unchanged.
+        final Runnable again = new Runnable() {
             @Override
             public void run() {
                 render();
             }
-        });
+        };
+        List<PendingGroups.Group> groups = PendingGroups.of(db, db.pendingList());
+        for (int i = 0; i < groups.size(); i++) {
+            Ui.add(list, PendingGroupRow.make(this, groups.get(i), again), 8);
+        }
     }
 }

@@ -92,88 +92,7 @@ public final class PendingCard {
                 Ui.add(card, InstallmentConversion.row(owner, db, p, after), 6);
                 continue;
             }
-            View row = LayoutInflater.from(owner).inflate(R.layout.row_detected, card, false);
-            TextView amount = (TextView) row.findViewById(R.id.d_amount);
-            TextView what = (TextView) row.findViewById(R.id.d_sub);
-            amount.setText(Fmt.money(p.amountCents) + " " + res.getString(R.string.egp));
-            Account ownedDestination = db.ownedWalletDestination(p);
-            MoneyColor.set(amount, ownedDestination == null ? MoneyColor.role(p) : R.color.ink_text);
-            // The merchant on the right where his eye starts, then the card it came off. Built the
-            // same way as the home card so a row does not read differently on two screens.
-            List<String> parts = new ArrayList<String>();
-            String who = p.payee != null && p.payee.length() > 0 ? p.payee : p.merchant;
-            if (who != null && who.length() > 0) {
-                parts.add(who);
-            }
-            if (p.sender != null && p.sender.length() > 0 && p.cardLast4 != null
-                    && p.cardLast4.length() > 0) {
-                parts.add(p.sender + " ••" + p.cardLast4);
-            } else if (p.cardLast4 != null && p.cardLast4.length() > 0) {
-                parts.add("••" + p.cardLast4);
-            }
-            if (p.patternLabel != null && p.patternLabel.length() > 0 && p.kind != null
-                    && p.kind.length() > 0) {
-                parts.add(p.patternLabel);
-            }
-            String filed = "card_payment".equals(p.kind)
-                    ? res.getString(R.string.kind_card_payment)
-                    : (p.needsCategory || TextUtils.isEmpty(p.category)
-                            ? res.getString(R.string.pending_pick_category) : p.category);
-            if (p.subcategory != null && p.subcategory.length() > 0) {
-                filed = filed + " / " + p.subcategory;
-            }
-            parts.add(filed);
-            if (p.requiresCreditNature()) parts.add("إيداع · مستني تحديد طبيعته");
-            if (ownedDestination != null) parts.add("تحويل لمحفظتك · " + ownedDestination.name);
-            else if (!p.counterpartyPhone.isEmpty() && who.isEmpty()) {
-                parts.add("رقم ينتهي بـ " + p.counterpartyPhone.substring(p.counterpartyPhone.length() - 4));
-            }
-            if (p.isOwnWalletCredit()) parts.add("تحويل بين حساباتك");
-            if (p.isAtm()) parts.add("سحب صراف · تحويل للنقدي");
-            if (p.requiresPostingRule()) parts.add(p.postingHoldLabel());
-            if (p.hasAccountBalance()) parts.add("الرصيد " + Fmt.money(p.balanceCents));
-            if (p.feeCents > 0) parts.add("رسوم " + Fmt.money(p.feeCents) + " ج.م");
-            what.setText(TextUtils.join(" • ", parts));
-            Fonts.markBold(amount);
-            Fonts.apply(row);
-            row.findViewById(R.id.d_yes).setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (p.requiresPostingRule()) {
-                        Ui.toast(owner, p.postingHoldLabel());
-                        return;
-                    }
-                    if (p.requiresCreditNature()) {
-                        CreditNature.choose(owner, nature -> {
-                            Expense made = record(owner, db, p, nature);
-                            if (made != null) {
-                                // A message filed this way still has a card that belongs somewhere.
-                                PendingFlow.afterRecord(owner, db, p, made, after);
-                                after.run();
-                            }
-                        });
-                        return;
-                    }
-                    if (p.needsCategory || TextUtils.isEmpty(p.category)) {
-                        pickCategoryThenConfirm(owner, db, p, after);
-                        return;
-                    }
-                    Expense made = record(owner, db, p);
-                    if (made != null) {
-                        PendingFlow.afterRecord(owner, db, p, made, after);
-                        after.run();
-                    }
-                    else if (p.isAtm()) Ui.toast(owner, "اربط حساب البنك وتأكد إن فيه حساب نقدي واحد.");
-                    else if (p.kind.startsWith("vodafone_wallet_")) Ui.toast(owner, "راجع ربط المحفظة الأول.");
-                }
-            });
-            row.findViewById(R.id.d_no).setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    db.deletePending(p.id);
-                    after.run();
-                }
-            });
+            View row = plainRow(owner, db, p, after);
             card.addView(row);
         }
 
@@ -196,11 +115,104 @@ public final class PendingCard {
     }
 
     /**
+     * One ordinary line of the queue: the amount, what it was for, and its check and cross.
+     * Shared by the queue screen and the screen that opens a single merchant, so a line
+     * cannot look or behave differently in the two places.
+     */
+    static View plainRow(final Activity owner, final ExpenseDb db, final PendingExpense p,
+                         final Runnable after) {
+        final Resources res = owner.getResources();
+        View row = LayoutInflater.from(owner).inflate(R.layout.row_detected, null, false);
+        TextView amount = (TextView) row.findViewById(R.id.d_amount);
+        TextView what = (TextView) row.findViewById(R.id.d_sub);
+        amount.setText(Fmt.money(p.amountCents) + " " + res.getString(R.string.egp));
+        Account ownedDestination = db.ownedWalletDestination(p);
+        MoneyColor.set(amount, ownedDestination == null ? MoneyColor.role(p) : R.color.ink_text);
+        // The merchant on the right where his eye starts, then the card it came off. Built the
+        // same way as the home card so a row does not read differently on two screens.
+        List<String> parts = new ArrayList<String>();
+        String who = p.payee != null && p.payee.length() > 0 ? p.payee : p.merchant;
+        if (who != null && who.length() > 0) {
+            parts.add(who);
+        }
+        if (p.sender != null && p.sender.length() > 0 && p.cardLast4 != null
+                && p.cardLast4.length() > 0) {
+            parts.add(p.sender + " ••" + p.cardLast4);
+        } else if (p.cardLast4 != null && p.cardLast4.length() > 0) {
+            parts.add("••" + p.cardLast4);
+        }
+        if (p.patternLabel != null && p.patternLabel.length() > 0 && p.kind != null
+                && p.kind.length() > 0) {
+            parts.add(p.patternLabel);
+        }
+        String filed = "card_payment".equals(p.kind)
+                ? res.getString(R.string.kind_card_payment)
+                : (p.needsCategory || TextUtils.isEmpty(p.category)
+                        ? res.getString(R.string.pending_pick_category) : p.category);
+        if (p.subcategory != null && p.subcategory.length() > 0) {
+            filed = filed + " / " + p.subcategory;
+        }
+        parts.add(filed);
+        if (p.requiresCreditNature()) parts.add("إيداع · مستني تحديد طبيعته");
+        if (ownedDestination != null) parts.add("تحويل لمحفظتك · " + ownedDestination.name);
+        else if (!p.counterpartyPhone.isEmpty() && who.isEmpty()) {
+            parts.add("رقم ينتهي بـ " + p.counterpartyPhone.substring(p.counterpartyPhone.length() - 4));
+        }
+        if (p.isOwnWalletCredit()) parts.add("تحويل بين حساباتك");
+        if (p.isAtm()) parts.add("سحب صراف · تحويل للنقدي");
+        if (p.requiresPostingRule()) parts.add(p.postingHoldLabel());
+        if (p.hasAccountBalance()) parts.add("الرصيد " + Fmt.money(p.balanceCents));
+        if (p.feeCents > 0) parts.add("رسوم " + Fmt.money(p.feeCents) + " ج.م");
+        what.setText(TextUtils.join(" • ", parts));
+        Fonts.markBold(amount);
+        Fonts.apply(row);
+        row.findViewById(R.id.d_yes).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (p.requiresPostingRule()) {
+                    Ui.toast(owner, p.postingHoldLabel());
+                    return;
+                }
+                if (p.requiresCreditNature()) {
+                    CreditNature.choose(owner, nature -> {
+                        Expense made = record(owner, db, p, nature);
+                        if (made != null) {
+                            // A message filed this way still has a card that belongs somewhere.
+                            PendingFlow.afterRecord(owner, db, p, made, after);
+                            after.run();
+                        }
+                    });
+                    return;
+                }
+                if (p.needsCategory || TextUtils.isEmpty(p.category)) {
+                    pickCategoryThenConfirm(owner, db, p, after);
+                    return;
+                }
+                Expense made = record(owner, db, p);
+                if (made != null) {
+                    PendingFlow.afterRecord(owner, db, p, made, after);
+                    after.run();
+                }
+                else if (p.isAtm()) Ui.toast(owner, "اربط حساب البنك وتأكد إن فيه حساب نقدي واحد.");
+                else if (p.kind.startsWith("vodafone_wallet_")) Ui.toast(owner, "راجع ربط المحفظة الأول.");
+            }
+        });
+        row.findViewById(R.id.d_no).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                db.deletePending(p.id);
+                after.run();
+            }
+        });
+        return row;
+    }
+
+    /**
      * «تأكيد الكل»: every line whose category is already known goes in at once. A line that still
      * needs a category is left in the queue rather than guessed at, and the screen says so.
      */
-    private static void confirmAll(Activity owner, ExpenseDb db, List<PendingExpense> items,
-                                   Runnable after) {
+    static void confirmAll(Activity owner, ExpenseDb db, List<PendingExpense> items,
+                           Runnable after) {
         int done = 0;
         int left = 0;
         for (int i = 0; i < items.size(); i++) {

@@ -14,6 +14,26 @@ public final class DemoSeed {
     private DemoSeed() {
     }
 
+    /**
+     * One more invented salary today, for a debug build that wants to photograph the home screen
+     * from the other side of the budget. Made up like everything else here.
+     */
+    public static void extraIncome(ExpenseDb db, long cents) {
+        Expense e = new Expense();
+        e.amountCents = cents;
+        e.category = "راتب";
+        e.method = "بنك مصر";
+        e.note = "المرتب";
+        e.direction = "in";
+        // Dated on the same payday the rest of the demo history uses, so this raises the money in
+        // the period without teaching the app a new payday.
+        Calendar d = Calendar.getInstance();
+        d.add(Calendar.MONTH, -1);
+        d.set(Calendar.DAY_OF_MONTH, 25);
+        e.createdAt = d.getTimeInMillis();
+        db.insertExpense(e);
+    }
+
     public static void fill(ExpenseDb db) {
         if (!db.accountsFull().isEmpty()) {
             return;

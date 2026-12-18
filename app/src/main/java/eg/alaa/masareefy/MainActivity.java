@@ -204,6 +204,12 @@ public class MainActivity extends Activity {
         }
         if (debuggable && getIntent() != null && getIntent().hasExtra("seed_demo")) {
             DemoSeed.fill(db);
+            // A second, larger income on the same demo data, so the one calm line under the
+            // amount can be photographed in both of its states on the build he installs.
+            long extra = getIntent().getLongExtra("seed_extra_income", 0L);
+            if (extra > 0L) {
+                DemoSeed.extraIncome(db, extra);
+            }
         }
         if (debuggable && getIntent() != null && getIntent().hasExtra("home_account")) {
             long wanted = getIntent().getLongExtra("home_account", 0L);
@@ -1507,14 +1513,15 @@ public class MainActivity extends Activity {
         TextView safeLine = (TextView) findViewById(R.id.safe_line);
         if (safeLine != null) {
             int daysLeft = Long.valueOf(safe[2]).intValue();
+            // One calm line, in the colour the card's other small text already uses: the wording
+            // carries the difference between "you can spend" and "you went over", not a red alarm.
             if (safe[0] < 0L) {
                 // A cycle he has already overspent: say it plainly rather than show a minus.
                 safeLine.setText(getString(R.string.safe_line_over, Fmt.money(-safe[0]), daysLeftText(daysLeft)));
-                MoneyColor.set(safeLine, R.color.warning_text);
             } else {
                 safeLine.setText(getString(R.string.safe_line_fmt, Fmt.money(safe[0]), daysLeftText(daysLeft)));
-                MoneyColor.set(safeLine, R.color.muted);
             }
+            MoneyColor.set(safeLine, R.color.muted);
         }
         monthTotal.setText(Fmt.money(monthOut) + " " + getString(R.string.egp));
         monthIncome.setText(Fmt.money(monthIn) + " " + getString(R.string.egp));

@@ -221,17 +221,32 @@ public class InstallmentsActivity extends Activity {
             return;
         }
         View view = LayoutInflater.from(this).inflate(R.layout.dialog_installment, null);
-        final Spinner cardSpinner = new Spinner(this);
+        // The card is a row the app draws itself: a platform Spinner opens a blank white panel
+        // over this dialog in this theme.
         List<String> names = new ArrayList<String>();
         for (int i = 0; i < cards.size(); i++) {
             names.add(cards.get(i).name);
         }
-        ArrayAdapter<String> sa = new ArrayAdapter<String>(this,
-                android.R.layout.simple_spinner_item, names);
-        sa.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        cardSpinner.setAdapter(sa);
+        final int[] chosenCard = {0};
+        final TextView cardRow = Ui.line(this, names.get(0), 14,
+                getResources().getColor(R.color.ink_text));
+        cardRow.setBackgroundResource(R.drawable.bg_input);
+        cardRow.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+        cardRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Ui.choose(InstallmentsActivity.this, getString(R.string.installment_card_title), null,
+                        names, chosenCard[0], new Ui.Picker() {
+                            @Override
+                            public void pick(int which) {
+                                chosenCard[0] = which;
+                                cardRow.setText(names.get(which));
+                            }
+                        });
+            }
+        });
         LinearLayout holder = (LinearLayout) view;
-        holder.addView(cardSpinner, 0);
+        holder.addView(cardRow, 0);
 
         final EditText name = (EditText) view.findViewById(R.id.inst_name_input);
         final EditText total = (EditText) view.findViewById(R.id.inst_total_input);
@@ -294,7 +309,7 @@ public class InstallmentsActivity extends Activity {
                             return;
                         }
                         Installment in = new Installment();
-                        in.cardId = cards.get(Math.max(0, cardSpinner.getSelectedItemPosition())).id;
+                        in.cardId = cards.get(Math.max(0, chosenCard[0])).id;
                         in.name = nm;
                         in.totalCents = totalCents;
                         in.payments = n;

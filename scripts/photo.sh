@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+# The photograph pass: open every screen the app can reach, then on each one press the controls a
+# person would press and photograph what opens. A screen, a dialog, a sheet, a picker or a form
+# only counts once it has been photographed here and looked at afterwards.
+#
+# This is not a test and it asserts almost nothing. It produces pictures plus a log of what was
+# pressed and what appeared, so the judgement happens on the pictures.
+cd "$(dirname "$0")/.." || exit 1
+OUT=${OUT:-out}
+mkdir -p "$OUT"
+source scripts/emu-head.sh
+
+LOG="$OUT/photos.txt"
+: > "$LOG"
+p() { echo "$*" >> "$LOG"; }
+
+# A photograph, with its size, so an empty or half-drawn frame shows up in the log as well.
+photo() { # name
+  sleep 0.7
+  timeout 25 adb exec-out screencap -p > "$OUT/$1.png" 2>/dev/null || true
+  p "photo|$1|$(wc -c < "$OUT/$1.png" 2>/dev/null || echo 0)"
+}
+
+open_screen() { # activity
+  timeout 30 adb shell am force-stop "$PKG" > /dev/null 2>&1
+  timeout 30 adb shell am start -n "$PKG/.$1" > /dev/null 2>&1
+  sleep 3.5
+}
+
+tap_one() { # label, or #id
+  if [ "${1:0:1}" = "#" ]; then python3 scripts/ui.py tapid "${1:1}" > /dev/null 2>&1
+  else python3 scripts/ui.py tap "$1" > /dev/null 2>&1; fi
+}
+
+first_row() { # activity -> the first clickable that is not part of the bar
+  open_screen "$1"
+  python3 scripts/ui.py clickables 2>/dev/null | grep -v '^nav_' \
+    | awk -F'|' 'NF>1 && $1!="" {print $1; exit}'
+}
+
+# Every screen the app can open on its own, and the words that prove it arrived.
+SCREENS=(
+  "MainActivity|الرئيسية"
+  "TransactionsActivity|المعاملات"
+  "PlanActivity|الخطة"
+  "LibraryActivity|المكتبة"
+  "AccountsActivity|الحسابات"
+  "PendingActivity|تأكيد"
+  "AddActivity|مصروف"
+  "AddAccountActivity|بنك"
+  "PaymentsActivity|الاشتراكات"
+  "SubscriptionsActivity|اشتراك"
+  "InstallmentsActivity|أقساط"
+  "IncomeActivity|دخل"
+  "RecurringActivity|متكرر"
+  "SettingsActivity|رسايل البنك"
+  "SmsSettingsActivity|رسائل البنك"
+  "ScanActivity|افحص"
+  "CycleActivity|دورة"
+  "ReceiptsActivity|إيصال"
+  "HarvestActivity|حصاد"
+  "CalendarActivity|تقويم"
+  "RoscaActivity|جمعية"
+  "LoansActivity|سلف"
+  "BackupActivity|نسخة"
+  "UnreadableActivity|مش مفهومة"
+  "ReadBankSmsActivity|رسالة بنك"
+  "CategoryActivity|الفئات"
+  "ReminderActivity|تنبيه"
+  "ReportScheduleActivity|مواعيد"
+  "CardActivity|كارت"
+  "CashCountActivity|جرد"
+  "GoalFormActivity|هدف"
+  "PlanFormActivity|بند"
+)
+
+echo "== phase A: every screen"
+for row in "${SCREENS[@]}"; do
+  act=${row%%|*}
+  marker=${row##*|}
+  budget "screen $act"
+  open_screen "$act"
+  photo "s-$act"
+  python3 scripts/ui.py text > "$OUT/text-$act.txt" 2>/dev/null
+  if grep -q "$marker" "$OUT/text-$act.txt"; then
+    p "screen|$act|opened"
+  else
+    p "screen|$act|DID NOT OPEN (no \"$marker\")"
+  fi
+done
+
+# Phase B presses the controls on each screen and photographs whatever appears. Six per screen,
+# text fields skipped (a caret moving is not a screen), the bottom bar skipped (its own checks
+# cover it). A press that produces a frame identical to the screen it came from is thrown away
+# and logged as no-change, so the pile of pictures is only things that actually opened.
+echo "== phase B: what each press opens"
+for row in "${SCREENS[@]}"; do
+  act=${row%%|*}
+  budget "controls on $act"
+  open_screen "$act"
+  python3 scripts/ui.py clickables 2>/dev/null \
+    | grep -v '^nav_' \
+    | grep -v 'EditText\|AutoComplete' \
+    | awk -F'|' '!seen[$1 $2]++' | head -6 > "$OUT/controls-$act.txt"
+  i=0
+  while IFS='|' read -r id label cls checked cy; do
+    [ -z "$id$label" ] && continue
+    i=$((i + 1))
+    budget "control ${id:-$label} on $act"
+    open_screen "$act"
+    if [ -n "$id" ]; then tap_one "#$id"; else tap_one "$label"; fi
+    sleep 2
+    name="d-$act-$i"
+    photo "$name"
+    focus=$(timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus | sed 's/.*u0 //; s/}.*//' | tr -d '\r')
+    if cmp -s "$OUT/$name.png" "$OUT/s-$act.png"; then
+      rm -f "$OUT/$name.png"
+      p "press|$act|${id:-$label}|nothing opened|$focus"
+    else
+      p "press|$act|${id:-$label}|opened something|$focus"
+      python3 scripts/ui.py text > "$OUT/text-$act-$i.txt" 2>/dev/null
+    fi
+  done < "$OUT/controls-$act.txt"
+done
+
+# Phase C is the second level, on the screens he named himself: the transaction he taps, the
+# receipt photo, the restore confirmation, the seasonal month chooser.
+echo "== phase C: the second level"
+chain() { # name activity label... (a label may be #viewid)
+  name=$1; shift; act=$1; shift
+  budget "chain $name"
+  open_screen "$act"
+  photo "$name-0"
+  i=0
+  for lbl in "$@"; do
+    i=$((i + 1))
+    if tap_one "$lbl"; then
+      sleep 2
+      photo "$name-$i"
+      p "chain|$name|tapped $lbl"
+    else
+      p "chain|$name|could not tap \"$lbl\""
+      break
+    fi
+  done
+  python3 scripts/ui.py text > "$OUT/text-$name.txt" 2>/dev/null
+}
+
+row=$(first_row TransactionsActivity)
+if [ -n "$row" ]; then
+  p "chain|tx|first row id $row"
+  chain tx-edit TransactionsActivity "#$row" "تعديل"
+  chain tx-delete TransactionsActivity "#$row" "حذف"
+else
+  p "chain|tx|no row to tap on the transactions screen"
+fi
+
+row=$(first_row ReceiptsActivity)
+if [ -n "$row" ]; then
+  chain receipt-open ReceiptsActivity "#$row" "افتح الصورة"
+else
+  p "chain|receipt|no receipt to tap on the receipts screen"
+fi
+
+# A real backup file first, so the restore has something to pick: the app saves one into
+# Downloads through the system picker, then the same picker hands it back.
+chain backup-save BackupActivity "احفظ نسخة" "Save"
+chain backup-restore BackupActivity "رجّع نسخة" "backup"
+chain seasonal PlanActivity "إضافة بند موسمي" "الشهر"
+chain seasonal-b PlanActivity "إضافة بند موسمي" "ديسمبر"
+
+# Phase D: the same home screen from the other side of the budget. The line under the amount has
+# two states and both have to be read, so the demo data gets one more invented salary first.
+echo "== phase D: home inside the budget"
+budget "home inside budget"
+timeout 30 adb shell am force-stop $PKG > /dev/null 2>&1
+timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true --el seed_extra_income 2000000 > /dev/null 2>&1
+sleep 7
+photo "s-MainActivity-inside-budget"
+python3 scripts/ui.py text > "$OUT/text-MainActivity-inside-budget.txt" 2>/dev/null
+
+echo "== done: $(grep -c '^photo|' "$LOG") photographs, $(grep -c '|nothing opened' "$LOG") presses that opened nothing"

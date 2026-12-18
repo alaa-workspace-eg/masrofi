@@ -94,6 +94,8 @@ public class CardActivity extends Activity {
         final EditText closing = (EditText) view.findViewById(R.id.card_closing_input);
         final EditText due = (EditText) view.findViewById(R.id.card_due_input);
         // A card is one of his accounts: say which, so its purchases and installments land there.
+        // The choice is a row the app draws itself. A platform Spinner opens a blank white panel
+        // over this dialog in this theme, which is the defect he hit on the seasonal month.
         final java.util.List<Account> credits = new java.util.ArrayList<Account>();
         java.util.List<Account> held = db.accountsFull();
         for (int i = 0; i < held.size(); i++) {
@@ -101,20 +103,38 @@ public class CardActivity extends Activity {
                 credits.add(held.get(i));
             }
         }
-        final Spinner accountSpinner = new Spinner(this);
-        if (!credits.isEmpty()) {
-            java.util.List<String> labels = new java.util.ArrayList<String>();
-            for (int i = 0; i < credits.size(); i++) {
-                Account a = credits.get(i);
-                String m = a.mask == null ? "" : a.mask.trim();
-                labels.add(m.length() == 0 ? a.name : a.name + " \u2022\u2022" + m);
-            }
-            android.widget.ArrayAdapter<String> sa = new android.widget.ArrayAdapter<String>(this,
-                    android.R.layout.simple_spinner_item, labels);
-            sa.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-            accountSpinner.setAdapter(sa);
-            ((android.view.ViewGroup) view).addView(accountSpinner, 0);
+        final java.util.List<String> accountLabels = new java.util.ArrayList<String>();
+        for (int i = 0; i < credits.size(); i++) {
+            Account a = credits.get(i);
+            String m = a.mask == null ? "" : a.mask.trim();
+            accountLabels.add(m.length() == 0 ? a.name : a.name + " \u2022\u2022" + m);
         }
+        final int[] chosenAccount = {0};
+        TextView accountRow = Ui.line(this, credits.isEmpty()
+                ? getString(R.string.card_no_account)
+                : accountLabels.get(0), 14, getResources().getColor(R.color.ink_text));
+        accountRow.setBackgroundResource(R.drawable.bg_input);
+        accountRow.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+        accountRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (credits.isEmpty()) {
+                    // Nothing to choose yet: the way out is to add the card account first, not to
+                    // save a card that belongs to no account.
+                    startActivity(new Intent(CardActivity.this, AddAccountActivity.class));
+                    return;
+                }
+                Ui.choose(CardActivity.this, getString(R.string.card_account_title), null,
+                        accountLabels, chosenAccount[0], new Ui.Picker() {
+                            @Override
+                            public void pick(int which) {
+                                chosenAccount[0] = which;
+                                accountRow.setText(accountLabels.get(which));
+                            }
+                        });
+            }
+        });
+        ((android.view.ViewGroup) view).addView(accountRow, 0);
         name.setSelectAllOnFocus(true);
         limit.setSelectAllOnFocus(true);
         start.setSelectAllOnFocus(true);
@@ -142,13 +162,16 @@ public class CardActivity extends Activity {
                             toast(getString(R.string.bad_input));
                             return;
                         }
+                        if (credits.isEmpty()) {
+                            // A card with no account behind it is a limit with nothing to spend
+                            // from: its purchases and installments would land nowhere.
+                            toast(getString(R.string.card_no_account));
+                            return;
+                        }
                         Card k = new Card();
                         k.name = nm;
                         k.limitCents = limitCents;
-                        if (!credits.isEmpty()) {
-                            k.accountId = credits.get(Math.max(0,
-                                    accountSpinner.getSelectedItemPosition())).id;
-                        }
+                        k.accountId = credits.get(Math.max(0, chosenAccount[0])).id;
                         k.startDay = sd;
                         k.closingDay = cd;
                         k.dueDay = dd;

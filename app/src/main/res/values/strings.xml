@@ -36,6 +36,9 @@
     <string name="pending_screen_intro">الرسايل اللي البنك بعتها ولسه محتاجة قرارك. مفيش حاجة بتتسجل من غير ما توافق عليها.</string>
     <string name="pending_row_title">عندك حاجات محتاجة تأكيد</string>
     <string name="pending_row_count">%1$s مستنية قرارك · افتح</string>
+    <string name="pending_group_count">%1$s رسالة</string>
+    <string name="pending_group_confirmed">%1$s اتأكدوا قبل كده</string>
+    <string name="pending_group_confirm_all">تأكيد الكل في المجموعة</string>
     <string name="attach_body_no_accounts">الرقم %1$s مش مربوط بأي حساب، ولسه مفيش عندك حسابات. اعمل حساب بالرقم ده وهنربطه لوحده بعد كده.</string>
     <string name="attach_remembered">تم · %1$s هيتسجل عليه الرقم ده من المرة الجاية</string>
     <string name="starter_leftovers_title">فيه %1$s حسابات فاضية اتحطت لوحدها أول تثبيت</string>
@@ -175,6 +178,9 @@
     <string name="no_installments">مفيش أقساط مسجلة. اضغط أضف قسط وابدأ.</string>
     <string name="bad_input">راجع الأرقام</string>
     <string name="card_saved">تم حفظ الكارت</string>
+    <string name="card_no_account">مفيش حساب كارت. اضغط هنا وضيف حساب كارت الأول.</string>
+    <string name="card_account_title">الكارت تابع لأنهي حساب؟</string>
+    <string name="installment_card_title">القسط على أنهي كارت؟</string>
     <string name="installment_saved">تم حفظ القسط</string>
     <string name="payment_saved">تم تسجيل الدفعة</string>
     <string name="delete_card_title">تحذف الكارت؟</string>

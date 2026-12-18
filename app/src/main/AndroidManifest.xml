@@ -114,6 +114,12 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".PendingGroupActivity"
+            android:exported="false"
+            android:label="@string/pending_screen_title"
+            android:parentActivityName=".PendingActivity" />
+
+        <activity
             android:name=".ReminderActivity"
             android:exported="false"
             android:label="@string/reminder_title"
