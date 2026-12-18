@@ -52,6 +52,8 @@ sleep 6
 timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 4
 if has "عندك حاجات محتاجة تأكيد"; then
   tap "عندك حاجات محتاجة تأكيد"; sleep 3
+  # The queue groups by merchant now, so the message itself is one tap deeper: behind its row.
+  tap "من غير تاجر معروف" > /dev/null 2>&1 || true; sleep 2
   if has "مستني تحديد طبيعته"; then
     tap "✓"; sleep 3
     shot 15c-deposit-nature
@@ -199,6 +201,7 @@ PEND_TXT=$(python3 scripts/ui.py text | tr -d ',')
 if echo "$PEND_TXT" | grep -q "NILE MART"; then log "pending screen" PASS "the queue has its own screen and the message is on it"; else log "pending screen" FAIL "the queue did not open with the message in it"; fi
 if [ "$(pending_count)" -ge 1 ]; then log "pending count" PASS "the screen states how many are waiting ($(pending_count))"; else log "pending count" FAIL "no count on the queue screen"; fi
 # --- the message learns which account it belongs to, and remembers the answer
+tap "NILE MART"; sleep 2
 tap "✓"; sleep 3
 shot 24-attach-ask
 ASK=$(python3 scripts/ui.py text | tr -d ',')
@@ -235,6 +238,7 @@ for i in 1 2 3 4 5 6; do
 done
 timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 3
 tap "عندك حاجات محتاجة تأكيد"; sleep 2
+tap "NILE MART"; sleep 2
 tap "✓"; sleep 3
 shot 24c-attach-remembered
 AGAIN=$(python3 scripts/ui.py text)
@@ -278,6 +282,8 @@ for i in 1 2 3 4 5 6; do
 done
 timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 3
 tap "عندك حاجات محتاجة تأكيد" > /dev/null 2>&1 || true; sleep 2
+# The transfer's own row is behind its merchant row, which carries the payee the bank wrote.
+tap "سامي فؤاد" > /dev/null 2>&1 || true; sleep 2
 shot 59-transfer-pending
 TR_TXT=$(python3 scripts/ui.py text | tr -d ',')
 { echo "--- transfer pending"; echo "$TR_TXT"; } >> "$OUT/report.txt"

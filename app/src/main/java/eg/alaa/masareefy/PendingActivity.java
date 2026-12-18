@@ -82,9 +82,28 @@ public class PendingActivity extends Activity {
                 render();
             }
         };
-        List<PendingGroups.Group> groups = PendingGroups.of(db, db.pendingList());
+        final List<PendingExpense> items = db.pendingList();
+        List<PendingGroups.Group> groups = PendingGroups.of(db, items);
         for (int i = 0; i < groups.size(); i++) {
             Ui.add(list, PendingGroupRow.make(this, groups.get(i), again), 8);
+        }
+        // The queue had one «تأكيد الكل» before it was grouped and it keeps it: grouping changes
+        // how the queue is read, not what can be done to it.
+        if (items.size() > 1) {
+            TextView all = new TextView(this);
+            all.setText(getString(R.string.detected_confirm_all));
+            all.setTextSize(13);
+            all.setTextColor(getResources().getColor(R.color.accent));
+            Fonts.markBold(all);
+            all.setGravity(android.view.Gravity.CENTER);
+            all.setPadding(0, Ui.dp(this, 14), 0, Ui.dp(this, 2));
+            all.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    PendingCard.confirmAll(PendingActivity.this, db, db.pendingList(), again);
+                }
+            });
+            list.addView(all);
         }
     }
 }
