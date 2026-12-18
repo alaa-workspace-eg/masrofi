@@ -412,6 +412,8 @@
     <string name="tx_empty">مفيش معاملات بالفلتر ده</string>
     <string name="tx_title">كل المعاملات</string>
     <string name="aura_sheet_title">ملخص شهرك</string>
+    <string name="assistant_copied">ملخص شهرك اتنسخ — الصقه في الشات</string>
+    <string name="assistant_share">ابعت ملخص شهرك</string>
     <string name="aura_ask">اسأل عن شهرك</string>
 
     <string name="pay_title">الاشتراكات والأقساط</string>

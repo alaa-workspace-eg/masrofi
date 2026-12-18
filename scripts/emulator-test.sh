@@ -97,6 +97,31 @@ if [ "$TX_OPEN" = 1 ]; then log "transactions opened" PASS "the bar opened ال�
 fi
 sleep 1
 shot 08c-transactions
+# --- the middle slot hands the month to the assistant, with no internet permission anywhere
+relaunch
+adb logcat -c > /dev/null 2>&1 || true
+if bar_tap nav_aura ""; then
+  sleep 3
+  AURA_LOG=$(adb logcat -d -s masroofi-assistant 2>/dev/null | tail -3)
+  AURA_TXT=$(python3 scripts/ui.py text)
+  { echo "--- assistant handoff"; echo "$AURA_LOG"; echo "$AURA_TXT" | head -20; } >> "$OUT/report.txt"
+  shot 11b-assistant-handoff
+  if echo "$AURA_LOG" | grep -q "copy chars="; then
+    log "assistant copy" PASS "the month summary is copied to the clipboard"
+  else
+    log "assistant copy" FAIL "the summary was not copied"
+  fi
+  if echo "$AURA_TXT" | grep -q "ابعت ملخص شهرك"; then
+    log "assistant open" PASS "with no assistant installed the share sheet opens carrying the summary"
+  else
+    log "assistant open" FAIL "nothing opened after the middle slot"
+  fi
+  adb shell input keyevent 4 > /dev/null 2>&1 || true
+  sleep 1
+else
+  log "assistant slot" FAIL "the middle slot did not answer"
+fi
+
 # المعاملات is a secondary screen reached from the home header; it has no bottom bar of its own,
 # so what matters is that we are on it, not that a bar is anchored.
 if need "كل المعاملات" "transactions screen"; then

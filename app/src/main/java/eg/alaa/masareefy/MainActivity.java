@@ -426,10 +426,11 @@ public class MainActivity extends Activity {
         Fonts.apply(getWindow().getDecorView());
         refresh();
         if (getIntent() != null && getIntent().getBooleanExtra("aura", false)) {
+            // The old entry point still means the same thing: hand the month to the assistant.
             findViewById(android.R.id.content).post(new Runnable() {
                 @Override
                 public void run() {
-                    showAura();
+                    Assistant.handoff(MainActivity.this);
                 }
             });
         }
@@ -1401,36 +1402,6 @@ public class MainActivity extends Activity {
      * The assistant surface: one summary of the month, handed to WhatsApp so he lands in the
      * assistant chat with it already typed. No network call from the app itself.
      */
-    private void showAura() {
-        final String text = AuraSummary.monthText(this, db);
-        Dialogs.ThemedBuilder b = new Dialogs.ThemedBuilder(this);
-        b.setTitle(R.string.aura_sheet_title);
-        b.setMessage(text);
-        b.setNegativeButton(R.string.cancel, null);
-        b.setPositiveButton(R.string.aura_ask, new android.content.DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(android.content.DialogInterface d, int which) {
-                shareAura(text);
-            }
-        });
-        b.show();
-    }
-
-    private void shareAura(String text) {
-        Intent send = new Intent(Intent.ACTION_SEND);
-        send.setType("text/plain");
-        send.putExtra(Intent.EXTRA_TEXT, text);
-        send.setPackage("com.whatsapp");
-        try {
-            startActivity(send);
-        } catch (Exception e) {
-            Intent any = new Intent(Intent.ACTION_SEND);
-            any.setType("text/plain");
-            any.putExtra(Intent.EXTRA_TEXT, text);
-            startActivity(Intent.createChooser(any, getString(R.string.aura_ask)));
-        }
-    }
-
     private void refresh() {
         if (db == null || adapter == null) {
             return;

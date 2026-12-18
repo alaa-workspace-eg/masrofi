@@ -380,15 +380,14 @@ public final class Ui {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         lp.gravity = Gravity.BOTTOM;
         content.addView(bar, lp);
-        // Four slots. The middle one used to carry the assistant mark, a leftover from the shared
-        // bar with أورا: it opened the month summary and its only action handed the text to
-        // WhatsApp, which is not a place in this app. It is gone and the bar is four even slots.
-        int[] items = {R.id.nav_home, R.id.nav_tx, R.id.nav_plan, R.id.nav_library};
-        int[] labels = {R.id.nav_home_label, R.id.nav_tx_label, R.id.nav_plan_label,
+        // Five slots, the assistant in the middle: it hands the month summary to Instinct, which
+        // is the only place the summary is any use.
+        int[] items = {R.id.nav_home, R.id.nav_tx, R.id.nav_aura, R.id.nav_plan, R.id.nav_library};
+        int[] labels = {R.id.nav_home_label, R.id.nav_tx_label, 0, R.id.nav_plan_label,
                 R.id.nav_library_label};
-        int[] icons = {R.id.nav_home_icon, R.id.nav_tx_icon, R.id.nav_plan_icon,
+        int[] icons = {R.id.nav_home_icon, R.id.nav_tx_icon, R.id.nav_aura_icon, R.id.nav_plan_icon,
                 R.id.nav_library_icon};
-        String[] keys = {"home", "tx", "plan", "library"};
+        String[] keys = {"home", "tx", "assistant", "plan", "library"};
         for (int i = 0; i < items.length; i++) {
             final String key = keys[i];
             TextView label = labels[i] == 0 ? null : (TextView) bar.findViewById(labels[i]);
@@ -427,6 +426,10 @@ public final class Ui {
     }
 
     private static void navGo(Activity a, String key) {
+        if ("assistant".equals(key)) {
+            Assistant.handoff(a);
+            return;
+        }
         if ("home".equals(key)) {
             Intent i = new Intent(a, MainActivity.class);
             i.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);

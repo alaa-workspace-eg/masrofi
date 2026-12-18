@@ -164,6 +164,7 @@ bar_tap() { # tap a slot of the bottom bar: id, then a proof that it worked
   case "$id" in
     nav_library) x=$(( sw / 8 )) ;;
     nav_plan)    x=$(( sw * 3 / 8 )) ;;
+    nav_aura)    x=$(( sw / 2 )) ;;
     nav_tx)      x=$(( sw * 5 / 8 )) ;;
     nav_home)    x=$(( sw * 7 / 8 )) ;;
     *)           return 1 ;;
