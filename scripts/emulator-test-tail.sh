@@ -52,8 +52,9 @@ sleep 6
 timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 4
 if has "عندك حاجات محتاجة تأكيد"; then
   tap "عندك حاجات محتاجة تأكيد"; sleep 3
-  # The queue groups by merchant now, so the message itself is one tap deeper: behind its row.
-  tap "من غير تاجر معروف" > /dev/null 2>&1 || true; sleep 2
+  # The queue groups by merchant now, so the message itself is one tap deeper: behind the first
+  # merchant row on the screen, whichever name the parser gave that message.
+  tap "‹" > /dev/null 2>&1 || true; sleep 2
   if has "مستني تحديد طبيعته"; then
     tap "✓"; sleep 3
     shot 15c-deposit-nature

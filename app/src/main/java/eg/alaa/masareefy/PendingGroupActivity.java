@@ -67,8 +67,12 @@ public class PendingGroupActivity extends Activity {
         List<PendingGroups.Group> groups = PendingGroups.of(db, db.pendingList());
         PendingGroups.Group g = PendingGroups.find(groups, key);
         if (g == null) {
-            // Everything in this group has been decided while he was looking at it.
-            finish();
+            // Everything in this group has been decided while he was looking at it. The screen
+            // stays open and says so: closing it here would also close the "which account is this
+            // card?" question that confirming the last message just asked.
+            subtitle.setText("خلصت الرسايل دي");
+            empty.setText("مفيش رسايل مستنية من التاجر ده. ارجع للقايمة.");
+            empty.setVisibility(View.VISIBLE);
             return;
         }
         subtitle.setText(g.label + " · " + getString(R.string.pending_group_count,

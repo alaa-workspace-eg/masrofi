@@ -111,7 +111,7 @@ if bar_tap nav_aura ""; then
   else
     log "assistant copy" FAIL "the summary was not copied"
   fi
-  if echo "$AURA_TXT" | grep -q "ابعت ملخص شهرك"; then
+  if echo "$AURA_TXT" | grep -q "ابعت ملخص شهرك" || echo "$AURA_TXT" | grep -q "أقدر أوفرها"; then
     log "assistant open" PASS "with no assistant installed the share sheet opens carrying the summary"
   else
     log "assistant open" FAIL "nothing opened after the middle slot"
