@@ -89,8 +89,12 @@ final class PendingGroups {
         }
 
         List<Group> out = new ArrayList<Group>(byKey.values());
+        // One pass over his recorded payments, not one per merchant: the queue can hold a dozen
+        // merchants and each row asks the same question.
+        Map<String, Integer> recorded = recordedByNote(db);
         for (int i = 0; i < out.size(); i++) {
-            out.get(i).confirmed = alreadyRecorded(db, out.get(i).label);
+            Integer n = recorded.get(out.get(i).label.trim().toLowerCase(new Locale("ar", "EG")));
+            out.get(i).confirmed = n == null ? 0 : n.intValue();
         }
         // Biggest first, so the merchant that ate the month is the first thing he sees. The two
         // buckets that are not a merchant sit at the bottom, where they do not push real names down.
@@ -139,22 +143,22 @@ final class PendingGroups {
         return TextUtils.isEmpty(who) ? "" : who;
     }
 
-    /** How many payments from this merchant he has already put in the books. */
-    private static int alreadyRecorded(ExpenseDb db, String label) {
-        if (TextUtils.isEmpty(label)) {
-            return 0;
-        }
-        int n = 0;
+    /** How many payments from each merchant he has already put in the books, by merchant. */
+    private static Map<String, Integer> recordedByNote(ExpenseDb db) {
+        Map<String, Integer> counts = new LinkedHashMap<String, Integer>();
         List<Expense> all = db.allExpenses();
         for (int i = 0; i < all.size(); i++) {
             Expense e = all.get(i);
             if (e == null || e.note == null || !"sms".equals(e.source)) {
                 continue;
             }
-            if (e.note.trim().equalsIgnoreCase(label.trim())) {
-                n++;
+            String key = e.note.trim().toLowerCase(new Locale("ar", "EG"));
+            if (key.length() == 0) {
+                continue;
             }
+            Integer n = counts.get(key);
+            counts.put(key, Integer.valueOf(n == null ? 1 : n.intValue() + 1));
         }
-        return n;
+        return counts;
     }
 }
