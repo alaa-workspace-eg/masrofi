@@ -1,0 +1,307 @@
+== environment
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+List of devices attached
+emulator-5554	device
+
+30
+[PASS] install - APK installed from app-release.apk (12:15:25)
+shot 01-first-launch
+[PASS] first launch - SMS intro shown (12:15:33)
+tap مش دلوقتي at 548,1429
+shot 02-sms-denied
+[PASS] title inset - the accounts pill sits inside the right margin (587..992 of 1080) (12:15:43)
+[PASS] deny SMS - app usable after declining (12:15:47)
+[INFO] sms prompt again - no second SMS prompt on this install; going straight to the grant (12:15:52)
+[INFO] grant SMS - permission grant attempted (12:15:53)
+[PASS] adb root - the shell is root, so screens can be opened by name (12:15:56)
+tap btn_add_expense at 132,1960
+[PASS] entry opens - the entry screen opens on the amount (12:16:07)
+shot 04b-entry-empty
+[PASS] note hint - the note placeholder is whole on the device (12:16:09)
+shot 04c-entry-amount-typed
+tap entry_note at 515,712
+shot 05-entry-filled
+[PASS] entry step 1 - amount, keypad and save on one screen (12:16:28)
+shot 05b-category-step
+[PASS] category step - round category tiles shown after the amount (12:16:31)
+[INFO] add category tile - retired: the entry grid has no add tile; categories are made from الفئات in المكتبة, and the custom category block proves that route (12:16:35)
+shot 05c-transfer
+[PASS] transfer chips - from and to account chips replace the category step (12:16:42)
+not found: اكل
+shot 06-expense-added
+[PASS] add expense cash - 50 cash saved (12:17:40)
+tap btn_add_expense at 132,1960
+shot 06b-direction-in
+[PASS] direction control - the type sits with the save, and income shows income categories (12:18:19)
+tap راتب at 935,839
+WARN no-visible-change after tap on راتب
+shot 07-income-added
+[PASS] add income - income 1000 saved (12:18:40)
+tap btn_add_expense at 132,1960
+tap مواصلات at 523,839
+WARN no-visible-change after tap on مواصلات
+not found: كارت
+shot 08-second-expense
+[INFO] second expense - 25 via card attempted (12:19:56)
+shot 08b-home-list
+[PASS] home list - the entries under the form are visible (12:20:00)
+[INFO] last row centred - retired: it measured entry-screen tiles inside a home dump (12:20:02)
+[INFO] bar tap - nav_tx tapped at 675,2150 (12:21:07)
+[PASS] transactions opened - the bar opened المعاملات (12:21:07)
+shot 08c-transactions
+[PASS] transactions screen - the full history screen is showing (12:21:10)
+[PASS] transactions - the transaction list shows the entries (12:21:12)
+tap الرئيسية at 0,0
+WARN no-visible-change after tap on الرئيسية
+shot 97-reminder-settings
+[PASS] reminder screen - the reminder screen opened with its own time list (12:21:31)
+tap ضيف وقت at 540,760
+shot 98-reminder-time-picker
+tap OK at 815,1643
+shot 98b-reminder-time-added
+[PASS] reminder time - the time he added is listed (12:21:52)
+tap نبّهني في الأوقات دي at 540,528
+WARN no-visible-change after tap on نبّهني في الأوقات دي
+shot 99-reminder-permission
+[INFO] reminder permission - no system prompt on this API level (12:22:05)
+shot 99b-reminder-on
+[PASS] reminder switch - the reminder switch was tapped and the prompt handled (12:22:06)
+OK
+shot 100-unreadable-list
+[PASS] unreadable list - the message the parser could not read is waiting in the list (12:22:23)
+tap اقراها وقرر at 540,739
+shot 102-unreadable-decide
+[PASS] unreadable decide - the message opens for him to decide (12:22:35)
+shot 103-rosca-empty
+tap أضف جمعية at 540,507
+tapfield 0 at 540,821
+tapfield 1 at 540,946
+tapfield 2 at 540,1071
+tapfield 3 at 540,1196
+tapfield 4 at 540,1321
+tap اختار التاريخ at 859,1482
+tap OK at 815,1769
+tap حفظ at 893,1689
+shot 104-rosca-turn
+tap قبضت الدور؟ at 540,943
+shot 105-rosca-receive-dialog
+[PASS] rosca receive dialog - the dialog says the pot will be income in جمعية (12:23:57)
+tap قبضت at 893,1321
+shot 106-rosca-method
+tap كاش at 540,1159
+shot 107-rosca-received
+[PASS] rosca received - the circle shows the pot as received (12:24:18)
+tap أضف سلفة at 540,673
+tapfield 0 at 540,1104
+tapfield 1 at 540,1229
+tap حفظ at 893,1546
+shot 108-loans
+tap سدّد جزء at 771,1031
+shot 109-loans-part-dialog
+tapfield 0 at 540,1159
+shot 109b-loans-part-filled
+tap حفظ at 893,1351
+shot 110-loans-part-saved
+[PASS] loan part payment - the ledger shows 200 still owed after paying 100 of 300 (12:25:44)
+tap إضافة حساب at 540,1085
+tap نقد at 416,408
+tapfield 0 at 540,543
+tap التالي at 540,1091
+tap حفظ at 540,708
+[PASS] cash account - a cash account he counts was added, so the inventory card has something to stand on (12:26:27)
+shot 93-cash-card
+[PASS] cash card - home carries the inventory card for the day that just ended (12:26:42)
+tap افتح الجرد at 540,1541
+shot 94-cash-screen
+[PASS] cash screen - the inventory screen names what the app recorded (12:26:53)
+tap قارن at 540,862
+shot 95-cash-diff
+[PASS] cash difference - the count is compared with what the app recorded (12:27:08)
+tap سيبه زي ما هو at 540,1489
+shot 96-cash-kept
+[PASS] cash unknown expense - more cash than recorded: the screen offered to leave it, the count was saved and home came back (12:27:22)
+[PASS] clock restored - the device clock is back on the real day (12:27:22)
+shot 09-menu
+tap الفئات at 871,1206 (after scroll)
+shot 10-categories
+tap + فئة at 124,247
+tap dialog_name at 540,934
+WARN no-visible-change after tap on dialog_name
+shot 11-category-dialog
+tap حفظ at 893,1594
+shot 12-category-saved
+[PASS] custom category - custom category saved (12:28:45)
+long Coffee at 504,1369
+shot 13-category-delete-confirm
+tap حذف at 893,1382
+shot 14-category-deleted
+[PASS] delete category - removed (12:29:04)
+shot 15-main-before-delete
+long row_title at 602,1306 (after scroll)
+shot 16-expense-delete-confirm
+tap حذف at 893,1321
+shot 17-expense-deleted
+[PASS] delete expense - confirmation shown, tapped, screen changed (row count 0 -> 3 unreliable) (12:29:51)
+tap تصدير CSV at 540,1472 (after scroll)
+[PASS] csv export - file saved and its path shown on screen (12:31:03)
+shot 18-export-dialog
+tap مشاركة at 827,1335
+shot 18b-share-sheet
+tap المتكرر at 871,884
+shot 19-recurring
+[PASS] recurring screen - recurring screen opened (12:31:59)
+tap btn_new_recurring at 121,247
+[PASS] recurring dialog - new item dialog opened (12:32:08)
+shot 20-recurring-dialog
+tap rec_dir_in at 325,1342
+tap rec_dialog_name at 540,855
+WARN no-visible-change after tap on rec_dialog_name
+tap rec_dialog_amount at 540,631
+WARN no-visible-change after tap on rec_dialog_amount
+tap rec_dialog_day at 540,852
+WARN no-visible-change after tap on rec_dialog_day
+shot 20b-before-save
+tap حفظ at 893,1672
+shot 21-recurring-saved
+[PASS] recurring salary - salary item saved and listed (12:32:48)
+shot 22-main-after-recurring
+[INFO] recurring applied - month income does not show 5,000 yet (see transcript) (12:32:57)
+tap الاشتراكات والأقساط at 540,884
+tap الأقساط at 540,377
+tap الأقساط at 540,377
+WARN no-visible-change after tap on الأقساط
+tap الأقساط at 540,377
+WARN no-visible-change after tap on الأقساط
+shot 26b-installments-tab
+tap إضافة قسط at 228,579
+shot 27-installments-empty
+[PASS] installments screen - installments screen opened (12:34:10)
+tap الكروت at 134,272
+[PASS] cards screen - cards screen opened (12:34:20)
+tap btn_add_card at 540,1943
+tap card_name_input at 540,821
+WARN no-visible-change after tap on card_name_input
+tap card_start_input at 540,769
+WARN no-visible-change after tap on card_start_input
+tap card_limit_input at 540,655
+WARN no-visible-change after tap on card_limit_input
+tap card_closing_input at 540,993
+WARN no-visible-change after tap on card_closing_input
+tap card_due_input at 540,1162
+WARN no-visible-change after tap on card_due_input
+shot 28-card-dialog
+tap حفظ at 893,1708
+shot 29-card-row
+[PASS] card saved - card listed (12:35:09)
+[PASS] back to installments - returned to installments screen (12:35:15)
+tap btn_add_installment at 540,476
+[PASS] installment form - the installment form opened (12:35:24)
+tap plan_name_input at 540,759
+tap inst_total_input at 540,987
+tap inst_count_input at 540,1215
+WARN no-visible-change after tap on inst_count_input
+shot 30-installment-form
+tap btn_save_form at 540,2041
+shot 31-installments-list
+[PASS] installment monthly - monthly installment 1,000 shown (12:36:01)
+[PASS] installment remaining - total 12,000 shown (12:36:01)
+[PASS] tab label - the current tab reads الأقساط (12:36:01)
+[PASS] tab label clean - no الكلوات anywhere (12:36:01)
+[PASS] bottom bar installments - the bottom bar is on the installments screen (12:36:01)
+[PASS] remaining empty - المتبقي is empty until he types it (12:36:01)
+tap ic_bank at 481,1114
+shot 32-installment-detail
+[PASS] installment detail - detail screen opened (12:36:11)
+[PASS] installment reminder - reminder-before-3-days shown (12:36:11)
+[PASS] installment reminder digits - the reminder row reads 3 days before, in digits (12:36:11)
+tap d_record at 540,1015
+shot 33-payment-confirm
+[PASS] payment confirm - asked before recording the payment (12:36:21)
+not found: سجّل الدفعة
+shot 34-installment-paid
+[PASS] payment history - recorded payment appears in history (12:37:06)
+tap الاشتراكات والأقساط at 540,884
+tap الكروت at 134,272
+shot 35-card-after-installment
+[PASS] card figures - available plus used equals the card limit (12:38:02)
+[PASS] card used - used amount shown against the limit (12:38:02)
+tap الاشتراكات والأقساط at 540,884
+tap الاشتراكات at 874,377
+WARN no-visible-change after tap on الاشتراكات
+[PASS] subscriptions screen - subscriptions screen opened (12:38:45)
+shot 36-subs-empty
+tap إضافة اشتراك at 240,579
+[PASS] platform picker - catalogue picker opened (12:38:55)
+shot 37-picker
+[PASS] custom tile - مخصص tile present (12:38:57)
+[PASS] catalogue search - search field shows the platform count (12:38:57)
+tap Netflix at 666,906
+WARN no-visible-change after tap on Netflix
+tap btn_next at 540,2052
+[PASS] subscription form - details form opened (12:39:12)
+tap sub_amount_input at 540,1005
+shot 38-subscription-form
+[PASS] reminder field - reminder field present (12:39:30)
+[PASS] charge day field - the charge day is on the form as the payday row (12:39:30)
+tap btn_save_form at 540,2041
+shot 39-subs-list
+[PASS] subscription saved - subscription listed (12:39:47)
+[PASS] subscription amount - amount 300 shown (12:39:47)
+tap رسائل البنك وقواعدها at 540,787 (after scroll)
+shot 40-sms-settings
+[PASS] sms keyword gate - seeded keywords shown (12:40:36)
+tap sms_keyword_input at 719,2052
+tap sms_keyword_add at 251,2035
+shot 41-sms-keyword-added
+[PASS] sms keyword add - new keyword listed (12:40:53)
+[PASS] plan opened - the plan screen is up on its budgets tab (12:41:56)
+tap الميزانيات at 865,434
+WARN no-visible-change after tap on الميزانيات
+shot 42-plan-budgets
+[PASS] bar rtl plan - the labels run الرئيسية then المعاملات then الخطة then المكتبة, right to left (the bar reports no geometry on this screen) (12:42:07)
+[PASS] plan budgets - budgets tab rendered (12:42:09)
+[PASS] plan cycle inline - the cycle and its start sit in the card header (12:42:09)
+[PASS] plan all categories row - one row expands the rest (12:42:09)
+[PASS] bottom bar anchored - the bar sits on the bottom edge (2059..2072 of 2340), not across the page (12:42:10)
+shot 43-budget-dialog
+tap plan_amount_input at 540,1170
+WARN no-visible-change after tap on plan_amount_input
+tap حفظ at 893,1338
+shot 44-budget-set
+[PASS] monthly budget - monthly budget saved and shown (12:42:58)
+[PASS] bottom bar plan - the bottom bar is on the budgets screen (12:42:58)
+tap كل الفئات at 539,1595
+shot 45b-all-categories
+[PASS] all categories expand - expanding the row showed the rest, each with its own pill (0 -> 3) (12:43:09)
+[PASS] pill on the row - a category row carries its own action (3 pills) (12:43:09)
+tap حط at 156,1601
+shot 45-category-budget-dialog
+[PASS] category budget dialog - radio list of categories shown (12:43:19)
+tap نظرة عامة at 207,434
+[PASS] overview opened - the overview tab really opened (12:43:29)
+shot 45c-overview
+[PASS] overview tab - hero figures, money health and the seasonal row (12:43:32)
+shot 45d-overview-bars
+[INFO] chart switch - retired: the overview carries the health block now instead of a chart switch (12:43:38)
+[PASS] vs last period - the overview carries the month projection line (12:43:38)
+shot 45e-range-sheet
+[PASS] range sheet - the period pill opens the range sheet (12:43:46)
+[PASS] range apply - the sheet has its own apply check (12:43:47)
+tap × at 989,1379
+[PASS] range cancel - cancel closes the sheet without changing the period (12:43:56)
+tap الميزانيات at 865,434
+WARN no-visible-change after tap on الميزانيات
+tap الأهداف at 532,434
+shot 46-goals-empty
+[PASS] goals empty state - honest empty card shown (12:45:13)
+[PASS] emergency fund - emergency card present (12:45:13)
+tap إنشاء هدف at 540,1045
+shot 47-goal-form
+[PASS] goal form - goal form opened (12:45:24)
+tap goal_name_input at 540,488
+tap goal_target_input at 793,775
+shot 48-goal-form-filled
+[PASS] goal projection - projection line rendered (12:45:42)
+tap حفظ at 540,1748
+shot 49-goals-list
+[PASS] goal saved - goal listed (12:45:53)

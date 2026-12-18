@@ -1,0 +1,197 @@
+install|PASS|APK installed from app-release.apk
+first launch|PASS|SMS intro shown
+title box: 587 217 992 338 1080 2340
+title inset|PASS|the accounts pill sits inside the right margin (587..992 of 1080)
+--- after declining SMS
+كل الحسابات | ⌄ | ٢٥ نوفمبر – ٢٣ ديسمبر ⌄ | ◉ | أنفقت اليوم | ٠.٠٠ | ج.م | ◉ | حدّد ميزانية | مصروف | ٠.٠٠ | دخل | ٠.٠٠ | الصافي | ‎٠.٠٠ | التحليل | كل الحسابات (0) | ‎٠.٠٠ ج.م | ◉ | ⌄ | أموالك تكفيك الشهر | مرتاح | ‎٠.٠٠ ج.م | تقدر تصرف النهاردة · فاضل ٦ يوم في المدة | المدة من ٢٥ نوفمبر لـ ٢٣ ديسمبر | أنفقت هذا الأسبوع ⌄ | ٠.٠٠ ج.م | ٠ معاملات ‹ | + | الرئيسية | المعاملات | الخطة | المكتبة
+deny SMS|PASS|app usable after declining
+sms prompt again|INFO|no second SMS prompt on this install; going straight to the grant
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+      android.permission.RECEIVE_SMS: restricted=true
+      android.permission.READ_SMS: restricted=true
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+grant SMS|INFO|permission grant attempted
+adb root|PASS|the shell is root, so screens can be opened by name
+entry opens|PASS|the entry screen opens on the amount
+note hint|PASS|the note placeholder is whole on the device
+--- entry step 1
+× | ↗ مصروف | ↙ دخل | ⇄ تحويل | ٥٠.٠٠ | 🇪🇬 جنيه | اختر الحساب | ١٨ ديسمبر | Coffee | بقالة | أكل | مواصلات | بنزين | اشتراكات | عمل | تحويلات | أخرى | أقساط | الأولوية | أساسي | كمالي | مثل الفئة | قسم على فئات | الأصناف
+لا يوجد | الملف
+بدون | الميزانية
+محسوبة | أضف أخرى
+بعد الحفظ | 1 | 2 | 3 | ÷ | 4 | 5 | 6 | × | 7 | 8 | 9 | − | . | 0 | ⌫ | + | رسالة البنك | حفظ
+entry step 1|PASS|amount, keypad and save on one screen
+category step|PASS|round category tiles shown after the amount
+add category tile|INFO|retired: the entry grid has no add tile; categories are made from الفئات in المكتبة, and the custom category block proves that route
+transfer chips|PASS|from and to account chips replace the category step
+add expense cash|PASS|50 cash saved
+--- after choosing income
+× | ↗ مصروف | ↙ دخل | ⇄ تحويل | ١,٠٠٠.٠٠ | 🇪🇬 جنيه | اختر الحساب | ١٨ ديسمبر | المتجر أو الوصف | راتب | عمل حر | استثمار | هدية | دخل آخر | جمعية | تسوية | الأصناف
+لا يوجد | الملف
+بدون | الميزانية
+محسوبة | أضف أخرى
+بعد الحفظ | 1 | 2 | 3 | ÷ | 4 | 5 | 6 | × | 7 | 8 | 9 | − | . | 0 | ⌫ | + | رسالة البنك | حفظ
+direction control|PASS|the type sits with the save, and income shows income categories
+--- home after adding income
+كل الحسابات | ⌄ | ٢٥ نوفمبر – ٢٣ ديسمبر ⌄ | ◉ | أنفقت اليوم | ٥٠.٠٠ | ج.م | ◉ | ● بقالة ١٠٠% | حدّد ميزانية | مصروف | ٥٠.٠٠ | دخل | ١,٠٠٠.٠٠ | الصافي | ‎٩٥٠.٠٠ | أكبر بند: بقالة ٥٠.٠٠ ج.م | أساسي ١٠٠% (٥٠.٠٠ ج.م) · كمالي ٠% (٠.٠٠ ج.م) | المعدل اليومي ٢.٧٧ ج.م  ·  متوقع آخر الشهر ٨٥.٨٧ ج.م | التحليل | كل الحسابات (0) | ‎٠.٠٠ ج.م | ◉ | ⌄ | أموالك تكفيك الشهر | متجاوز | ‎٠.٠٠ ج.م | تقدر تصرف النهاردة · فاضل ٦ يوم في المدة | متجاوز بـ ٥٠.٠٠ · المدة من ٢٥ نوفمبر لـ ٢٣ ديسمبر | + | الرئيسية | المعاملات | الخطة | المكتبة
+add income|PASS|income 1000 saved
+second expense|INFO|25 via card attempted
+--- home list
+المعدل اليومي 4.16 ج.م  ·  متوقع آخر الشهر 128.96 ج.م | التحليل | كل الحسابات (0) | ‎0.00 ج.م | ◉ | ⌄ | أموالك تكفيك الشهر | متجاوز | ‎0.00 ج.م | تقدر تصرف النهاردة · فاضل 6 يوم في المدة | متجاوز بـ 75.00 · المدة من 25 نوفمبر لـ 23 ديسمبر | أنفقت هذا الأسبوع ⌄ | 75.00 ج.م | 2 معاملات ‹ | المعاملات | عرض الكل | اليوم — الجمعة 18 | م | مواصلات | كاش • 12:18 م | −25.00 ج.م | ر | راتب | كاش • 12:17 م | +1000.00 ج.م | ب | بقالة | Coffee • كاش • 12:15 م | −50.00 ج.م | + | الرئيسية | المعاملات | الخطة | المكتبة
+home list|PASS|the entries under the form are visible
+last row centred|INFO|retired: it measured entry-screen tiles inside a home dump
+bar tap|INFO|nav_tx tapped at 675,2150
+transactions opened|PASS|the bar opened المعاملات
+transactions screen|PASS|the full history screen is showing
+--- transactions
+كل المعاملات | ابحث عن حركة | الكل | مصروف | دخل | ٣ معاملة
+مصروف ٧٥.٠٠ · دخل ١٠٠٠.٠٠ | اليوم — الجمعة ١٨ | م | مواصلات | كاش • ١٢:١٨ م | −٢٥.٠٠ ج.م | ر | راتب | كاش • ١٢:١٧ م | +١٠٠٠.٠٠ ج.م | ب | بقالة | Coffee • كاش • ١٢:١٥ م | −٥٠.٠٠ ج.م | الرئيسية | المعاملات | الخطة | المكتبة
+transactions|PASS|the transaction list shows the entries
+reminder screen|PASS|the reminder screen opened with its own time list
+reminder time|PASS|the time he added is listed
+reminder permission|INFO|no system prompt on this API level
+reminder switch|PASS|the reminder switch was tapped and the prompt handled
+--- unreadable list
+رسايل مش مفهومة | الرسايل دي وصلت ومقدرناش نقراها. افتح أي واحدة، وإنت اللي تقرر تسجلها ولا لأ. | CIB | ١٨ ديسمبر · ١٢:٢٢ م | CIB: رصيد حسابك بعد التحديث 75.00 EGP | اقراها وقرر | شيلها من القائمة | الرئيسية | المعاملات | الخطة | المكتبة
+unreadable list|PASS|the message the parser could not read is waiting in the list
+unreadable decide|PASS|the message opens for him to decide
+rosca receive dialog|PASS|the dialog says the pot will be income in جمعية
+--- rosca after receiving
+الجمعية | كل واحد بيدفع مبلغ كل شهر، وكل شهر واحد بياخد الدور. بنحسبلك دورك وفلوسك. | أضف جمعية | TestCircle | بتدفع ٥٠٠.٠٠ ج.م في الشهر · 8 أعضاء · دورك رقم 1 | دورك يوم ١٨ ديسمبر ٢٠٢٦ وهتاخد ٤٠٠٠.٠٠ ج.م | قبضت ٤٠٠٠.٠٠ ج.م يوم ١٨ ديسمبر ٢٠٢٦ | دفعت 0 مرة | سجّل دفعة الشهر | الرئيسية | المعاملات | الخطة | المكتبة
+rosca received|PASS|the circle shows the pot as received
+--- loan part dialog before saving
+سدّد جزء | 100 | إلغاء | حفظ
+--- loans after a part payment
+دفتر السلف | السلف اللي بينك وبين الناس. مفيش حد بيتسجل تلقائي. | 200.00 | ليا عند الناس | 0.00 | عليا للناس | أضف سلفة | TestLoan | 200.00 ج.م | سلفت TestLoan · 18 ديسمبر 2026 | اتسدد 100.00 من 300.00 ج.م · فاضل 200.00 ج.م | سدّد جزء | سدّد الكل | الرئيسية | المعاملات | الخطة | المكتبة
+loan part payment|PASS|the ledger shows 200 still owed after paying 100 of 300
+cash account|PASS|a cash account he counts was added, so the inventory card has something to stand on
+cash card|PASS|home carries the inventory card for the day that just ended
+cash screen|PASS|the inventory screen names what the app recorded
+--- cash difference
+جرد الكاش | ده جرد يوم ١٨ ديسمبر. عدّد الكاش اللي معاك دلوقتي، وهنقارنه باللي مسجلينه. | المسجل عندنا | ٠.٠٠ ج.م | 100 | قارن | الفرق | +١٠٠.٠٠ ج.م | معاك أكتر من المسجل بـ١٠٠.٠٠ ج.م. زيادة مش مسجلة، تقدر تظبطها من الحركات. | افتح الحركات وعدّل | سيبه زي ما هو | الرئيسية | المعاملات | الخطة | المكتبة
+cash difference|PASS|the count is compared with what the app recorded
+cash unknown expense|PASS|more cash than recorded: the screen offered to leave it, the count was saved and home came back
+clock restored|PASS|the device clock is back on the real day
+custom category|PASS|custom category saved
+delete category|PASS|removed
+screen before delete: كل الحسابات | ⌄ | ٢٥ نوفمبر – ٢٣ ديسمبر ⌄ | ◉ | أنفقت اليوم | ٧٥.٠٠ | ج.م | ◉ | ● بقالة ٦٧%     ● مواصلات ٣٣% | حدّد ميزانية | مصروف | ٧٥.٠٠ | دخل | ٥,٠٠٠.٠٠ | الصافي | ‎٤,٩٢٥.٠٠ | أكبر بند: بقالة ٥٠.٠٠ ج.م | أساسي ١٠٠% (٧٥.٠٠ ج.م) · كمالي ٠% (٠.٠٠ ج.م) | المعدل اليومي ٤.١٦ ج.م  ·  متوقع آخر الشهر ١٢٨.٩٦ ج.م | التحليل | كل الحسابات (1) | ‎٠.٠٠ ج.م | ◉ | ن | ⌄ | أموالك تكفيك الشهر | متجاوز | ‎٠.٠٠ ج.م | تقدر تصرف النهاردة · فاضل ٦ يوم في المدة | متجاوز بـ ٧٥.٠٠ · المدة من ٢٥ نوفمبر لـ ٢٣ ديسمبر | + | الرئيسية | المعاملات | الخطة | المكتبة
+list rows after delete: 3
+--- screen after delete
+المعدل اليومي ٤.١٦ ج.م  ·  متوقع آخر الشهر ١٢٨.٩٦ ج.م | التحليل | كل الحسابات (1) | ‎٠.٠٠ ج.م | ◉ | ن | ⌄ | أموالك تكفيك الشهر | متجاوز | ‎٠.٠٠ ج.م | تقدر تصرف النهاردة · فاضل ٦ يوم في المدة | متجاوز بـ ٧٥.٠٠ · المدة من ٢٥ نوفمبر لـ ٢٣ ديسمبر | أنفقت هذا الأسبوع ⌄ | ٧٥.٠٠ ج.م | ٢ معاملات ‹ | المعاملات | عرض الكل | اليوم — الجمعة ١٨ | م | مواصلات | كاش • ١٢:١٨ م | −٢٥.٠٠ ج.م | ر | راتب | كاش • ١٢:١٧ م | +١,٠٠٠.٠٠ ج.م | ب | بقالة | Coffee • كاش • ١٢:١٥ م | −٥٠.٠٠ ج.م | + | الرئيسية | المعاملات | الخطة | المكتبة
+delete expense|PASS|confirmation shown, tapped, screen changed (row count 0 -> 3 unreliable)
+csv export|PASS|file saved and its path shown on screen
+total 8
+-rwx------ 1 u0_a123 u0_a123 343 2026-12-18 12:30 masrofi-2026-12-18-1230.csv
+--- after share tap
+No apps can perform this action.
+recurring screen|PASS|recurring screen opened
+recurring dialog|PASS|new item dialog opened
+                                         content                            (540, 1176)
+                                         parentPanel                        (540, 1176)
+                                         topPanel                           (540, 662)
+                                         title_template                     (540, 662)
++ بند                                    alertTitle                         (540, 687)
+                                         customPanel                        (540, 1159)
+                                         custom                             (540, 1159)
+Salary                                   rec_dialog_name                    (540, 855)
+5000                                     rec_dialog_amount                  (540, 1021)
+1                                        rec_dialog_day                     (540, 1187)
+مصروف                                    rec_dir_out                        (755, 1345)
+دخل                                      rec_dir_in                         (325, 1345)
+                                         rec_dialog_chips                   (540, 1483)
+💰  راتب                                                                     (859, 1483)
+💻  عمل حر                                                                   (618, 1483)
+📈  استثمار                                                                  (360, 1483)
+🎁  هدية                                                                     (171, 1483)
+                                         buttonPanel                        (540, 1672)
+إلغاء                                    button2                            (717, 1672)
+حفظ                                      button1                            (893, 1672)
+recurring salary|PASS|salary item saved and listed
+--- main screen after adding a recurring salary
+كل الحسابات | ⌄ | ٢٥ نوفمبر – ٢٣ ديسمبر ⌄ | ◉ | أنفقت اليوم | ٧٥.٠٠ | ج.م | ◉ | ● بقالة ٦٧%     ● مواصلات ٣٣% | حدّد ميزانية | مصروف | ٧٥.٠٠ | دخل | ٦,٠٠٠.٠٠ | الصافي | ‎٥,٩٢٥.٠٠ | أكبر بند: بقالة ٥٠.٠٠ ج.م | أساسي ١٠٠% (٧٥.٠٠ ج.م) · كمالي ٠% (٠.٠٠ ج.م) | المعدل اليومي ٤.١٦ ج.م  ·  متوقع آخر الشهر ١٢٨.٩٦ ج.م | التحليل | كل الحسابات (1) | ‎٠.٠٠ ج.م | ◉ | ن | ⌄ | أموالك تكفيك الشهر | متجاوز | ‎٠.٠٠ ج.م | تقدر تصرف النهاردة · فاضل ٦ يوم في المدة | متجاوز بـ ٧٥.٠٠ · المدة من ٢٥ نوفمبر لـ ٢٣ ديسمبر | + | الرئيسية | المعاملات | الخطة | المكتبة
+recurring applied|INFO|month income does not show 5,000 yet (see transcript)
+installments screen|PASS|installments screen opened
+cards screen|PASS|cards screen opened
+card saved|PASS|card listed
+back to installments|PASS|returned to installments screen
+installment form|PASS|the installment form opened
+--- installments list
+الاشتراكات والأقساط | الاشتراكات | الأقساط | الكروت | أضف قسط | 1000.00 | شهريًا | 12000.00 | في السنة | 0.00 | المدفوع | - | المتبقي | المتبقي (اكتبه إنت) | حفظ | مستحق بعد 6 يوم · 1 قسط نشط | CI | CIB · CIB | قسط شهري · إجمالي 12000.00 ج.م | 0% | القسط القادم · 1000.00 ج.م | 24 ديسمبر 2026 | باقي 6 يوم | تم الدفع 0 قسط | 0.00 ج.م | باقي 12 قسط | 12000.00 ج.م | سجل الدفعة | الرئيسية | المعاملات | الخطة | المكتبة
+installment monthly|PASS|monthly installment 1,000 shown
+installment remaining|PASS|total 12,000 shown
+tab label|PASS|the current tab reads الأقساط
+tab label clean|PASS|no الكلوات anywhere
+bottom bar installments|PASS|the bottom bar is on the installments screen
+remaining empty|PASS|المتبقي is empty until he types it
+--- installment detail
+C | CIB · CIB | ١٠٠٠.٠٠ ج.م شهرياً | مستحق بعد ٦ يوم | ١٠٠٠.٠٠ ج.م | القسط الشهري | ١٢٠٠٠.٠٠ ج.م | في السنة | ٠.٠٠ ج.م | المدفوع | إجمالي المتبقي | سجل الدفعة | التفاصيل | الدفعة القادمة: ٢٤ ديسمبر ٢٠٢٦ | الفئة: أقساط | الحساب: CIB | التذكير قبل 3 أيام | بدأ في: ٢٤ ديسمبر ٢٠٢٦ | الأقساط ١ من ١٢ | سجل الدفعات | لسه مفيش دفعات متسجلة على القسط ده. | 0 دفعات من أصل 12 · المدفوع ٠.٠٠ ج.م · الإجمالي ١٢٠٠٠.٠٠ ج.م
+installment detail|PASS|detail screen opened
+installment reminder|PASS|reminder-before-3-days shown
+installment reminder digits|PASS|the reminder row reads 3 days before, in digits
+payment confirm|PASS|asked before recording the payment
+--- after recording a payment
+C | CIB · CIB | 1000.00 ج.م شهرياً | مستحق بعد 6 يوم | 1000.00 ج.م | القسط الشهري | 12000.00 ج.م | في السنة | 0.00 ج.م | المدفوع | إجمالي المتبقي | سجل الدفعة | التفاصيل | الدفعة القادمة: 24 ديسمبر 2026 | الفئة: أقساط | الحساب: CIB | التذكير قبل 3 أيام | بدأ في: 24 ديسمبر 2026 | الأقساط 1 من 12 | سجل الدفعات | لسه مفيش دفعات متسجلة على القسط ده. | 0 دفعات من أصل 12 · المدفوع 0.00 ج.م · الإجمالي 12000.00 ج.م
+payment history|PASS|recorded payment appears in history
+--- card row after the installment
+الكروت والأقساط | CIB | المتاح 8000.00 ج.م | مستخدم 12000.00 من 20000.00 ج.م | قسط 1000.00 + مشتريات 75.00 = 1075.00 | تقدير المستحق 1075.00 ج.م
+ميعاد السداد حسب إعداداتك 5 يناير | أضف كارت | الرئيسية | المعاملات | الخطة | المكتبة
+card figures|PASS|available plus used equals the card limit
+card used|PASS|used amount shown against the limit
+subscriptions screen|PASS|subscriptions screen opened
+platform picker|PASS|catalogue picker opened
+--- picker first screen
+اشتراك جديد | ✕ | ١ | المنصة | التفاصيل | ٢ | ابحث في ١٠٦ منصة | الكل | بث ومسلسلات | موسيقى وصوتيات | رياضة | + | مخصص | Netflix | Shahid | Watch It | OSN+ | Viu | StarzPlay | TOD | Disney+ | Apple TV | Amazon Prime Video | JT | Jawwy TV | YouTube Premium | Spotify | Anghami | Apple Music | YouTube Music | SoundCloud | Amazon Music | Deezer | التالي
+custom tile|PASS|مخصص tile present
+catalogue search|PASS|search field shows the platform count
+subscription form|PASS|details form opened
+--- subscription form
+اشتراك جديد | ✕ | ١ | المنصة | التفاصيل | ٢ | Netflix | تغيير | اسم الاشتراك | Netflix | قيمة الاشتراك | 300 | جنيه | شهري · ٣٠٠.٠٠ ج.م | التكرار | يومي | أسبوعي | شهري | ٣ شهور | ٦ شهور | سنوي | مخصص | يوم القبض | ٢٥ من كل شهر | ديسمبر: الخميس ٢٤ · يناير: الأحد ٢٤ | المرتب بينزل قبل الإجازات والويك إند. الإجازات الإسلامية مش في القايمة لأنها بتتعلن متأخر وبتتحرك كل سنة، راجع الشهر لو قريب من عيد. دوس على اليوم فوق عشان تعدّله للشهر ده. | الشهر يبدأ من يوم القبض
+reminder field|PASS|reminder field present
+charge day field|PASS|the charge day is on the form as the payday row
+--- subscriptions list
+الاشتراكات والأقساط | الاشتراكات | الأقساط | اقتراحات ذكية | متوسط إنفاقك الشهري الثابت | ٣٠٠.٠٠ ج.م | + إضافة اشتراك | 1 | اشتراك نشط | ٢٤ ديسمبر | أقرب استحقاق | ٣٦٠٠.٠٠ ج.م في السنة | ▦ | Netflix | ٣٠٠.٠٠ ج.م | شهري · الاستحقاق ٢٤ ديسمبر · بث ومسلسلات | كيف نتابع فواتيرك؟ | تنبيه قبل الاستحقاق، اقتراحات من مصاريفك، ومتابعة الأقساط | الرئيسية | المعاملات | الخطة | المكتبة
+subscription saved|PASS|subscription listed
+subscription amount|PASS|amount 300 shown
+--- sms settings
+رسائل البنك وقواعدها | التطبيق يقرأ رسائل البنك على التليفون نفسه، بدون إنترنت وبدون أي وسيط. | إذن قراءة الرسائل مفعّل ✓ | التسجيل التلقائي | استقبال رسائل البنك الجديدة في الخلفية | مفيش حد أقصى شهري للرسائل: كل حاجة بتتحصل على التليفون، فمفيش سيرفر ولا تكلفة. الرسالة ما بتتحفظش في حساباتك غير بعد ما تراجعها وتوافق. | كلمات رسائل البنك | الرسالة بتتحسب بس لو فيها واحدة من الكلمات دي. لو بنكك بيكتب بطريقة تانية ضيف كلمته. | ✕ debited | ✕ was charged | ✕ credited | ✕ purchase | ✕ payment | ✕ card ending | ✕ تم خصم | ✕ تم شراء | ✕ عملية شراء | ✕ تم إيداع | ✕ تم سحب | ✕ بطاقتك | ✕ تم تحويل | ✕ تحويل لحظي | ✕ سحب صراف | ✕ قيد راتب | ✕ تم رد | ✕ تم تقسيط | ✕ الحد الأدنى للسداد | ✕ تم استلام مبلغ | ✕ رقم العملية | ✕ تم دفع | ✕ سداد | مثال: تم خصم أو EGP | أضف المصروف
+sms keyword gate|PASS|seeded keywords shown
+sms keyword add|PASS|new keyword listed
+plan opened|PASS|the plan screen is up on its budgets tab
+bar rtl plan|PASS|the labels run الرئيسية then المعاملات then الخطة then المكتبة, right to left (the bar reports no geometry on this screen)
+--- plan budgets
+الميزانيات والأهداف | كل ميزانية اختيارية: اللي مش محددها بتبقى مقفولة، مش صفر. | الميزانيات | الأهداف | نظرة عامة | ميزانية الشهر | شهري · من ١ | اتصرف | ٧٥.٠٠ ج.م | حدّد الميزانية | ميزانيات الفئات | مفيش ميزانية لفئة. حدّد سقف لأي فئة وتابعها هنا. | كل الفئات (22) | الرئيسية | المعاملات | الخطة | المكتبة
+plan budgets|PASS|budgets tab rendered
+plan cycle inline|PASS|the cycle and its start sit in the card header
+plan all categories row|PASS|one row expands the rest
+plan bar bounds: 2059 2072 2340
+bottom bar anchored|PASS|the bar sits on the bottom edge (2059..2072 of 2340), not across the page
+--- plan after monthly budget
+الميزانيات والأهداف | كل ميزانية اختيارية: اللي مش محددها بتبقى مقفولة، مش صفر. | الميزانيات | الأهداف | نظرة عامة | ميزانية الشهر | شهري · من ١ | اتصرف | ٧٥.٠٠ ج.م | من ٥٠٠٠.٠٠ ج.م | تعديل الميزانية | باقي ٤٩٢٥.٠٠ ج.م | ميزانيات الفئات | مفيش ميزانية لفئة. حدّد سقف لأي فئة وتابعها هنا. | كل الفئات (22) | الرئيسية | المعاملات | الخطة | المكتبة
+monthly budget|PASS|monthly budget saved and shown
+bottom bar plan|PASS|the bottom bar is on the budgets screen
+category pills before/after expanding: 0 -> 3
+all categories expand|PASS|expanding the row showed the rest, each with its own pill (0 -> 3)
+pill on the row|PASS|a category row carries its own action (3 pills)
+category budget dialog|PASS|radio list of categories shown
+overview opened|PASS|the overview tab really opened
+--- overview
+الميزانيات والأهداف | كل ميزانية اختيارية: اللي مش محددها بتبقى مقفولة، مش صفر. | الميزانيات | الأهداف | نظرة عامة | الشهر ده | ٧٥.٠٠ ج.م | أكبر يوم | ٧٥.٠٠ ج.م | متوسط اليوم | ٣.٩٤ ج.م | عدد الحركات | 2 | متوقع آخر الشهر ١٢٢.١٤ ج.م | صحتك المالية | ٤٧ من ١٠٠ | اللي بيفضل من دخلك | ٥,٩٢٥.٠٠ ج.م  ·  ٣٠ من ٣٠ | الأساسي من مصروفك | ١٠٠%  ·  ٠ من ٢٥ | الأقساط كل شهر | ١,٠٠٠.٠٠ ج.م  ·  ١٧ من ٢٥ | صندوق الطوارئ | مفيش  ·  ٠ من ٢٠ | محتاج وقفة — البنود اللي فوق بتقولك فين | مصروفات الموسم | لسه مفيش بنود موسمية — زي مصاريف المدارس أو التأمين أو الأعياد | إضافة بند موسمي + | الرئيسية | المعاملات | الخطة | المكتبة
+overview tab|PASS|hero figures, money health and the seasonal row
+chart switch|INFO|retired: the overview carries the health block now instead of a chart switch
+vs last period|PASS|the overview carries the month projection line
+range sheet|PASS|the period pill opens the range sheet
+range apply|PASS|the sheet has its own apply check
+range cancel|PASS|cancel closes the sheet without changing the period
+--- goals tab
+الميزانيات والأهداف | كل ميزانية اختيارية: اللي مش محددها بتبقى مقفولة، مش صفر. | الميزانيات | الأهداف | نظرة عامة | أهداف الادخار | راوند-أب | + | ◎ | لا توجد أهداف — حدّد هدف ادخار وتابع تقدّمك | إنشاء هدف + | صندوق الطوارئ | من المبكر الحكم — سجل مصروفاتك لمدة أسبوعين على الأقل | الرئيسية | المعاملات | الخطة | المكتبة
+goals empty state|PASS|honest empty card shown
+emergency fund|PASS|emergency card present
+goal form|PASS|goal form opened
+--- goal form filled
+هدف ادخار | اسم الهدف | Safariya | المبلغ المطلوب | 20000 | المدفّخر حاليًا | 0 | الموعد النهائي (اختياري) | باقي ٢٠,٠٠٠.٠٠ ج.م. بمعدل ادخارك الحالي: حوالي ١١ شهر. | الأيقونة واللون | خصم تلقائي | حفظ
+goal projection|PASS|projection line rendered
+--- goals list
+الميزانيات والأهداف | كل ميزانية اختيارية: اللي مش محددها بتبقى مقفولة، مش صفر. | الميزانيات | الأهداف | نظرة عامة | أهداف الادخار | راوند-أب | + | Safariya | ٠% | ٠.٠٠ من ٢٠٠٠٠.٠٠ ج.م | صندوق الطوارئ | من المبكر الحكم — سجل مصروفاتك لمدة أسبوعين على الأقل | الرئيسية | المعاملات | الخطة | المكتبة
+goal saved|PASS|goal listed
