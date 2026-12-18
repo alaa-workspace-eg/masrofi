@@ -18,11 +18,14 @@ start_home() { # extra args
   sleep 7
   # The first launch asks about reading bank messages. Decline it by the button, then by a back
   # press, so the card is not sitting over the screen in every photograph.
-  for label in "مش دلوقتي" "مش دلوقتي " "Not now"; do
+  for label in "مش دلوقتي" "Not now"; do
     if python3 scripts/ui.py tap "$label" > /dev/null 2>&1; then sleep 2; break; fi
   done
-  adb shell input keyevent 4 > /dev/null 2>&1 || true
-  sleep 2
+  # No back press here: it closed the app and every later photograph was of the launcher.
+  if ! adb shell dumpsys window 2>/dev/null | grep -q "mCurrentFocus.*$PKG"; then
+    adb shell am start -n "$PKG/.MainActivity" > /dev/null 2>&1 || true
+    sleep 5
+  fi
 }
 
 shot() {
