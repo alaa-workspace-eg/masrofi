@@ -140,6 +140,7 @@ for row in "${SCREENS[@]}"; do
         dialog|*)
           dtexts=$(echo "$dlg" | cut -d'|' -f2)
           dclicks=$(echo "$dlg" | cut -d'|' -f3)
+          timeout 20 adb exec-out screencap -p > "$OUT/dlg-$act-${id:-c}.png" 2>/dev/null || true
           if [ "${dtexts:-0}" -ge 3 ] || { [ "${dtexts:-0}" -ge 2 ] && [ "${dclicks:-0}" -ge 2 ]; }; then
             w "dialog|$act|${id:-$label}|has content ($dtexts texts, $dclicks pressable)"
           else

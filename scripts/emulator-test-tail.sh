@@ -45,6 +45,32 @@ else
   log "accounts opened" FAIL "the bottom bar did not open الحسابات"
 fi
 
+# --- a deposit asks what kind of deposit it is, and the question has its options on screen
+relaunch
+timeout 20 adb emu sms send CIB "تم إيداع مبلغ 500.00 جنيه في حسابك المنتهي بـ 3390 بتاريخ 16-10-2026" || true
+sleep 6
+timeout 30 adb shell am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 4
+if has "عندك حاجات محتاجة تأكيد"; then
+  tap "عندك حاجات محتاجة تأكيد"; sleep 3
+  if has "مستني تحديد طبيعته"; then
+    tap "✓"; sleep 3
+    shot 15c-deposit-nature
+    NAT=$(python3 scripts/ui.py text)
+    { echo "--- deposit nature dialog"; echo "$NAT"; } >> "$OUT/report.txt"
+    if echo "$NAT" | grep -q "مرتب" && echo "$NAT" | grep -q "تحويل من حد"; then
+      log "deposit nature" PASS "the deposit question lists its kinds as rows"
+    else
+      log "deposit nature" FAIL "the deposit question has no options on screen"
+    fi
+    timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
+    sleep 1
+  else
+    log "deposit nature" FAIL "the credit message did not reach the queue as a deposit"
+  fi
+else
+  log "deposit nature" FAIL "the credit message did not reach the queue"
+fi
+
 # --- a cash account asks only for what cash has: a name and a balance
 relaunch
 if [ "$ROOTED" = "1" ]; then
