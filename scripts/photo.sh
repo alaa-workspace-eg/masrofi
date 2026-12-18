@@ -82,6 +82,14 @@ sleep 1
 timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true > /dev/null 2>&1
 sleep 8
 
+# The hero figure on home has come out as empty boxes in every photograph taken straight after a
+# launch, and rendered correctly in a photograph taken after the screen had been used. So home gets
+# a second picture fifteen seconds later: that tells a first-frame artefact apart from a real one.
+timeout 30 adb shell am start -n "$PKG/.MainActivity" > /dev/null 2>&1
+sleep 15
+photo "s-MainActivity-settled"
+python3 scripts/ui.py text > "$OUT/text-MainActivity-settled.txt" 2>/dev/null
+
 echo "== phase A: every screen"
 for row in "${SCREENS[@]}"; do
   act=${row%%|*}
