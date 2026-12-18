@@ -282,10 +282,25 @@ def main():
         return 0
     if cmd == "state":
         # What a toggle says about itself: a switch is judged by its own state, not by whether the
-        # words on the screen changed around it.
+        # words on the screen changed around it. A row that carries a switch has no state of its
+        # own, so fall back to the switch drawn inside it.
         needle = sys.argv[2]
         n = find(ns, needle)
-        print((n or {}).get("checked", ""))
+        if n is None:
+            print("")
+            return 0
+        if n.get("checked"):
+            print(n["checked"])
+            return 0
+        for kid in ns:
+            cls = kid.get("cls") or ""
+            if not any(w in cls for w in ("Switch", "CheckBox", "ToggleButton", "RadioButton")):
+                continue
+            if kid["x1"] >= n["x1"] and kid["x2"] <= n["x2"] \
+                    and kid["y1"] >= n["y1"] and kid["y2"] <= n["y2"]:
+                print(kid.get("checked", ""))
+                return 0
+        print("")
         return 0
     if cmd == "has":
         needle = sys.argv[2]

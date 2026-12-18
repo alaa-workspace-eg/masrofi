@@ -27,6 +27,7 @@ if has "صافي الثروة" || has "إضافة حساب"; then
           log "add review" PASS "the account is shown for review before it is saved"
           shot 14-add-review
           tap "حفظ"; sleep 2
+          { echo "--- accounts after saving one"; python3 scripts/ui.py text; } >> "$OUT/report.txt"
           if has "CIB"; then log "account saved" PASS "the saved account is listed on الحسابات"; else log "account saved" FAIL "the new account is not on the accounts screen"; fi
           # The جرد link hangs off a saved row, so an empty accounts screen never had one to find.
           if has "جرد رصيد"; then log "balance check link" PASS "the saved row carries جرد رصيد"; else log "balance check link" FAIL "no جرد رصيد on the saved row"; fi

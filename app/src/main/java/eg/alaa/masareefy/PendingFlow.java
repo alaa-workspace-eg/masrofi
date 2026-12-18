@@ -1,8 +1,15 @@
 package eg.alaa.masareefy;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import java.util.List;
@@ -60,22 +67,41 @@ final class PendingFlow {
             return;
         }
         b.setMessage(owner.getString(R.string.attach_body, shown));
-        String[] names = new String[accounts.size()];
+        // The choices are laid out as rows instead of handed to the dialog's own list: the list
+        // rendered empty on the device while the message and the buttons drew, and a chooser he
+        // cannot read is the one thing this flow must not be.
+        final AlertDialog[] holder = new AlertDialog[1];
+        LinearLayout rows = new LinearLayout(owner);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(owner, 16);
+        rows.setPadding(pad, pad / 2, pad, pad / 2);
         for (int i = 0; i < accounts.size(); i++) {
-            names[i] = accounts.get(i).name;
-        }
-        b.setItems(names, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface d, int which) {
-                if (byTail) db.attachCardTail(accounts.get(which).id, key);
-                else db.attachMask(accounts.get(which).id, key);
-                Toast.makeText(owner, owner.getString(R.string.attach_remembered,
-                        accounts.get(which).name), Toast.LENGTH_SHORT).show();
-                if (after != null) {
-                    after.run();
+            final Account a = accounts.get(i);
+            TextView row = new TextView(owner);
+            String label = a.name == null ? "" : a.name.trim();
+            row.setText(label.length() > 0 ? label : (a.mask == null ? "" : a.mask));
+            row.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+            row.setTextColor(owner.getResources().getColor(R.color.ink_text));
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(0, pad / 2, 0, pad / 2);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (byTail) db.attachCardTail(a.id, key);
+                    else db.attachMask(a.id, key);
+                    Toast.makeText(owner, owner.getString(R.string.attach_remembered,
+                            a.name), Toast.LENGTH_SHORT).show();
+                    if (holder[0] != null) holder[0].dismiss();
+                    if (after != null) {
+                        after.run();
+                    }
                 }
-            }
-        });
+            });
+            rows.addView(row);
+        }
+        ScrollView scroller = new ScrollView(owner);
+        scroller.addView(rows);
+        b.setView(scroller);
         b.setNegativeButton(R.string.cancel, null);
         b.setNeutralButton(R.string.attach_new, new DialogInterface.OnClickListener() {
             @Override
@@ -83,7 +109,11 @@ final class PendingFlow {
                 newAccount(owner, key);
             }
         });
-        b.show();
+        holder[0] = b.show();
+    }
+
+    private static int dp(Activity owner, int value) {
+        return Math.round(value * owner.getResources().getDisplayMetrics().density);
     }
 
     private static void newAccount(Activity owner, String mask) {

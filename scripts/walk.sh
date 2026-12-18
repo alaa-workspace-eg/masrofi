@@ -98,7 +98,10 @@ for row in "${SCREENS[@]}"; do
       if [ -n "$id" ]; then python3 scripts/ui.py tapid "$id" > /dev/null 2>&1
       else python3 scripts/ui.py tap "$label" > /dev/null 2>&1; fi
     }
-    snap() { python3 scripts/ui.py text 2>/dev/null | md5sum | cut -d' ' -f1; }
+    # Compare what the screen looks like, not only the words on it: choosing another period on a
+    # row of chips changes which chip is filled in and leaves every label identical, so a text
+    # hash would call a working chip dead.
+    snap() { timeout 25 adb exec-out screencap -p 2>/dev/null | md5sum | cut -d' ' -f1; }
     focus() { timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus \
       | sed 's/.*u0 //; s/}.*//' | tr -d '\r'; }
     # A text field is not a button: pressing it moves the caret, and the screen is right not to
