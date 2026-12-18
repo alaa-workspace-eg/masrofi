@@ -64,6 +64,8 @@ jobs:
           one "$GITHUB_SHA" /tmp/new.apk
           one origin/shots/safe-line /tmp/safe.apk
           one origin/shots/queue-grouped /tmp/grouped.apk
+          # Back to the commit under test: the variants' branches predate the shot script.
+          git checkout -q "$GITHUB_SHA"
 
       - name: Boot an emulator
         run: |
@@ -94,13 +96,15 @@ jobs:
         run: |
           set -e
           ls -l out || true
-          # Only the pictures go up: pushing the whole output directory hit a directory/file
-          # conflict on the branch.
-          mkdir -p /tmp/pub
-          cp out/*.png /tmp/pub/ 2>/dev/null || true
+          # Only the pictures go up, from a directory that holds nothing else.
+          rm -rf /tmp/pub && mkdir -p /tmp/pub
+          cp out/*.png /tmp/pub/ || true
           cp out/diagnostics.txt /tmp/pub/ 2>/dev/null || true
+          ls -l /tmp/pub
+          if ! ls /tmp/pub/*.png > /dev/null 2>&1; then echo "no photographs were taken"; exit 1; fi
           cd /tmp/pub
           git init -q
+          git checkout -q -b shots
           git config user.email "ci@masrofi.invalid"
           git config user.name "masrofi shots"
           git add -A
