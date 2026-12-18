@@ -17,6 +17,8 @@ public class Account {
     public String provider = "";
     /** Whether this account counts toward صافي الثروة. On unless he turns it off. */
     public boolean counted = true;
+    /** When the row was written, so a build can tell what was already on the phone. */
+    public long createdAt;
 
     public boolean isCredit() {
         return "credit".equals(kind);

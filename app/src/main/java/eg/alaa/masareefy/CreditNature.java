@@ -21,8 +21,8 @@ enum CreditNature {
         CreditNature[] choices = values();
         String[] labels = new String[choices.length];
         for (int i = 0; i < choices.length; i++) labels[i] = choices[i].label;
-        new Dialogs.ThemedBuilder(owner).setTitle("إيه طبيعة الإيداع؟")
-                .setItems(labels, (dialog, which) -> onChoice.accept(choices[which]))
-                .setNegativeButton(R.string.cancel, null).show();
+        java.util.List<String> rows = java.util.Arrays.asList(labels);
+        Ui.choose(owner, "إيه طبيعة الإيداع؟", null, rows, -1,
+                which -> onChoice.accept(choices[which]));
     }
 }

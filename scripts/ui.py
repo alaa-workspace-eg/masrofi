@@ -280,6 +280,24 @@ def main():
             if n["id"]:
                 print(n["id"].split("/")[-1])
         return 0
+    if cmd == "dialog":
+        # Is the top window a dialog, and does it actually contain anything? A dialog panel is
+        # inset from the screen; what is inside it is what he would see. An empty one is the
+        # failure this exists to catch.
+        root = ET.fromstring(txt) if txt else None
+        panel = root.find("node") if root is not None else None
+        if panel is None:
+            print("screen|0|0|")
+            return 0
+        b = re.findall(r"-?\d+", panel.get("bounds", ""))
+        w, h = screen_size()
+        inset = len(b) == 4 and (int(b[0]) > 0 or int(b[1]) > 0
+                                 or int(b[2]) < w or int(b[3]) < h)
+        texts = [n["text"].strip() for n in ns if n["text"].strip()]
+        clicks = [n for n in ns if n["clickable"]]
+        print("%s|%d|%d|%s" % ("dialog" if inset else "screen", len(texts), len(clicks),
+                               " / ".join(texts[:6])))
+        return 0
     if cmd == "state":
         # What a toggle says about itself: a switch is judged by its own state, not by whether the
         # words on the screen changed around it. A row that carries a switch has no state of its

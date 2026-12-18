@@ -508,6 +508,9 @@
     <string name="accounts_check_match">مفيش فرق، الرصيدين زي بعض</string>
     <string name="accounts_edit">تعديل الحساب</string>
     <string name="accounts_name_hint">اسم الحساب</string>
+    <string name="cash_account_default">نقدي</string>
+    <string name="accounts_wallet_hint">رقم المحفظة (اختياري)</string>
+    <string name="accounts_balance_hint_credit">المستحق على الكارت</string>
     <string name="accounts_mask_hint">الرقم المقنّع (اختياري) مثال 733*9025</string>
     <string name="accounts_balance_hint">الرصيد الحالي</string>
     <string name="accounts_no_mask">مش مربوط برقم</string>

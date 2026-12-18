@@ -133,6 +133,23 @@ for row in "${SCREENS[@]}"; do
     esac
     if [ "$before" != "$after" ]; then
       w "control|$act|${id:-$label}|changed|$(focus)"
+      # If what opened is a dialog, it has to contain something: a dialog with a title and a
+      # button and nothing else is the failure he hit three times.
+      dlg=$(python3 scripts/ui.py dialog 2>/dev/null)
+      case "$dlg" in
+        dialog|*)
+          dtexts=$(echo "$dlg" | cut -d'|' -f2)
+          dclicks=$(echo "$dlg" | cut -d'|' -f3)
+          if [ "${dtexts:-0}" -ge 3 ] || { [ "${dtexts:-0}" -ge 2 ] && [ "${dclicks:-0}" -ge 2 ]; }; then
+            w "dialog|$act|${id:-$label}|has content ($dtexts texts, $dclicks pressable)"
+          else
+            w "dialog|$act|${id:-$label}|EMPTY|opened with $dtexts texts and $dclicks pressable rows: $(echo "$dlg" | cut -d'|' -f4-)"
+          fi
+          timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
+          sleep 1
+          open_screen "$act"
+          continue ;;
+      esac
     elif p1=$(pix); press; sleep 2; p2=$(pix); [ "$p1" != "$p2" ]; then
       # No word on the screen changed, so look at the picture: pressing it a second time puts a
       # chip back the way it was, and if the frame moved at all the control answers a press.

@@ -228,11 +228,10 @@ public final class PendingCard {
         for (int i = 0; i < cats.size(); i++) {
             names.add(cats.get(i).name);
         }
-        Dialogs.ThemedBuilder b = new Dialogs.ThemedBuilder(owner);
-        b.setTitle(R.string.pending_pick_category);
-        b.setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
+        Ui.choose(owner, owner.getString(R.string.pending_pick_category), null, names, -1,
+                new Ui.Picker() {
             @Override
-            public void onClick(DialogInterface d, int which) {
+            public void pick(int which) {
                 p.category = names.get(which);
                 if (p.merchant != null && p.merchant.length() > 0) {
                     db.rememberMerchant(p.merchant, p.category);
@@ -245,8 +244,6 @@ public final class PendingCard {
                 }
             }
         });
-        b.setNegativeButton(R.string.cancel, null);
-        b.show();
     }
 
     /**

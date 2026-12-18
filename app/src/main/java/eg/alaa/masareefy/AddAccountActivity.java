@@ -373,46 +373,59 @@ public class AddAccountActivity extends Activity {
 
     // Step 3: the details, with the provider's name already in the name field.
     private void renderDetails() {
+        final boolean cash = "cash".equals(kind);
+        final boolean credit = "credit".equals(kind);
         String startName = draft != null ? draft.name
-                : ("cash".equals(kind) ? getString(R.string.add_account_kind_cash)
+                : (cash ? getString(R.string.cash_account_default)
                         : (provider == null ? "" : provider.name));
         String startMask = draft != null ? draft.mask : presetMask;
         String startBalance = draft == null || draft.balanceCents == 0 ? ""
                 : Fmt.money(Math.abs(draft.balanceCents)).replace(",", "");
         final EditText name = labelledField(getString(R.string.accounts_name_hint),
                 startName, InputType.TYPE_CLASS_TEXT, R.id.account_name_input);
-        final EditText mask = labelledField(getString(R.string.accounts_mask_hint), startMask,
-                InputType.TYPE_CLASS_TEXT, R.id.account_mask_input);
-        final EditText balance = labelledField(getString(R.string.accounts_balance_hint),
+        // Only a bank, a wallet or a card carries a number. Cash has none, so it is not asked for.
+        final EditText mask = cash ? null
+                : labelledField(getString("wallet".equals(kind)
+                                ? R.string.accounts_wallet_hint : R.string.accounts_mask_hint),
+                        startMask, InputType.TYPE_CLASS_TEXT, R.id.account_mask_input);
+        final EditText balance = labelledField(getString(credit
+                        ? R.string.accounts_balance_hint_credit : R.string.accounts_balance_hint),
                 startBalance, InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL,
                 R.id.account_balance_input);
 
-        final EditText totalLimit = "credit".equals(kind)
+        final EditText totalLimit = credit
                 ? labelledField(getString(R.string.credit_total_limit),
                         draft == null || draft.limitCents <= 0 ? "" : Fmt.moneyPlain(draft.limitCents).replace(",", ""),
                         InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_DECIMAL, View.generateViewId())
                 : null;
 
-        // A credit card balance is negative, and the app has to be able to say so.
-        final TextView sign = tv(getString(R.string.add_account_negative), 13,
-                negative ? R.color.ink_bg : R.color.muted, true);
-        sign.setGravity(Gravity.CENTER);
-        sign.setBackgroundResource(negative ? R.drawable.bg_button : R.drawable.bg_pill_soft);
-        sign.setPadding(dp(14), dp(10), dp(14), dp(10));
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(WRAP, WRAP);
-        slp.topMargin = dp(12);
-        sign.setLayoutParams(slp);
-        sign.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                // Restyle in place: rebuilding the step would throw away what he already typed.
-                negative = !negative;
-                sign.setBackgroundResource(negative ? R.drawable.bg_button : R.drawable.bg_pill_soft);
-                sign.setTextColor(getResources().getColor(
-                        negative ? R.color.ink_bg : R.color.muted));
-            }
-        });
-        body.addView(sign);
+        // Only a card can be in debt. Cash and a bank balance below zero mean the arithmetic and
+        // the bank disagree, which is a جرد, not a negative number he should be able to type.
+        final TextView sign;
+        if (credit) {
+            sign = tv(getString(R.string.add_account_negative), 13,
+                    negative ? R.color.ink_bg : R.color.muted, true);
+            sign.setGravity(Gravity.CENTER);
+            sign.setBackgroundResource(negative ? R.drawable.bg_button : R.drawable.bg_pill_soft);
+            sign.setPadding(dp(14), dp(10), dp(14), dp(10));
+            LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(WRAP, WRAP);
+            slp.topMargin = dp(12);
+            sign.setLayoutParams(slp);
+            sign.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    // Restyle in place: rebuilding the step would throw away what he already typed.
+                    negative = !negative;
+                    sign.setBackgroundResource(negative ? R.drawable.bg_button : R.drawable.bg_pill_soft);
+                    sign.setTextColor(getResources().getColor(
+                            negative ? R.color.ink_bg : R.color.muted));
+                }
+            });
+            body.addView(sign);
+        } else {
+            sign = null;
+            negative = false;
+        }
 
         // The switch carries no text of its own: in an RTL row its label lands under the thumb.
         LinearLayout countedRow = new LinearLayout(this);
@@ -445,15 +458,15 @@ public class AddAccountActivity extends Activity {
                 }
                 Account a = new Account();
                 a.name = nm;
-                a.mask = mask.getText().toString().trim();
+                a.mask = mask == null ? "" : mask.getText().toString().trim();
                 long cents = Fmt.parseSignedCents(balance.getText().toString());
                 a.balanceCents = negative ? -Math.abs(cents) : cents;
                 a.counted = counted.isChecked();
                 a.provider = provider == null ? "" : provider.slug;
-                if ("credit".equals(kind)) {
+                if (credit) {
                     a.kind = "credit";
                     a.limitCents = Fmt.parseCents(totalLimit.getText().toString());
-                } else if ("cash".equals(kind)) a.kind = "cash";
+                } else if (cash) a.kind = "cash";
                 draft = a;
                 step = 4;
                 render();

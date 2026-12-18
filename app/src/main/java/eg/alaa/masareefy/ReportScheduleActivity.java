@@ -48,13 +48,11 @@ public class ReportScheduleActivity extends Activity {
                     choices.put(rule, ReportSchedule.choice(db, rule));
                     TextView pick = Ui.ghost(this, labels[choices.get(rule) - 1], null);
                     pick.setMinHeight(Ui.dp(this, 48));
-                    pick.setOnClickListener(v -> new Dialogs.ThemedBuilder(this)
-                            .setTitle(rule.label)
-                            .setSingleChoiceItems(labels, choices.get(rule) - 1, (dialog, position) -> {
+                    pick.setOnClickListener(v -> Ui.choose(this, rule.label, null,
+                            java.util.Arrays.asList(labels), choices.get(rule) - 1, position -> {
                                 choices.put(rule, position + 1);
                                 pick.setText(labels[position]);
-                                dialog.dismiss();
-                            }).setNegativeButton(R.string.cancel, null).show());
+                            }));
                     pick.setEnabled(toggle.isChecked());
                     pick.setAlpha(toggle.isChecked() ? 1f : 0.55f);
                     toggle.setOnCheckedChangeListener((v, on) -> {

@@ -117,6 +117,101 @@ public final class Ui {
         return box;
     }
 
+    /** What a chooser does with the row he pressed. */
+    public interface Picker {
+        void pick(int which);
+    }
+
+    /**
+     * A chooser whose options are rows the app draws itself.
+     *
+     * <p>AlertDialog's own item list (Builder.setItems) draws its rows blank inside this themed
+     * dialog: the title, the message and the buttons come out, the list does not. Every chooser in
+     * the app goes through here so there is one place to get it right, and a test can open them
+     * all and read what is inside.
+     */
+    public static android.app.AlertDialog choose(Activity a, CharSequence title, CharSequence message,
+                                                 List<String> labels, int selected, Picker onPick) {
+        return choose(a, title, message, labels, selected, onPick, null, null);
+    }
+
+    public static android.app.AlertDialog choose(Activity a, CharSequence title, CharSequence message,
+                                                 List<String> labels, int selected, final Picker onPick,
+                                                 String extraLabel, final Runnable extra) {
+        Dialogs.ThemedBuilder b = new Dialogs.ThemedBuilder(a);
+        if (title != null) {
+            b.setTitle(title);
+        }
+        if (message != null && message.length() > 0) {
+            b.setMessage(message);
+        }
+        final android.app.AlertDialog[] holder = new android.app.AlertDialog[1];
+        LinearLayout rows = new LinearLayout(a);
+        rows.setOrientation(LinearLayout.VERTICAL);
+        int pad = dp(a, 16);
+        rows.setPadding(pad, dp(a, 6), pad, dp(a, 6));
+        for (int i = 0; i < labels.size(); i++) {
+            final int which = i;
+            rows.addView(choiceRow(a, labels.get(i), i == selected, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (holder[0] != null) {
+                        holder[0].dismiss();
+                    }
+                    if (onPick != null) {
+                        onPick.pick(which);
+                    }
+                }
+            }));
+        }
+        ScrollView scroller = new ScrollView(a);
+        scroller.addView(rows);
+        b.setView(scroller);
+        b.setNegativeButton(R.string.cancel, null);
+        if (extra != null) {
+            b.setNeutralButton(extraLabel, new android.content.DialogInterface.OnClickListener() {
+                @Override
+                public void onClick(android.content.DialogInterface d, int which) {
+                    extra.run();
+                }
+            });
+        }
+        holder[0] = b.show();
+        return holder[0];
+    }
+
+    /** One pressable choice: a surface, the name, and a chevron pointing the way forward. */
+    public static View choiceRow(Activity a, String label, boolean accent, View.OnClickListener click) {
+        int pad = dp(a, 16);
+        LinearLayout row = new LinearLayout(a);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundResource(R.drawable.bg_pill_soft);
+        row.setPadding(pad, dp(a, 12), pad, dp(a, 12));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, WRAP);
+        lp.topMargin = dp(a, 8);
+        row.setLayoutParams(lp);
+
+        TextView name = new TextView(a);
+        name.setText(label);
+        name.setTextSize(15);
+        name.setGravity(Gravity.START);
+        name.setTextDirection(View.TEXT_DIRECTION_RTL);
+        name.setTextColor(a.getResources().getColor(accent ? R.color.accent : R.color.ink_text));
+        name.setTypeface(accent ? Fonts.semi() : Fonts.regular());
+        row.addView(name, new LinearLayout.LayoutParams(0, WRAP, 1f));
+
+        TextView chevron = new TextView(a);
+        chevron.setText("\u2039");
+        chevron.setTextSize(20);
+        chevron.setTextColor(a.getResources().getColor(accent ? R.color.accent : R.color.muted));
+        row.addView(chevron);
+
+        row.setOnClickListener(click);
+        return row;
+    }
+
     public static LinearLayout card(Context c) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.VERTICAL);

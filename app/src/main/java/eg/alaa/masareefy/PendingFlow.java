@@ -12,6 +12,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -66,87 +67,34 @@ final class PendingFlow {
             b.show();
             return;
         }
-        b.setMessage(owner.getString(R.string.attach_body, shown));
-        // The choices are laid out as rows instead of handed to the dialog's own list: the list
-        // rendered empty on the device while the message and the buttons drew, and a chooser he
-        // cannot read is the one thing this flow must not be. Each row is a surface with the
-        // account on it and a chevron, so it reads as something to press rather than a label.
-        final AlertDialog[] holder = new AlertDialog[1];
-        LinearLayout rows = new LinearLayout(owner);
-        rows.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(owner, 16);
-        rows.setPadding(pad, pad / 2, pad, pad / 2);
+        final List<String> labels = new ArrayList<String>();
         for (int i = 0; i < accounts.size(); i++) {
-            final Account a = accounts.get(i);
-            String label = a.name == null ? "" : a.name.trim();
+            String label = accounts.get(i).name == null ? "" : accounts.get(i).name.trim();
             if (label.length() == 0) {
-                label = a.mask == null ? "" : a.mask;
+                label = accounts.get(i).mask == null ? "" : accounts.get(i).mask;
             }
-            rows.addView(choiceRow(owner, label, false, new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    if (byTail) db.attachCardTail(a.id, key);
-                    else db.attachMask(a.id, key);
-                    Toast.makeText(owner, owner.getString(R.string.attach_remembered,
-                            a.name), Toast.LENGTH_SHORT).show();
-                    if (holder[0] != null) holder[0].dismiss();
-                    if (after != null) {
-                        after.run();
-                    }
-                }
-            }));
+            labels.add(label);
         }
-        rows.addView(choiceRow(owner, owner.getString(R.string.attach_new), true,
-                new View.OnClickListener() {
-                    @Override
-                    public void onClick(View v) {
-                        if (holder[0] != null) holder[0].dismiss();
-                        newAccount(owner, key);
-                    }
-                }));
-        ScrollView scroller = new ScrollView(owner);
-        scroller.addView(rows);
-        b.setView(scroller);
-        b.setNegativeButton(R.string.cancel, null);
-        holder[0] = b.show();
-    }
-
-    /** One pressable choice: a surface, the name, and a chevron pointing the way forward. */
-    private static View choiceRow(Activity owner, String label, boolean accent,
-                                  View.OnClickListener click) {
-        int pad = dp(owner, 16);
-        LinearLayout row = new LinearLayout(owner);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        // The new-account row is told apart by its colour on the same surface, not by a filled
-        // bar: accent text on an accent background is a bar with nothing readable on it.
-        row.setBackgroundResource(R.drawable.bg_pill_soft);
-        row.setPadding(pad, dp(owner, 12), pad, dp(owner, 12));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = dp(owner, 8);
-        row.setLayoutParams(lp);
-
-        TextView name = new TextView(owner);
-        name.setText(label);
-        name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        name.setTextColor(owner.getResources().getColor(accent ? R.color.accent : R.color.ink_text));
-        name.setTypeface(accent ? Fonts.semi() : Fonts.regular());
-        row.addView(name, new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        TextView chevron = new TextView(owner);
-        chevron.setText("\u2039");
-        chevron.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        chevron.setTextColor(owner.getResources().getColor(accent ? R.color.accent : R.color.muted));
-        row.addView(chevron);
-
-        row.setOnClickListener(click);
-        return row;
-    }
-
-    private static int dp(Activity owner, int value) {
-        return Math.round(value * owner.getResources().getDisplayMetrics().density);
+        // One chooser for the whole app: the platform's item list draws blank in this dialog.
+        Ui.choose(owner, owner.getString(R.string.attach_title),
+                owner.getString(R.string.attach_body, shown), labels, -1, new Ui.Picker() {
+            @Override
+            public void pick(int which) {
+                Account a = accounts.get(which);
+                if (byTail) db.attachCardTail(a.id, key);
+                else db.attachMask(a.id, key);
+                Toast.makeText(owner, owner.getString(R.string.attach_remembered, a.name),
+                        Toast.LENGTH_SHORT).show();
+                if (after != null) {
+                    after.run();
+                }
+            }
+        }, owner.getString(R.string.attach_new), new Runnable() {
+            @Override
+            public void run() {
+                newAccount(owner, key);
+            }
+        });
     }
 
     private static void newAccount(Activity owner, String mask) {

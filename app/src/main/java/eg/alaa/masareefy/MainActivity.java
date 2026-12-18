@@ -961,19 +961,17 @@ public class MainActivity extends Activity {
             Account a = accounts.get(i);
             labels[i + 1] = a.name + " · " + Fmt.money(a.countedCents()) + " " + getString(R.string.egp);
         }
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.home_filter_title)
-                .setItems(labels, new DialogInterface.OnClickListener() {
+        Ui.choose(this, getString(R.string.home_filter_title), null,
+                new ArrayList<String>(java.util.Arrays.asList(labels)),
+                homeAccountFilter == 0 ? 0 : -1, new Ui.Picker() {
                     @Override
-                    public void onClick(DialogInterface d, int which) {
+                    public void pick(int which) {
                         homeAccountFilter = which == 0 ? 0L : accounts.get(which - 1).id;
                         getSharedPreferences(PREFS_HOME, MODE_PRIVATE).edit()
                                 .putLong(KEY_HOME_ACCOUNT, homeAccountFilter).apply();
                         refresh();
                     }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+                });
     }
 
     /**
@@ -1358,23 +1356,9 @@ public class MainActivity extends Activity {
         for (int i = 0; i < accounts.size(); i++) {
             names.add(accounts.get(i).name);
         }
-        Dialogs.ThemedBuilder b = new Dialogs.ThemedBuilder(this);
-        b.setTitle(R.string.attach_title);
-        b.setMessage(getString(R.string.attach_body, mask));
-        b.setNegativeButton(R.string.cancel, null);
-        if (!names.isEmpty()) {
-            b.setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface d, int which) {
-                    db.attachMask(accounts.get(which).id, mask);
-                    toast(getString(R.string.saved_ok));
-                    refresh();
-                }
-            });
-        }
-        b.setNeutralButton(R.string.attach_new, new DialogInterface.OnClickListener() {
+        final Runnable fresh = new Runnable() {
             @Override
-            public void onClick(DialogInterface d, int which) {
+            public void run() {
                 Account a = new Account();
                 a.name = mask;
                 a.mask = mask;
@@ -1382,8 +1366,30 @@ public class MainActivity extends Activity {
                 toast(getString(R.string.saved_ok));
                 refresh();
             }
-        });
-        b.show();
+        };
+        if (names.isEmpty()) {
+            new Dialogs.ThemedBuilder(this)
+                    .setTitle(R.string.attach_title)
+                    .setMessage(getString(R.string.attach_body, mask))
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.attach_new, new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface d, int which) {
+                            fresh.run();
+                        }
+                    })
+                    .show();
+            return;
+        }
+        Ui.choose(this, getString(R.string.attach_title), getString(R.string.attach_body, mask),
+                names, -1, new Ui.Picker() {
+                    @Override
+                    public void pick(int which) {
+                        db.attachMask(accounts.get(which).id, mask);
+                        toast(getString(R.string.saved_ok));
+                        refresh();
+                    }
+                }, getString(R.string.attach_new), fresh);
     }
 
     /**
@@ -1774,11 +1780,10 @@ public class MainActivity extends Activity {
         for (int i = 0; i < rules.size(); i++) {
             labels[i] = rules.get(i)[0] + " → " + rules.get(i)[1];
         }
-        new Dialogs.ThemedBuilder(this)
-                .setTitle(R.string.menu_merchant_rules)
-                .setItems(labels, new DialogInterface.OnClickListener() {
+        Ui.choose(this, getString(R.string.menu_merchant_rules), null,
+                new ArrayList<String>(java.util.Arrays.asList(labels)), -1, new Ui.Picker() {
                     @Override
-                    public void onClick(DialogInterface d, int which) {
+                    public void pick(int which) {
                         final String merchant = rules.get(which)[0];
                         new Dialogs.ThemedBuilder(MainActivity.this, true)
                                 .setTitle(R.string.merchant_rule_delete)
@@ -1793,9 +1798,7 @@ public class MainActivity extends Activity {
                                 .setNegativeButton(R.string.cancel, null)
                                 .show();
                     }
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
+                });
     }
 
     private void addManual() {

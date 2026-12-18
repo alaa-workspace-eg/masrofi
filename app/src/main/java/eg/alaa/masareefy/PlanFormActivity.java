@@ -421,18 +421,13 @@ public class PlanFormActivity extends Activity {
         for (int i = 0; i < cats.size(); i++) {
             names.add(cats.get(i).name);
         }
-        AlertDialog dlg = new Dialogs.ThemedBuilder(this)
-                .setTitle(R.string.category_label)
-                .setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        category = names.get(which);
-                        refreshLabels();
-                    }
-                })
-                .create();
-        dlg.show();
-        Dialogs.style(dlg, false);
+        Ui.choose(this, getString(R.string.category_label), null, names, -1, new Ui.Picker() {
+            @Override
+            public void pick(int which) {
+                category = names.get(which);
+                refreshLabels();
+            }
+        });
     }
 
     private void pickAccount() {
@@ -448,29 +443,24 @@ public class PlanFormActivity extends Activity {
             toast(getString(R.string.need_card_first));
             return;
         }
-        AlertDialog dlg = new Dialogs.ThemedBuilder(this)
-                .setTitle(R.string.account_label)
-                .setItems(names.toArray(new String[0]), new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface d, int which) {
-                        if (!mode.equals(MODE_INST)) {
-                            if (which == 0) {
-                                account = "كاش";
-                                cardId = 0;
-                            } else {
-                                account = names.get(which);
-                                cardId = cards.get(which - 1).id;
-                            }
-                        } else {
-                            account = names.get(which);
-                            cardId = cards.get(which).id;
-                        }
-                        refreshLabels();
+        Ui.choose(this, getString(R.string.account_label), null, names, -1, new Ui.Picker() {
+            @Override
+            public void pick(int which) {
+                if (!mode.equals(MODE_INST)) {
+                    if (which == 0) {
+                        account = "كاش";
+                        cardId = 0;
+                    } else {
+                        account = names.get(which);
+                        cardId = cards.get(which - 1).id;
                     }
-                })
-                .create();
-        dlg.show();
-        Dialogs.style(dlg, false);
+                } else {
+                    account = names.get(which);
+                    cardId = cards.get(which).id;
+                }
+                refreshLabels();
+            }
+        });
     }
 
     /** The next payday from today: the day the money actually lands, not a fixed day of the month. */

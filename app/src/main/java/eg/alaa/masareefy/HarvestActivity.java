@@ -98,13 +98,11 @@ public class HarvestActivity extends Activity {
             labels[i] = monthName.format(m.getTime());
         }
         Ui.add(chips, Ui.ghost(this, "الشهر: " + labels[back], v ->
-                new Dialogs.ThemedBuilder(this).setTitle("اختار الشهر")
-                        .setSingleChoiceItems(labels, back, (dialog, which) -> {
-                            back = which;
-                            buildChips();
-                            render();
-                            dialog.dismiss();
-                        }).setNegativeButton(R.string.cancel, null).show()), 0);
+                Ui.choose(this, "اختار الشهر", null, java.util.Arrays.asList(labels), back, which -> {
+                    back = which;
+                    buildChips();
+                    render();
+                })), 0);
     }
 
     private void render() {

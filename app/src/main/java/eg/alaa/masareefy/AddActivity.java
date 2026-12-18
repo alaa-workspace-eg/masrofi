@@ -679,7 +679,7 @@ public class AddActivity extends Activity {
         Ui.add(form, Ui.primary(this, "أضف مبلغ لفئة", v -> {
             String[] labels = new String[options.size()];
             for (int i = 0; i < options.size(); i++) labels[i] = options.get(i).name;
-            new Dialogs.ThemedBuilder(this).setTitle("اختار الفئة").setItems(labels, (d, which) -> {
+            Ui.choose(this, "اختار الفئة", null, java.util.Arrays.asList(labels), -1, which -> {
                 String name = labels[which];
                 final EditText amount = new EditText(this);
                 amount.setSingleLine(true);
@@ -696,7 +696,7 @@ public class AddActivity extends Activity {
                     render.run();
                     prompt.dismiss();
                 });
-            }).setNegativeButton(R.string.cancel, null).show();
+            });
         }), 10);
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.addView(form);
@@ -1063,11 +1063,10 @@ public class AddActivity extends Activity {
         for (int i = 0; i < list.size(); i++) {
             names[i] = list.get(i).name;
         }
-        new android.app.AlertDialog.Builder(this)
-                .setTitle(R.string.ov_pick_accounts)
-                .setItems(names, new android.content.DialogInterface.OnClickListener() {
+        Ui.choose(this, getString(R.string.ov_pick_accounts), null,
+                java.util.Arrays.asList(names), -1, new Ui.Picker() {
                     @Override
-                    public void onClick(android.content.DialogInterface d, int which) {
+                    public void pick(int which) {
                         Account a = list.get(which);
                         if (from) {
                             fromAcc = a;
@@ -1083,8 +1082,7 @@ public class AddActivity extends Activity {
                             toChip.setText(a.name);
                         }
                     }
-                })
-                .show();
+                });
     }
 
     private LinearLayout tile(final Cat c) {

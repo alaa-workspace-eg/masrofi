@@ -1985,8 +1985,11 @@ public class ExpenseDb extends SQLiteOpenHelper {
         List<Account> out = new ArrayList<Account>();
         List<Expense> all = allExpenses();
         List<PendingExpense> waiting = pendingList();
+        // Only accounts that were already on the phone before this build first ran can be a
+        // leftover. Anything he made after that is his, even if it happens to share a name.
+        long mine = firstRunMarker();
         for (Account a : accountsFull()) {
-            if (a.balanceCents != 0 || a.countedCents() != 0) {
+            if (a.balanceCents != 0 || a.countedCents() != 0 || a.createdAt >= mine) {
                 continue;
             }
             boolean named = false;
@@ -2029,6 +2032,20 @@ public class ExpenseDb extends SQLiteOpenHelper {
         return out;
     }
 
+    /** The moment this build first ran: everything older than it was already on the phone. */
+    private long firstRunMarker() {
+        String v = setting("first_run_marker", "");
+        if (v != null && v.length() > 0) {
+            try {
+                return Long.parseLong(v);
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        long now = System.currentTimeMillis();
+        setSetting("first_run_marker", String.valueOf(now));
+        return now;
+    }
+
     /** Removes only what still passes the leftover test at this moment, and says how many went. */
     public int deleteStarterLeftovers() {
         List<Account> gone = starterLeftovers();
@@ -2049,6 +2066,8 @@ public class ExpenseDb extends SQLiteOpenHelper {
             a.name = str(c, "name");
             a.mask = str(c, "mask");
             a.debitCardTail = str(c, "debit_card_tail");
+            int cai = c.getColumnIndex("created_at");
+            a.createdAt = cai < 0 ? 0 : c.getLong(cai);
             int bi = c.getColumnIndex("balance_cents");
             a.balanceCents = bi < 0 ? 0 : c.getLong(bi);
             String kind = str(c, "kind");
