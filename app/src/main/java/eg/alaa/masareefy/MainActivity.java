@@ -431,7 +431,10 @@ public class MainActivity extends Activity {
         }
 
         setDirection("out");
-        Fonts.markBold(todayTotal);
+        // The one figure on the screen that came out as empty boxes on the device: give it the
+        // bundled face explicitly, at the same weight the figures that do render use.
+        todayTotal.setTypeface(Fonts.bold());
+        todayTotal.setIncludeFontPadding(true);
         Fonts.markBold(monthTotal);
         Fonts.markBold(monthIncome);
         Fonts.markBold(monthLeft);
