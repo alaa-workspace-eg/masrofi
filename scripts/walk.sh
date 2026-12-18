@@ -78,6 +78,7 @@ open_screen() { # activity
 for row in "${SCREENS[@]}"; do
   act=${row%%|*}
   marker=${row##*|}
+  budget "screen $act"
   open_screen "$act"
   shot "walk-$act"
   TXT=$(python3 scripts/ui.py text 2>/dev/null)
@@ -94,14 +95,16 @@ for row in "${SCREENS[@]}"; do
     | awk -F'|' '!seen[$0]++' | head -16 > "$OUT/walk-controls.txt"
   while IFS='|' read -r id label cls checked cy; do
     [ -z "$id$label" ] && continue
+    budget "control ${id:-$label} on $act"
     press() {
       if [ -n "$id" ]; then python3 scripts/ui.py tapid "$id" > /dev/null 2>&1
       else python3 scripts/ui.py tap "$label" > /dev/null 2>&1; fi
     }
-    # Compare what the screen looks like, not only the words on it: choosing another period on a
-    # row of chips changes which chip is filled in and leaves every label identical, so a text
-    # hash would call a working chip dead.
-    snap() { timeout 25 adb exec-out screencap -p 2>/dev/null | md5sum | cut -d' ' -f1; }
+    # The words first, because that is cheap and catches almost every press. A row of chips is the
+    # exception: choosing another period leaves every label identical and only fills in a different
+    # chip, so a press with no text change gets one bounded look at the pixels before it is judged.
+    snap() { python3 scripts/ui.py text 2>/dev/null | md5sum | cut -d' ' -f1; }
+    pix() { timeout 12 adb exec-out screencap -p 2>/dev/null | md5sum | cut -d' ' -f1; }
     focus() { timeout 10 adb shell dumpsys window 2>/dev/null | grep -m1 mCurrentFocus \
       | sed 's/.*u0 //; s/}.*//' | tr -d '\r'; }
     # A text field is not a button: pressing it moves the caret, and the screen is right not to
@@ -130,6 +133,10 @@ for row in "${SCREENS[@]}"; do
     esac
     if [ "$before" != "$after" ]; then
       w "control|$act|${id:-$label}|changed|$(focus)"
+    elif p1=$(pix); press; sleep 2; p2=$(pix); [ "$p1" != "$p2" ]; then
+      # No word on the screen changed, so look at the picture: pressing it a second time puts a
+      # chip back the way it was, and if the frame moved at all the control answers a press.
+      w "control|$act|${id:-$label}|changed the picture|$(focus)"
     else
       # A tab or chip that is already the open one does nothing when pressed. Prove the row it
       # sits in is alive by pressing another member before calling this control dead.
