@@ -93,20 +93,8 @@ jobs:
 
       - name: Publish
         if: always()
-        run: |
-          set -e
-          ls -l out || true
-          # Only the pictures go up, from a directory that holds nothing else.
-          rm -rf /tmp/pub && mkdir -p /tmp/pub
-          cp out/*.png /tmp/pub/ || true
-          cp out/diagnostics.txt /tmp/pub/ 2>/dev/null || true
-          ls -l /tmp/pub
-          if ! ls /tmp/pub/*.png > /dev/null 2>&1; then echo "no photographs were taken"; exit 1; fi
-          cd /tmp/pub
-          git init -q
-          git checkout -q -b shots
-          git config user.email "ci@masrofi.invalid"
-          git config user.name "masrofi shots"
-          git add -A
-          git commit -q -m "shots run ${{ github.run_number }} (${{ github.sha }}, debug)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:shots
+        uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: out/*.png
+          if-no-files-found: error
