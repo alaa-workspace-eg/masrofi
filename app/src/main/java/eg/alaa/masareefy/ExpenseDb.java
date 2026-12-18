@@ -692,6 +692,27 @@ public class ExpenseDb extends SQLiteOpenHelper {
         }
     }
 
+    /** One expense by id, for a screen that opens a single transaction. */
+    public Expense expenseById(long id) {
+        return expenseById(getReadableDatabase(), id);
+    }
+
+    /**
+     * Corrects a transaction he already saved: the amount, its category, his note, and the day it
+     * is counted in. Nothing else about it changes, and the row keeps its id so links survive.
+     */
+    public boolean updateExpense(long id, long amountCents, String category, String note, long createdAt) {
+        SQLiteDatabase db = getWritableDatabase();
+        ContentValues v = new ContentValues();
+        v.put("amount_cents", amountCents);
+        v.put("category", category == null ? "" : category);
+        v.put("note", note == null ? "" : note);
+        if (createdAt > 0) {
+            v.put("created_at", createdAt);
+        }
+        return db.update("expenses", v, "_id=?", new String[]{Long.toString(id)}) > 0;
+    }
+
     public void deleteExpense(long id) {
         SQLiteDatabase db = getWritableDatabase();
         String[] row = {Long.toString(id)};

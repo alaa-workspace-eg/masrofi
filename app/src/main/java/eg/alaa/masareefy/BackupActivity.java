@@ -247,7 +247,29 @@ public class BackupActivity extends Activity {
                 bo.write(buf, 0, n);
             }
             in.close();
-            String json = bo.toString("UTF-8");
+            final String json = bo.toString("UTF-8");
+            // Nothing is written until he says so, and the question says what it replaces.
+            final int now = db.allExpenses().size();
+            new Dialogs.ThemedBuilder(BackupActivity.this)
+                    .setTitle(R.string.restore_confirm_title)
+                    .setMessage(getString(R.string.restore_confirm_body,
+                            Fmt.digits(String.valueOf(now))))
+                    .setNegativeButton(R.string.cancel, null)
+                    .setPositiveButton(R.string.restore_confirm_go, new android.content.DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(android.content.DialogInterface d, int which) {
+                            restore(json);
+                        }
+                    })
+                    .show();
+            return;
+        } catch (Throwable t) {
+            show("مقدرناش نقرا الملف: " + t.getMessage());
+        }
+    }
+
+    private void restore(String json) {
+        try {
             int rows = Backup.restore(db, json);
             String v = Backup.verify(db, json);
             note("last-import.txt", v);

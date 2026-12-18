@@ -1,6 +1,7 @@
 package eg.alaa.masareefy;
 
 import android.app.Activity;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -48,6 +49,17 @@ public class TransactionsActivity extends Activity {
         adapter = new ExpenseAdapter(this);
         adapter.onRecipientNamed(this::load);
         list.setAdapter(adapter);
+        // A transaction is a thing he can open: read it, correct it, or delete it.
+        list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            @Override
+            public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                int idx = position - list.getHeaderViewsCount();
+                if (idx < 0 || idx >= adapter.getCount()) {
+                    return;
+                }
+                openExpense(adapter.getItem(idx));
+            }
+        });
         detected = (LinearLayout) findViewById(R.id.tx_detected);
         Fonts.markBold((TextView) findViewById(R.id.tx_title));
         since = getIntent() == null ? 0 : getIntent().getLongExtra(EXTRA_SINCE, 0);
@@ -184,5 +196,128 @@ public class TransactionsActivity extends Activity {
 
     private boolean holds(String field, String needle) {
         return field != null && field.toLowerCase(new Locale("ar", "EG")).contains(needle);
+    }
+
+    /** What the row says, plus the two things he can do to it. */
+    private void openExpense(final Expense e) {
+        if (e == null) {
+            return;
+        }
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int pad = Ui.dp(this, 18);
+        box.setPadding(pad, Ui.dp(this, 6), pad, Ui.dp(this, 6));
+        TextView amount = Ui.strong(this, Fmt.money(e.amountCents) + " " + getString(R.string.egp));
+        amount.setTextDirection(View.TEXT_DIRECTION_RTL);
+        box.addView(amount);
+        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("d MMM yyyy · h:mm a",
+                new Locale("ar", "EG"));
+        String cat = e.category == null || e.category.length() == 0 ? "؟" : e.category;
+        box.addView(Ui.muted(this, cat + " · " + Fmt.digits(f.format(new java.util.Date(e.createdAt)))));
+        if (e.note != null && e.note.length() > 0) {
+            box.addView(Ui.muted(this, e.note));
+        }
+        new Dialogs.ThemedBuilder(this)
+                .setTitle(R.string.tx_details)
+                .setView(box)
+                .setNegativeButton(R.string.cancel, null)
+                .setNeutralButton(R.string.tx_edit, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        editExpense(e);
+                    }
+                })
+                .setPositiveButton(R.string.tx_delete, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        confirmDeleteExpense(e);
+                    }
+                })
+                .show();
+    }
+
+    private void editExpense(final Expense e) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int pad = Ui.dp(this, 18);
+        box.setPadding(pad, Ui.dp(this, 6), pad, Ui.dp(this, 6));
+        final EditText amount = Ui.input(this, getString(R.string.tx_amount_hint));
+        amount.setText(Fmt.moneyPlain(e.amountCents).replace(",", ""));
+        amount.setInputType(android.text.InputType.TYPE_CLASS_NUMBER
+                | android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL);
+        box.addView(amount);
+        final EditText note = Ui.input(this, getString(R.string.tx_note_hint));
+        note.setText(e.note == null ? "" : e.note);
+        Ui.add(box, note, 8);
+        final String[] category = {e.category == null ? "" : e.category};
+        final TextView catRow = Ui.muted(this, getString(R.string.tx_category) + ": "
+                + (category[0].length() == 0 ? "؟" : category[0]));
+        catRow.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+        catRow.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                final List<Cat> cats = db.categories("expense");
+                final List<String> names = new ArrayList<String>();
+                for (int i = 0; i < cats.size(); i++) {
+                    names.add(cats.get(i).name);
+                }
+                Ui.choose(TransactionsActivity.this, getString(R.string.tx_category), null, names,
+                        -1, new Ui.Picker() {
+                            @Override
+                            public void pick(int which) {
+                                category[0] = names.get(which);
+                                catRow.setText(getString(R.string.tx_category) + ": " + category[0]);
+                            }
+                        });
+            }
+        });
+        box.addView(catRow);
+        final android.app.AlertDialog dlg = new Dialogs.ThemedBuilder(this)
+                .setTitle(R.string.tx_edit)
+                .setView(box)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.save, null)
+                .create();
+        dlg.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface d) {
+                dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE)
+                        .setOnClickListener(new View.OnClickListener() {
+                            @Override
+                            public void onClick(View v) {
+                                long cents = Fmt.parseCents(amount.getText().toString());
+                                if (cents <= 0) {
+                                    amount.setError(getString(R.string.amount_invalid));
+                                    return;
+                                }
+                                db.updateExpense(e.id, cents, category[0],
+                                        note.getText().toString().trim(), e.createdAt);
+                                Ui.toast(TransactionsActivity.this, getString(R.string.tx_saved));
+                                dlg.dismiss();
+                                load();
+                            }
+                        });
+            }
+        });
+        dlg.show();
+    }
+
+    private void confirmDeleteExpense(final Expense e) {
+        new Dialogs.ThemedBuilder(this, true)
+                .setTitle(R.string.tx_delete)
+                .setMessage(Fmt.money(e.amountCents) + " " + getString(R.string.egp)
+                        + (e.note == null || e.note.length() == 0 ? "" : " · " + e.note))
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(R.string.tx_delete, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int which) {
+                        db.deleteExpense(e.id);
+                        Ui.toast(TransactionsActivity.this, getString(R.string.tx_deleted));
+                        load();
+                    }
+                })
+                .show();
     }
 }

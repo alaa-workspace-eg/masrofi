@@ -784,22 +784,35 @@ public class PlanActivity extends Activity {
         name.setPadding(dp(14), dp(12), dp(14), dp(12));
         name.setTextColor(getResources().getColor(R.color.ink_text));
         box.addView(name);
-        final android.widget.Spinner month = new android.widget.Spinner(this);
-        List<String> months = new java.util.ArrayList<String>();
+        // The month is chosen from the app's own rows. A platform Spinner opens a dropdown that
+        // draws as a blank white panel over this dialog.
+        final List<String> months = new java.util.ArrayList<String>();
         SimpleDateFormat mn = new SimpleDateFormat("MMMM", new Locale("ar", "EG"));
         Calendar c = Calendar.getInstance();
         for (int m = 0; m < 12; m++) {
             c.set(Calendar.MONTH, m);
             months.add(mn.format(c.getTime()));
         }
-        android.widget.ArrayAdapter<String> ma = new android.widget.ArrayAdapter<String>(this,
-                android.R.layout.simple_spinner_item, months);
-        ma.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        month.setAdapter(ma);
-        month.setSelection(Calendar.getInstance().get(Calendar.MONTH));
+        final int[] chosen = {Calendar.getInstance().get(Calendar.MONTH)};
+        final TextView month = tv(months.get(chosen[0]), 14, R.color.ink_text, false);
+        month.setBackgroundResource(R.drawable.bg_input);
+        month.setPadding(dp(14), dp(12), dp(14), dp(12));
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(MATCH, WRAP);
         mp.topMargin = dp(10);
         month.setLayoutParams(mp);
+        month.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                Ui.choose(PlanActivity.this, getString(R.string.seasonal_month_title), null, months,
+                        chosen[0], new Ui.Picker() {
+                            @Override
+                            public void pick(int which) {
+                                chosen[0] = which;
+                                month.setText(months.get(which));
+                            }
+                        });
+            }
+        });
         box.addView(month);
         final EditText amount = moneyInput(getString(R.string.seasonal_amount_hint), 0);
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(MATCH, WRAP);
@@ -821,7 +834,7 @@ public class PlanActivity extends Activity {
                 }
                 ExpenseDb.Seasonal it = new ExpenseDb.Seasonal();
                 it.name = nm;
-                it.month = month.getSelectedItemPosition() + 1;
+                it.month = chosen[0] + 1;
                 it.amountCents = cents;
                 db.insertSeasonal(it);
                 Toast.makeText(PlanActivity.this, R.string.seasonal_saved, Toast.LENGTH_SHORT).show();

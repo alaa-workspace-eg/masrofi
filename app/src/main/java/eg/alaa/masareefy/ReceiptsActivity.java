@@ -81,7 +81,25 @@ public class ReceiptsActivity extends Activity {
             Ui.add(card, Ui.muted(this, f.format(new Date(Long.parseLong(r[5])))
                     + (r[2] == null || r[2].length() == 0 ? "" : " · " + r[2])), 6);
             if (r[1] != null && r[1].length() > 0) {
-                Ui.add(card, Ui.muted(this, "فيه صورة مرفقة"), 4);
+                // The photo he attached has to be openable, or attaching it means nothing.
+                final String path = r[1];
+                TextView open = Ui.muted(this, getString(R.string.receipt_open));
+                open.setTextColor(getResources().getColor(R.color.accent));
+                open.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 6));
+                open.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        try {
+                            Intent view = new Intent(Intent.ACTION_VIEW);
+                            view.setDataAndType(Uri.parse(path), "image/*");
+                            view.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                            startActivity(view);
+                        } catch (Exception e) {
+                            Ui.toast(ReceiptsActivity.this, getString(R.string.receipt_no_viewer));
+                        }
+                    }
+                });
+                Ui.add(card, open, 4);
             }
             card.setOnLongClickListener(new View.OnLongClickListener() {
                 @Override

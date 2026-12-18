@@ -122,6 +122,34 @@ else
   log "assistant slot" FAIL "the middle slot did not answer"
 fi
 
+# --- a transaction opens: he can read it, correct it, or delete it
+if tap "Coffee"; then
+  sleep 2
+  shot 11c-transaction-open
+  TXD=$(python3 scripts/ui.py text)
+  { echo "--- transaction opened"; echo "$TXD"; } >> "$OUT/report.txt"
+  if echo "$TXD" | grep -q "تعديل" && echo "$TXD" | grep -q "حذف"; then
+    log "transaction opens" PASS "tapping a transaction opens it with تعديل and حذف"
+  else
+    log "transaction opens" FAIL "tapping a transaction opened nothing with تعديل and حذف"
+  fi
+  tap "تعديل"; sleep 2
+  shot 11d-transaction-edit
+  TXE=$(python3 scripts/ui.py text)
+  { echo "--- transaction edit"; echo "$TXE"; } >> "$OUT/report.txt"
+  if echo "$TXE" | grep -q "المبلغ" && echo "$TXE" | grep -q "الفئة"; then
+    log "transaction edits" PASS "the edit form carries the amount and the category"
+  else
+    log "transaction edits" FAIL "the edit form has no amount or category"
+  fi
+  timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
+  sleep 1
+  timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
+  sleep 1
+else
+  log "transaction opens" FAIL "no transaction row to tap"
+fi
+
 # المعاملات is a secondary screen reached from the home header; it has no bottom bar of its own,
 # so what matters is that we are on it, not that a bar is anchored.
 if need "كل المعاملات" "transactions screen"; then
