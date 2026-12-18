@@ -971,6 +971,11 @@ public class MainActivity extends Activity {
                                 .putLong(KEY_HOME_ACCOUNT, homeAccountFilter).apply();
                         refresh();
                     }
+                }, getString(R.string.accounts_add), new Runnable() {
+                    @Override
+                    public void run() {
+                        startActivity(new Intent(MainActivity.this, AddAccountActivity.class));
+                    }
                 });
     }
 

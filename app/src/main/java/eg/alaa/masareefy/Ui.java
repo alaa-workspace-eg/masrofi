@@ -164,18 +164,23 @@ public final class Ui {
                 }
             }));
         }
+        // A second route is one more row, not a button under the list: every option in these
+        // dialogs is a row you can press anywhere on.
+        if (extra != null) {
+            rows.addView(choiceRow(a, extraLabel, true, new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (holder[0] != null) {
+                        holder[0].dismiss();
+                    }
+                    extra.run();
+                }
+            }));
+        }
         ScrollView scroller = new ScrollView(a);
         scroller.addView(rows);
         b.setView(scroller);
         b.setNegativeButton(R.string.cancel, null);
-        if (extra != null) {
-            b.setNeutralButton(extraLabel, new android.content.DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(android.content.DialogInterface d, int which) {
-                    extra.run();
-                }
-            });
-        }
         holder[0] = b.show();
         return holder[0];
     }
@@ -203,6 +208,9 @@ public final class Ui {
         row.addView(name, new LinearLayout.LayoutParams(0, WRAP, 1f));
 
         TextView chevron = new TextView(a);
+        // Left-pointing means forward here. Without LTR on the mark itself the bidi pass mirrors
+        // it and it points the wrong way.
+        chevron.setTextDirection(View.TEXT_DIRECTION_LTR);
         chevron.setText("\u2039");
         chevron.setTextSize(20);
         chevron.setTextColor(a.getResources().getColor(accent ? R.color.accent : R.color.muted));

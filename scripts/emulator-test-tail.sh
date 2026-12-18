@@ -64,6 +64,13 @@ if has "عندك حاجات محتاجة تأكيد"; then
     fi
     timeout 15 adb shell input keyevent 4 > /dev/null 2>&1 || true
     sleep 1
+    # Clear the row again: the queue checks further down expect only what they put in it.
+    tap "✕"; sleep 2
+    if [ "$(pending_count)" -eq 0 ]; then
+      log "deposit cleared" PASS "the deposit row leaves the queue when he dismisses it"
+    else
+      log "deposit cleared" FAIL "the queue still holds $(pending_count) after dismissing the deposit"
+    fi
   else
     log "deposit nature" FAIL "the credit message did not reach the queue as a deposit"
   fi
