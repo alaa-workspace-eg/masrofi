@@ -118,7 +118,9 @@ final class PendingFlow {
         LinearLayout row = new LinearLayout(owner);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setBackgroundResource(accent ? R.drawable.bg_pill_on : R.drawable.bg_pill_soft);
+        // The new-account row is told apart by its colour on the same surface, not by a filled
+        // bar: accent text on an accent background is a bar with nothing readable on it.
+        row.setBackgroundResource(R.drawable.bg_pill_soft);
         row.setPadding(pad, dp(owner, 12), pad, dp(owner, 12));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
