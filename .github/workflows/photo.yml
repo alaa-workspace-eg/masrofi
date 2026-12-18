@@ -86,5 +86,6 @@ jobs:
             out/*.png
             out/photos.txt
             out/report.txt
+            out/text-*.txt
           retention-days: 3
           if-no-files-found: error
