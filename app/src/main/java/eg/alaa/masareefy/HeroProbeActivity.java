@@ -33,6 +33,19 @@ public class HeroProbeActivity extends Activity {
             col.addView(row("Cairo " + size + "sp", Fonts.bold(), size));
             col.addView(row("system " + size + "sp", Typeface.DEFAULT_BOLD, size));
         }
+
+        // The paragraph under the payday line garbles its second line on the device in the
+        // bundled face. The same string, once in each face, says whether the face is the cause.
+        col.addView(note("note Cairo", Fonts.regular()));
+        col.addView(note("note system", Typeface.DEFAULT));
+    }
+
+    private TextView note(String label, Typeface face) {
+        TextView tv = new TextView(this);
+        tv.setText(getString(R.string.payday_note) + " [" + label + "]");
+        tv.setTypeface(face);
+        tv.setTextSize(11);
+        return tv;
     }
 
     private TextView row(String label, Typeface face, int size) {
