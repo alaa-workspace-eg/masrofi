@@ -35,6 +35,9 @@ public class AuditActivity extends Activity {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         scroll.addView(root);
         setContentView(scroll);
+        // The bar every other library screen has: without it this screen dead-ends and the only
+        // way out is the system back button.
+        Ui.navBar(this, "library");
 
         root.addView(Ui.title(this, getString(R.string.audit_title)));
         Ui.add(root, Ui.muted(this, getString(R.string.audit_intro)), 10);
