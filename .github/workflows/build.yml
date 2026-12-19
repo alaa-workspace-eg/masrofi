@@ -42,6 +42,11 @@ jobs:
           set -o pipefail
           gradle :app:assembleDebug --no-daemon --console=plain --stacktrace 2>&1 | tee build.log
 
+      - name: Lint (our own rules are errors)
+        run: |
+          set -o pipefail
+          gradle :app:lintDebug --no-daemon --console=plain 2>&1 | tee lint.log
+
       - name: Parser and maths tests
         run: |
           set -o pipefail
@@ -50,7 +55,9 @@ jobs:
             --tests eg.alaa.masareefy.InstallmentMathTest \
             --tests eg.alaa.masareefy.BackupRoundTripTest \
             --tests eg.alaa.masareefy.CycleMathTest \
-            --tests eg.alaa.masareefy.ReminderPermissionTest 2>&1 | tee sms-tests.log
+            --tests eg.alaa.masareefy.ReminderPermissionTest \
+            --tests eg.alaa.masareefy.SmsAmountAndMaskTest \
+            --tests eg.alaa.masareefy.SmsBalanceMatchTest 2>&1 | tee sms-tests.log
           python3 - <<'EOF' | tee -a sms-tests.log
           import glob, xml.etree.ElementTree as ET
           total = fail = 0
@@ -60,6 +67,11 @@ jobs:
               fail += int(r.get("failures", 0)) + int(r.get("errors", 0))
           print("unit tests: %d run, %d failed" % (total, fail))
           EOF
+
+      - name: Mutation check (a deliberate bug has to be caught)
+        run: |
+          set -o pipefail
+          bash scripts/mutate.sh 2>&1 | tee mutate.log
 
       - name: Render UI screens (off-device, best effort)
         continue-on-error: true

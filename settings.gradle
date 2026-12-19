@@ -1,2 +1,3 @@
 rootProject.name = "masareefy"
 include ':app'
+include ':lint-rules'

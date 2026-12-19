@@ -400,6 +400,7 @@ public class PlanActivity extends Activity {
         LinearLayout box = dialogBox(in);
         final RadioGroup group = new RadioGroup(this);
         final java.util.ArrayList<String> names = new java.util.ArrayList<String>();
+        final java.util.ArrayList<Integer> ids = new java.util.ArrayList<Integer>();
         if (existing == null) {
             LinkedHashMap<String, Long> caps = db.categoryBudgets();
             List<Cat> cats = db.categories("expense");
@@ -409,7 +410,10 @@ public class PlanActivity extends Activity {
                     continue;
                 }
                 RadioButton rb = new RadioButton(this);
-                rb.setId(names.size() + 1);
+                // A view id has to be one the framework handed out; a running number can collide
+                // with a real resource id and find a different view entirely.
+                rb.setId(View.generateViewId());
+                ids.add(Integer.valueOf(rb.getId()));
                 rb.setText(k.name);
                 rb.setTextColor(getResources().getColor(R.color.ink_text));
                 group.addView(rb);
@@ -418,7 +422,7 @@ public class PlanActivity extends Activity {
             TextView pick = tv(getString(R.string.budget_pick_category), 13, R.color.muted, false);
             box.addView(pick, 0);
             if (names.size() > 0) {
-                group.check(1);
+                group.check(ids.get(0).intValue());
                 box.addView(group, 0);
             }
         } else {
@@ -431,8 +435,8 @@ public class PlanActivity extends Activity {
         b.setPositiveButton(R.string.save, new DialogInterface.OnClickListener() {
             @Override
             public void onClick(DialogInterface d, int which) {
-                int picked = group.getCheckedRadioButtonId();
-                if (picked < 1 || picked > names.size()) {
+                int picked = ids.indexOf(Integer.valueOf(group.getCheckedRadioButtonId()));
+                if (picked < 0 || picked >= names.size()) {
                     return;
                 }
                 long cents = Fmt.parseCents(in.getText().toString());
@@ -441,7 +445,7 @@ public class PlanActivity extends Activity {
                             Toast.LENGTH_SHORT).show();
                     return;
                 }
-                db.setCategoryBudget(names.get(picked - 1), cents);
+                db.setCategoryBudget(names.get(picked), cents);
                 Toast.makeText(PlanActivity.this, R.string.saved_ok, Toast.LENGTH_SHORT).show();
                 render();
             }
@@ -1210,6 +1214,19 @@ public class PlanActivity extends Activity {
                 Fmt.digits((pct > 0 ? "+" : "") + pct + "%"));
     }
 
+    /**
+     * A chart is geometry, so it wants a float; the figure it draws is piastres, so it is read as
+     * a long and turned into a float once, at the end. Reading the amount itself as a float is
+     * how a piastre goes missing.
+     */
+    private static float centsAsFloat(String cents) {
+        try {
+            return (float) Long.parseLong(cents.trim());
+        } catch (Exception e) {
+            return 0f;
+        }
+    }
+
     private void fillChart(Chart chart, long from, long to) {
         List<String[]> byCat = db.topCategoriesBetween(from, to, 6);
         float[] values;
@@ -1218,7 +1235,7 @@ public class PlanActivity extends Activity {
             values = new float[byCat.size()];
             colors = new int[byCat.size()];
             for (int i = 0; i < byCat.size(); i++) {
-                values[i] = Float.parseFloat(byCat.get(i)[1]);
+                values[i] = centsAsFloat(byCat.get(i)[1]);
                 colors[i] = Icons.COLORS[i % Icons.COLORS.length];
             }
         } else {
@@ -1227,7 +1244,7 @@ public class PlanActivity extends Activity {
             values = new float[byDay.size()];
             colors = new int[byDay.size()];
             for (int i = 0; i < byDay.size(); i++) {
-                values[i] = Float.parseFloat(byDay.get(i)[1]);
+                values[i] = centsAsFloat(byDay.get(i)[1]);
                 colors[i] = getColor(R.color.accent);
             }
         }

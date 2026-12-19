@@ -1580,6 +1580,15 @@ public class ExpenseDb extends SQLiteOpenHelper {
         return c.getString(i);
     }
 
+    /** A column that may be missing reads as zero rather than throwing at index -1. */
+    private static long longAt(Cursor c, String col) {
+        int i = c.getColumnIndex(col);
+        if (i < 0 || c.isNull(i)) {
+            return 0L;
+        }
+        return c.getLong(i);
+    }
+
     // ---- credit cards and installments ----
 
     public List<Card> cards() {
@@ -2674,12 +2683,14 @@ public class ExpenseDb extends SQLiteOpenHelper {
         Cursor c = getReadableDatabase().query("goals", null, null, null, null, null, "_id");
         while (c.moveToNext()) {
             Goal g = new Goal();
-            g.id = c.getLong(c.getColumnIndex("_id"));
-            g.name = c.getString(c.getColumnIndex("name"));
-            g.targetCents = c.getLong(c.getColumnIndex("target_cents"));
-            g.savedCents = c.getLong(c.getColumnIndex("saved_cents"));
-            g.targetDate = c.getLong(c.getColumnIndex("target_date"));
-            g.roundUp = c.getInt(c.getColumnIndex("round_up")) == 1;
+            // getColumnIndex returns -1 for a column that is not there, and reading at -1 throws.
+            // The goals table has grown a column at a time, so an old row can be missing one.
+            g.id = longAt(c, "_id");
+            g.name = str(c, "name");
+            g.targetCents = longAt(c, "target_cents");
+            g.savedCents = longAt(c, "saved_cents");
+            g.targetDate = longAt(c, "target_date");
+            g.roundUp = longAt(c, "round_up") == 1;
             int ii = c.getColumnIndex("icon");
             g.icon = (ii < 0 || c.isNull(ii)) ? "" : c.getString(ii);
             int ci = c.getColumnIndex("color");

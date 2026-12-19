@@ -1,0 +1,18 @@
+apply plugin: 'java-library'
+
+// Our own lint rule, compiled against the lint API the Android plugin already uses.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+dependencies {
+    compileOnly 'com.android.tools.lint:lint-api:31.5.2'
+    compileOnly 'com.android.tools.lint:lint-checks:31.5.2'
+}
+
+jar {
+    manifest {
+        attributes('Lint-Registry-v2': 'eg.alaa.lint.MoneyRegistry')
+    }
+}

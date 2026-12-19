@@ -182,11 +182,25 @@ public class BackupActivity extends Activity {
     private void saveToDownloads() {
         String name = fileName();
         try {
-            ContentValues cv = new ContentValues();
-            cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
-            cv.put(MediaStore.Downloads.MIME_TYPE, "application/json");
-            cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
-            Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+            Uri uri;
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                ContentValues cv = new ContentValues();
+                cv.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                cv.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                cv.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+            } else {
+                // Before Android 10 there is no Downloads collection: a plain file in the public
+                // Downloads folder is the same thing to him.
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                if (!dir.exists()) {
+                    dir.mkdirs();
+                }
+                File out = new File(dir, name);
+                write(out, pendingJson);
+                show("النسخة اتحفظت في Downloads/" + name);
+                return;
+            }
             if (uri == null) {
                 show("مقدرناش نحفظ الملف");
                 return;
