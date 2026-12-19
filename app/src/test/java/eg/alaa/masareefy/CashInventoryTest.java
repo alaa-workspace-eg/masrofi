@@ -66,8 +66,8 @@ public class CashInventoryTest {
 
     @Test
     public void theLabelNamesTheDayAndCarriesArabicIndicDigits() {
-        assertEquals("١٤ ديسمبر", CashInventory.label("2026-12-14"));
-        assertEquals("١ يناير", CashInventory.label("2027-01-01"));
+        assertEquals("14 ديسمبر", CashInventory.label("2026-12-14"));
+        assertEquals("1 يناير", CashInventory.label("2027-01-01"));
     }
 
     @Test

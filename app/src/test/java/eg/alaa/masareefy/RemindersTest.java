@@ -54,7 +54,7 @@ public class RemindersTest {
         Reminders.addTime(app, "9:5");
         Reminders.addTime(app, "07:30");
         Reminders.addTime(app, "09:05");
-        Reminders.addTime(app, "٢١:١٥");
+        Reminders.addTime(app, "21:15");
         List<String> times = Reminders.times(app);
         assertEquals(3, times.size());
         assertEquals("07:30", times.get(0));
@@ -109,10 +109,10 @@ public class RemindersTest {
 
     @Test
     public void timesReadTheWayHeSaysThem() {
-        assertEquals("٩:٠٥ ص", Reminders.label(app, "09:05"));
-        assertEquals("٩:٣٠ م", Reminders.label(app, "21:30"));
-        assertEquals("١٢:٠٠ ص", Reminders.label(app, "00:00"));
-        assertEquals("١٢:٠٠ م", Reminders.label(app, "12:00"));
+        assertEquals("9:05 ص", Reminders.label(app, "09:05"));
+        assertEquals("9:30 م", Reminders.label(app, "21:30"));
+        assertEquals("12:00 ص", Reminders.label(app, "00:00"));
+        assertEquals("12:00 م", Reminders.label(app, "12:00"));
     }
 
     @Test

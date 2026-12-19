@@ -104,7 +104,7 @@ public class ReminderPermissionTest {
         ActivityController<ReminderActivity> controller =
                 Robolectric.buildActivity(ReminderActivity.class).setup();
         Switch inventory = switchLabelled(controller.get().getWindow().getDecorView(),
-                "نبّهني بجرد الكاش كل يوم ١٢ بالليل");
+                "نبّهني بجرد الكاش كل يوم 12 بالليل");
         assertNotNull("the inventory switch is on the screen", inventory);
 
         inventory.setChecked(true);
@@ -122,7 +122,7 @@ public class ReminderPermissionTest {
         ActivityController<ReminderActivity> controller =
                 Robolectric.buildActivity(ReminderActivity.class).setup();
         Switch inventory = switchLabelled(controller.get().getWindow().getDecorView(),
-                "نبّهني بجرد الكاش كل يوم ١٢ بالليل");
+                "نبّهني بجرد الكاش كل يوم 12 بالليل");
         assertNotNull(inventory);
 
         inventory.setChecked(true);

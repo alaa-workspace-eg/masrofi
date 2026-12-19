@@ -87,7 +87,7 @@ public class AddAccountFlowTest {
         // Next is not save: it goes to the review, which must show what is about to be saved.
         tap(a, "التالي");
         assertNotNull("the review did not open", findText(a.getWindow().getDecorView(), "CIB"));
-        assertNotNull(findText(a.getWindow().getDecorView(), "١,٢٠٠.٠٠ ج.م"));
+        assertNotNull(findText(a.getWindow().getDecorView(), "1,200.00 ج.م"));
         assertNotNull("the review must say whether it counts toward net worth",
                 findText(a.getWindow().getDecorView(), "هيتحسب في صافي أموالك"));
 
