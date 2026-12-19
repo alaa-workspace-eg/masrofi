@@ -629,7 +629,19 @@ public class PlanFormActivity extends Activity {
             paydayDates.setText(sb.toString());
         }
         if (paydayNote != null) {
+            // Short sentences, one per view. The long paragraph wrapped inside this form drew its
+            // second line with separated, overlapping letters, while the same string drew cleanly
+            // at the same size in the same face on a plain screen. Short lines avoid the wrap that
+            // the form could not draw.
             paydayNote.setText(R.string.payday_note);
+            TextView noteTwo = (TextView) findViewById(R.id.payday_note_two);
+            if (noteTwo != null) {
+                noteTwo.setText(R.string.payday_note_two);
+            }
+            TextView noteThree = (TextView) findViewById(R.id.payday_note_three);
+            if (noteThree != null) {
+                noteThree.setText(R.string.payday_note_three);
+            }
         }
         // The plans keep the day they will actually be charged on.
         if (two.size() > 0) {

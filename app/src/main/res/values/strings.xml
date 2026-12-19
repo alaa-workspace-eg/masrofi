@@ -301,7 +301,9 @@
     <string name="payday_label">يوم القبض</string>
     <string name="payday_base_fmt">%s من كل شهر</string>
     <string name="payday_month_fmt">%1$s: %2$s</string>
-    <string name="payday_note">المرتب بينزل قبل الإجازات والويك إند. الإجازات الإسلامية مش في القايمة لأنها بتتعلن متأخر وبتتحرك كل سنة، راجع الشهر لو قريب من عيد. دوس على اليوم فوق عشان تعدّله للشهر ده.</string>
+    <string name="payday_note">المرتب بينزل قبل الإجازات والويك إند.</string>
+    <string name="payday_note_two">راجع الشهر لو قريب من عيد.</string>
+    <string name="payday_note_three">دوس على اليوم فوق عشان تعدّله.</string>
     <string name="month_boundary_label">الشهر يبدأ من يوم القبض</string>
     <string name="start_date_label">تاريخ البداية</string>
     <string name="charge_day_label">يوم الخصم</string>
