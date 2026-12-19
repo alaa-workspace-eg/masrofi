@@ -88,6 +88,11 @@ sleep 8
 timeout 30 adb shell am start -n "$PKG/.MainActivity" > /dev/null 2>&1
 sleep 15
 photo "s-MainActivity-settled"
+# The face comparison sheet: the figure at 40sp and the paragraph that garbles, in three faces.
+timeout 30 adb shell am start -n "$PKG/.HeroProbeActivity" > /dev/null 2>&1
+sleep 4
+photo "face-sheet"
+python3 scripts/ui.py text > "$OUT/text-face-sheet.txt" 2>/dev/null
 python3 scripts/ui.py text > "$OUT/text-MainActivity-settled.txt" 2>/dev/null
 
 echo "== phase A: every screen"
