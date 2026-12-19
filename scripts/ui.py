@@ -343,6 +343,23 @@ def main():
         n, _ = find_visible(needle)
         print("yes" if n is not None else "no")
         return 0 if n is not None else 1
+    if cmd == "tapamount":
+        # The transaction rows in this app are containers with no text of their own, so nothing in
+        # "clickables" ever named one and the row was never pressed. The amount inside the row is
+        # plain text, and pressing it lands on the row. First one that is a signed figure.
+        marks = ("\u2212", "-", "+")
+        for n in ns:
+            t = (n["text"] or "").strip()
+            if not t or t[0] not in marks:
+                continue
+            if "\u062c.\u0645" not in t:
+                continue
+            print("tapamount at %d,%d %s" % (n["cx"], n["cy"], t))
+            run(ADB + ["input", "tap", str(n["cx"]), str(n["cy"])])
+            time.sleep(1.0)
+            return 0
+        print("no amount to tap")
+        return 2
     if cmd == "tapfield":
         idx = int(sys.argv[2]) if len(sys.argv) > 2 else 0
         fields = [n for n in ns if "EditText" in n["cls"]]

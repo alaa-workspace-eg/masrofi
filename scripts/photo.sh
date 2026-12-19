@@ -168,14 +168,25 @@ chain() { # name activity label... (a label may be #viewid)
   python3 scripts/ui.py text > "$OUT/text-$name.txt" 2>/dev/null
 }
 
-row=$(first_row TransactionsActivity)
-if [ -n "$row" ]; then
-  p "chain|tx|first row id $row"
-  chain tx-edit TransactionsActivity "#$row" "تعديل"
-  chain tx-delete TransactionsActivity "#$row" "حذف"
-else
-  p "chain|tx|no row to tap on the transactions screen"
-fi
+# The row containers carry no text, so the row is reached through the amount printed inside it.
+chain_amount() { # name label...
+  name=$1; shift
+  budget "chain $name"
+  open_screen TransactionsActivity
+  python3 scripts/ui.py tapamount > "$OUT/tapamount-$name.txt" 2>&1
+  sleep 2
+  photo "$name-0"
+  i=0
+  for lbl in "$@"; do
+    i=$((i + 1))
+    if tap_one "$lbl"; then sleep 2; photo "$name-$i"; p "chain|$name|tapped $lbl"
+    else p "chain|$name|could not tap \"$lbl\""; break; fi
+  done
+  python3 scripts/ui.py text > "$OUT/text-$name.txt" 2>/dev/null
+}
+chain_amount tx-open
+chain_amount tx-edit "تعديل"
+chain_amount tx-delete "حذف"
 
 row=$(first_row ReceiptsActivity)
 if [ -n "$row" ]; then
