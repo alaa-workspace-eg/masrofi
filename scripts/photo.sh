@@ -73,6 +73,7 @@ SCREENS=(
   "CashCountActivity|جرد"
   "GoalFormActivity|هدف"
   "PlanFormActivity|بند"
+  "AuditActivity|تدقيق"
 )
 
 # The demo data goes in before anything is photographed: a screen photographed empty says nothing

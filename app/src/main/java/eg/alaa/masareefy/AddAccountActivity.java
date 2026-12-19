@@ -264,13 +264,8 @@ public class AddAccountActivity extends Activity {
         otherRow.addView(new View(this), weight());
         otherRow.addView(new View(this), weight());
 
-        TextView next = tv(getString(R.string.next), 15, R.color.ink_bg, true);
-        next.setGravity(Gravity.CENTER);
-        next.setBackgroundResource(R.drawable.bg_button);
-        next.setPadding(0, dp(14), 0, dp(14));
-        LinearLayout.LayoutParams nlp2 = new LinearLayout.LayoutParams(MATCH, WRAP);
-        nlp2.topMargin = dp(16);
-        body.addView(next, nlp2);
+        // No «التالي» here: pressing a provider is what moves on, so a button under the grid did
+        // nothing when it was pressed. A control that does nothing is worse than no control.
     }
 
     private void addKindChip(LinearLayout row, final String key, String label) {
