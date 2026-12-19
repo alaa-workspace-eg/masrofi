@@ -1,0 +1,36 @@
+install|PASS|APK installed
+clean state|PASS|app data wiped, so the run starts from nothing
+sms intro|PASS|declined the SMS intro
+screen 1080x2340, pressing الحسابات at 675,2050
+--- nodes after pressing الحسابات
+                                         content                            (540, 1108)
+كل المعاملات                             tx_title                           (540, 237)
+                                         tx_search                          (540, 383)
+ابحث عن حركة                             tx_search_placeholder              (540, 383)
+                                         tx_chips                           (540, 535)
+الكل                                                                        (961, 535)
+مصروف                                                                       (767, 535)
+دخل                                                                         (579, 535)
+0 معاملة
+مصروف 0.00 · دخل 0.00           tx_summary                         (540, 679)
+مفيش معاملات بالفلتر ده                  tx_empty                           (540, 821)
+                                         tx_list                            (540, 1466)
+                                         bottom_bar                         (540, 2063)
+                                         nav_home                           (0, 0)
+                                         nav_home_icon                      (0, 0)
+الرئيسية                                 nav_home_label                     (0, 0)
+                                         nav_tx                             (0, 0)
+                                         nav_tx_icon                        (0, 0)
+المعاملات                                nav_tx_label                       (0, 0)
+                                         nav_aura                           (0, 0)
+                                         nav_aura_icon                      (0, 0)
+                                         nav_plan                           (0, 0)
+                                         nav_plan_icon                      (0, 0)
+الخطة                                    nav_plan_label                     (0, 0)
+                                         nav_library                        (0, 0)
+                                         nav_library_icon                   (0, 0)
+المكتبة                                  nav_library_label                  (0, 0)
+                                         statusBarBackground                (540, 72)
+                                         navigationBarBackground            (0, 0)
+net worth|FAIL|expected "صافي الثروة" on screen and it was not there
+accounts|FAIL|the accounts screen did not open
