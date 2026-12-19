@@ -32,6 +32,8 @@ final class PendingGroups {
         final List<SettlementPair> pairs = new ArrayList<SettlementPair>();
         long totalCents;
         int count;
+        /** Messages in this group whose stated balance does not reconcile with the amount. */
+        int mismatched;
         /** Payments from the same merchant that he has already confirmed, for context on the row. */
         int confirmed;
 
@@ -86,6 +88,9 @@ final class PendingGroups {
             g.items.add(p);
             g.totalCents += p.amountCents;
             g.count++;
+            if (p.balanceMismatch) {
+                g.mismatched++;
+            }
         }
 
         List<Group> out = new ArrayList<Group>(byKey.values());

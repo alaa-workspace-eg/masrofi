@@ -65,6 +65,7 @@ public class ExpenseDb extends SQLiteOpenHelper {
             {"pending", "reference_no", "TEXT"},
             {"pending", "account_no", "TEXT"},
             {"pending", "balance_cents", "INTEGER NOT NULL DEFAULT 0"},
+            {"pending", "balance_mismatch", "INTEGER NOT NULL DEFAULT 0"},
             {"pending", "happened_at", "INTEGER NOT NULL DEFAULT 0"},
             {"pending", "kind", "TEXT"},
             {"pending", "direction", "TEXT"},
@@ -1406,6 +1407,7 @@ public class ExpenseDb extends SQLiteOpenHelper {
         cv.put("reference_no", p.reference);
         cv.put("account_no", p.account);
         cv.put("balance_cents", p.balanceCents);
+        cv.put("balance_mismatch", p.balanceMismatch ? 1 : 0);
         cv.put("happened_at", p.happenedAt);
         cv.put("kind", p.kind);
         cv.put("direction", p.direction);
@@ -1445,6 +1447,8 @@ public class ExpenseDb extends SQLiteOpenHelper {
             p.account = str(c, "account_no");
             int bci = c.getColumnIndex("balance_cents");
             p.balanceCents = bci < 0 ? 0 : c.getLong(bci);
+            int bmi = c.getColumnIndex("balance_mismatch");
+            p.balanceMismatch = bmi >= 0 && c.getInt(bmi) == 1;
             int hai = c.getColumnIndex("happened_at");
             p.happenedAt = hai < 0 ? 0 : c.getLong(hai);
             p.kind = str(c, "kind");

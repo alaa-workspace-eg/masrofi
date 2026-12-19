@@ -58,6 +58,12 @@ final class PendingGroupRow {
             line = line + " · " + owner.getString(R.string.pending_group_confirmed,
                     Fmt.digits(String.valueOf(g.confirmed)));
         }
+        if (g.mismatched > 0) {
+            // The message carries the balance after the movement and it does not add up. He sees
+            // that on the row before he confirms anything.
+            line = line + " · " + owner.getString(R.string.pending_group_mismatch,
+                    Fmt.digits(String.valueOf(g.mismatched)));
+        }
         sub.setText(line);
         sub.setTextSize(11);
         sub.setTextColor(owner.getResources().getColor(R.color.muted));

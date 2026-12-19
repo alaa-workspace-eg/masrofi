@@ -152,6 +152,10 @@ public final class SmsIngest {
         if (rule != null && rule.length() > 0) {
             pe.category = rule;
         }
+        // The balance in the message is the one after the movement. What the account held before,
+        // plus or minus this amount, has to equal it; when it does not, something in the reading
+        // is wrong and the row says so in the queue rather than entering a figure to be trusted.
+        pe.balanceMismatch = balanceDoesNotAddUp(pe, accountFor(pe, db));
         long id;
         try {
             String sender = normalize(address);
@@ -165,6 +169,36 @@ public final class SmsIngest {
             return STORED;
         }
         return DUPLICATE;
+    }
+
+    /** The account this message is about, if he has one that matches it. */
+    static Account accountFor(PendingExpense p, ExpenseDb db) {
+        Account acc = db.smsAccount(p);
+        if (acc == null) {
+            acc = db.accountByMask(p.account);
+        }
+        if (acc == null) {
+            acc = db.accountByMask(p.cardLast4);
+        }
+        return acc;
+    }
+
+    /**
+     * True only when the message and the account both state a balance and the two sides do not
+     * reconcile. A credit card states an available limit rather than a running balance, so it is
+     * never judged this way; neither is a message that names no balance at all.
+     */
+    static boolean balanceDoesNotAddUp(PendingExpense p, Account acc) {
+        if (acc == null || p.balanceCents <= 0 || acc.balanceCents == 0) {
+            return false;
+        }
+        if (acc.limitCents > 0 || acc.isCredit()) {
+            return false;
+        }
+        long expected = "in".equals(p.direction)
+                ? acc.balanceCents + p.amountCents
+                : acc.balanceCents - p.amountCents;
+        return expected != p.balanceCents;
     }
 
     /** Match alternate wording only with evidence of the same operation, never amount alone. */

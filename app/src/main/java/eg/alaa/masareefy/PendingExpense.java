@@ -21,6 +21,12 @@ public class PendingExpense {
     public String reference = "";
     public String account = "";
     public long balanceCents;
+    /**
+     * The message states the balance before and after, and the two do not reconcile with the
+     * amount. The row still reaches the queue, but it says so instead of entering a figure he has
+     * no reason to trust.
+     */
+    public boolean balanceMismatch;
     boolean hasAccountBalance() { return balanceCents > 0 || "cib_debit_purchase".equals(kind) || "cib_atm_withdrawal".equals(kind) || kind.startsWith("vodafone_wallet_"); }
     public long happenedAt;
     public String kind = "";
