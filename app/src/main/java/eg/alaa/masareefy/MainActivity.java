@@ -1287,7 +1287,7 @@ public class MainActivity extends Activity {
     }
 
     private String fmtDay(Calendar c) {
-        SimpleDateFormat f = new SimpleDateFormat("d MMMM", new Locale("ar"));
+        SimpleDateFormat f = Fmt.arDate("d MMMM");
         return f.format(c.getTime());
     }
 
