@@ -217,6 +217,11 @@ public class MainActivity extends Activity {
                 db.setMonthlyBudget(budget);
             }
         }
+        if (debuggable && getIntent() != null && getIntent().hasExtra("show_amounts")) {
+            // Marketing photographs need the real figures on screen: the eye toggle is a static
+            // that survives a relaunch, so it is set explicitly rather than inherited.
+            Fmt.hideAmounts = false;
+        }
         if (debuggable && getIntent() != null && getIntent().hasExtra("home_account")) {
             long wanted = getIntent().getLongExtra("home_account", 0L);
             if (wanted < 0L) {

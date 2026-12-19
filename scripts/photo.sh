@@ -267,3 +267,17 @@ if [ -n "$row" ]; then
 fi
 
 echo "== done: $(grep -c '^photo|' "$LOG") photographs, $(grep -c '|nothing opened' "$LOG") presses that opened nothing"
+
+# Phase M: clean frames for the marketing video. Invented demo data, real figures on screen (the
+# eye toggle is cleared), full resolution, one screenshot per screen with nothing else touched.
+echo "== phase M: marketing frames"
+budget "marketing"
+timeout 30 adb shell am force-stop $PKG > /dev/null 2>&1
+timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true --ez show_amounts true > /dev/null 2>&1
+sleep 7
+photo "m-home"
+for act in AddActivity HarvestActivity InstallmentsActivity PendingActivity TransactionsActivity; do
+  timeout 30 adb shell am start -n "$PKG/.$act" --ez show_amounts true > /dev/null 2>&1
+  sleep 4
+  photo "m-$act"
+done
