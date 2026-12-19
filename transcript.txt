@@ -1,0 +1,211 @@
+== environment
+Linux ip-10-0-143-122 7.0.0-1021-aws #22-Ubuntu SMP PREEMPT Wed Dec  2 13:39:49 UTC 2026 x86_64 GNU/Linux
+List of devices attached
+emulator-5554	device
+
+30
+[PASS] install - APK installed from app-debug.apk (12:44:23)
+shot 01-first-launch
+[PASS] first launch - SMS intro shown (12:44:30)
+tap مش دلوقتي at 548,1429
+shot 02-sms-denied
+[PASS] title inset - the accounts pill sits inside the right margin (554..992 of 1080) (12:44:41)
+[PASS] deny SMS - app usable after declining (12:44:44)
+[INFO] sms prompt again - no second SMS prompt on this install; going straight to the grant (12:44:50)
+[INFO] grant SMS - permission grant attempted (12:44:50)
+[PASS] adb root - the shell is root, so screens can be opened by name (12:44:53)
+[PASS] accounts opened - the accounts tab opens on صافي الثروة (12:45:04)
+shot 12-accounts
+tap إضافة حساب at 540,1092
+[PASS] add step 1 - the flow opens on one screen with the kinds and the grid (12:45:14)
+[PASS] add step 2 - the bank grid is on the same screen (12:45:14)
+shot 13-add-banks
+tap CIB at 871,821
+[PASS] add step 3 - the details step opens for the chosen bank (12:45:23)
+shot 13b-add-details
+not found: الرصيد سالب
+tap التالي at 540,1365
+[PASS] add review - the account is shown for review before it is saved (12:46:13)
+shot 14-add-review
+tap حفظ at 540,728
+[PASS] account saved - the saved account is listed on الحسابات (12:46:25)
+[PASS] balance check link - the saved row carries جرد رصيد (12:46:27)
+OK
+tap عندك حاجات محتاجة تأكيد at 547,1336
+tap ✓ at 220,514
+shot 15c-deposit-nature
+[PASS] deposit nature - the deposit question lists its kinds as rows (12:47:11)
+tap ✕ at 93,514
+[PASS] deposit cleared - the deposit row leaves the queue when he dismisses it (12:47:21)
+tap إضافة حساب at 540,1355
+tap نقد at 416,428
+shot 15b-cash-form
+[PASS] cash form - the cash form asks for no card number (12:47:48)
+[PASS] cash negative - the cash form offers no negative balance (12:47:48)
+[PASS] cash balance - the cash form asks for a balance (12:47:48)
+[PASS] cash name - the cash account is offered as نقدي (12:47:48)
+tap الاشتراكات والأقساط at 540,884
+[PASS] library opened - المكتبة opens from the bar and carries its rows (12:48:10)
+shot 52-payments
+[PASS] payments summary - fixed monthly average card (12:48:16)
+[PASS] payments yearly - annual cost shown (12:48:16)
+tap اقتراحات ذكية at 206,377
+shot 53-payments-smart
+tap الأقساط at 540,377
+shot 54-payments-installments
+[PASS] payments installments - outstanding total shown (12:48:33)
+tap راتبك ودخلك at 209,884
+shot 55-income-empty
+[PASS] income empty - empty state shown (12:48:46)
+tap إضافة دخل متكرر at 540,1364
+shot 56-income-step1
+yes
+[PASS] income step1 - type chips shown (12:48:56)
+tap التالي at 893,1464
+shot 57-income-step2
+yes
+[PASS] income step2 - details form reused (12:49:07)
+tap sub_amount_input at 540,1005
+tap btn_save_form at 540,2041
+shot 58-income-saved
+[PASS] income saved - recurring income listed (12:49:31)
+tap btn_add_expense at 132,1911
+tap بقالة at 912,951
+WARN no-visible-change after tap on بقالة
+shot 50-aura-sheet
+[PASS] summary sheet - the month summary is copied and handed over, no sheet in the way (12:50:41)
+[PASS] summary title - the handoff opens carrying the summary (12:50:41)
+shot 51-aura-card
+[PASS] no brand word - nothing on the home screen carries the old brand name (12:50:45)
+[INFO] summary card on home - retired: the month card was folded into the mix card, and the sheet below is what carries the summary now (12:50:45)
+shot 22b-main-before-sms
+OK
+shot 23-sms-pending
+[PASS] sms pending - home carries the one row the message waits behind (12:51:01)
+tap عندك حاجات محتاجة تأكيد at 547,1588
+shot 23b-pending-screen
+[PASS] pending screen - the queue has its own screen and the message is on it (12:51:11)
+[PASS] pending count - the screen states how many are waiting (1) (12:51:15)
+tap NILE MART at 562,598
+tap ✓ at 220,486
+shot 24-attach-ask
+[PASS] attach asks - a card no account carries asks which account it belongs to, naming the number (12:51:33)
+[PASS] attach lists his accounts - the dialog lists the account he already has, to choose from (12:51:33)
+[PASS] attach fallback - a new account from the same number is offered as the fallback (12:51:33)
+tap CIB at 548,1163
+shot 24b-attach-done
+[PASS] attach filed - choosing his account filed the message and emptied the queue (12:51:43)
+OK
+tap عندك حاجات محتاجة تأكيد at 547,1588
+tap NILE MART at 562,598
+tap ✓ at 220,486
+shot 24c-attach-remembered
+[PASS] attach remembered - the same card links by itself the second time (12:52:20)
+[PASS] attach remembered filed - the second message went in without a question (12:52:22)
+OK
+shot 24b-operator-sms
+[PASS] operator sms ignored - a bundle notice did not become an expense (12:54:06)
+OK
+shot 59-transfer-pending
+[PASS] transfer pattern - matched pattern named on review row (12:54:36)
+[PASS] transfer category - routed to تحويلات (12:54:36)
+[PASS] transfer payee - payee read from the message (12:54:36)
+shot 25-rotated
+[PASS] rotation - app alive and rendering in landscape (12:54:53)
+shot 26-back-portrait
+[PASS] rotation back - app rendering again in portrait (12:54:58)
+shot 60-splash
+[PASS] splash finish - opening screen handed over to home (12:55:02)
+shot 60b-after-splash
+[PASS] splash ran - the opening screen is the launcher and it ran (12:55:03)
+[INFO] splash duration - the opening screen leaves as soon as the work is done, so it can be too brief to catch in a screenshot (12:55:03)
+shot 61-library
+[PASS] bar rtl library - the labels run الرئيسية then المعاملات then الخطة then المكتبة, right to left (the bar reports no geometry on this screen) (12:55:19)
+[PASS] library tools - the library lists its tools in sections (12:55:21)
+tap الإعدادات at 540,1733 (after scroll)
+shot 62-settings
+[PASS] settings - settings screen opened (12:55:41)
+tap افحص رسايل البنك دلوقتي at 540,801
+shot 63-scan-picker
+[PASS] scan chips - period chips shown, default is من آخر فحص (12:55:52)
+[PASS] bottom bar scan - the bottom bar is on the scan screen (12:55:52)
+[PASS] scan count - count shown before the scan starts (12:55:52)
+tap شهر at 540,630
+shot 64-scan-month
+tap ابدأ الفحص at 540,973
+shot 65-scan-done
+[PASS] scan run - one-line result after the scan (12:56:14)
+tap دورة الشهر at 871,1150
+shot 66-cycle
+[PASS] cycle steps - salary, transfer and payment listed (12:56:38)
+[PASS] cycle window - the day is described as a window (12:56:38)
+tap صندوق الإيصالات at 209,1201 (after scroll)
+shot 67-receipts-empty
+[PASS] receipts - receipts box opened (12:57:12)
+tap أضف إيصال at 540,445
+tapfield 0 at 540,967
+tapfield 1 at 540,1092
+shot 68-receipt-form
+tap حفظ at 893,1542
+shot 69-receipt-saved
+[PASS] receipt saved - receipt listed (12:57:41)
+[PASS] receipt amount - amount shown on the receipt (12:57:41)
+tap اقرأ رسالة بنك at 209,782 (after scroll)
+shot 70b-read-sms
+tapfield 0 at 540,611
+tap اقرأ الرسالة at 540,862
+shot 70c-read-result
+[PASS] read sms - amount understood from the pasted message (12:58:29)
+[PASS] read sms banks - the banks we read are listed (12:58:29)
+tap حصاد شهرك at 871,1835
+shot 70-harvest
+[PASS] harvest - income, spend and net figures (12:58:52)
+[PASS] harvest categories - top categories listed (12:58:52)
+tap تقويم مصروفاتك at 540,1835
+shot 71-calendar
+[PASS] calendar - month grid with a day hint (12:59:15)
+tap الجمعية at 209,1150
+shot 72-rosca-empty
+tap أضف جمعية at 540,507
+tapfield 0 at 540,821
+tapfield 1 at 540,946
+tapfield 2 at 540,1071
+tapfield 3 at 540,1196
+tap حفظ at 893,1689
+shot 73-rosca
+[PASS] rosca saved - circle listed (13:00:14)
+[PASS] rosca pot - payout at his turn worked out (13:00:14)
+tap دفتر السلف at 871,1416
+shot 74-loans-empty
+tap أضف سلفة at 540,673
+tapfield 0 at 540,1104
+tapfield 1 at 540,1229
+tap حفظ at 893,1546
+shot 75-loans
+[PASS] loan saved - loan in the ledger (13:01:03)
+[PASS] loans figures - both directions totalled (13:01:03)
+shot 76-backup-exported
+[PASS] export - MATCH 100 (13:01:18)
+[PASS] export rows - 100 rows in the file (13:01:18)
+[PASS] export file - 10821 bytes pulled off the phone (13:01:18)
+[PASS] fresh install - app removed and installed again from the APK (13:01:20)
+shot 77-backup-imported
+[PASS] import round trip - MATCH 100 (13:01:32)
+[PASS] import row count - 100 rows before and after (13:01:32)
+shot 78-after-import
+[PASS] settings after import - الإعدادات opens after a restore (13:02:11)
+shot 78b-library-after-import
+tap دفتر السلف at 871,1416
+shot 79-loans-after-import
+[PASS] after import - the loan saved before the wipe is back (13:02:44)
+[PASS] home safe line - home answers what is safe to spend today (13:02:57)
+shot 90-home-safe
+[INFO] home installment strip - no active plan, so the strip stays hidden (13:02:59)
+shot 91-home-installment
+tap btn_add_expense at 132,1911
+[PASS] entry tags - لازم / محتاج / نفسي are one tap on the entry screen (13:03:11)
+shot 92-entry-tag
+[PASS] entry with a tag - an expense saved with a tag and home came back (13:03:35)
+[PASS] sms log privacy - no message body, sender or amount in Logcat (13:03:35)
+[PASS] crashes - no FATAL EXCEPTION in logcat (13:03:35)
+[INFO] fingerprint lock - not present in this build (13:03:35)

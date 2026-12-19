@@ -1,0 +1,178 @@
+install|PASS|APK installed from app-debug.apk
+first launch|PASS|SMS intro shown
+title box: 554 217 992 338 1080 2340
+title inset|PASS|the accounts pill sits inside the right margin (554..992 of 1080)
+--- after declining SMS
+كل الحسابات | ⌄ | 25 نوفمبر – 23 ديسمبر ⌄ | ◉ | أنفقت اليوم | 0.00 | ج.م | تقدر تصرف النهاردة 0.00 ج.م
+باقي 5 يوم على الراتب | ◉ | حدّد ميزانية | مصروف | 0.00 | دخل | 0.00 | الصافي | ‎0.00 | التحليل | كل الحسابات (0) | ‎0.00 ج.م | ◉ | ⌄ | أموالك تكفيك الشهر | مرتاح | ‎0.00 ج.م | تقدر تصرف النهاردة · فاضل 5 يوم في المدة | + | الرئيسية | المعاملات | الخطة | المكتبة
+deny SMS|PASS|app usable after declining
+sms prompt again|INFO|no second SMS prompt on this install; going straight to the grant
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+      android.permission.RECEIVE_SMS: restricted=true
+      android.permission.READ_SMS: restricted=true
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+grant SMS|INFO|permission grant attempted
+adb root|PASS|the shell is root, so screens can be opened by name
+accounts opened|PASS|the accounts tab opens on صافي الثروة
+add step 1|PASS|the flow opens on one screen with the kinds and the grid
+add step 2|PASS|the bank grid is on the same screen
+add step 3|PASS|the details step opens for the chosen bank
+add review|PASS|the account is shown for review before it is saved
+--- accounts after saving one
+الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 0.00 ج.م | مجموع 1 حساب | CIB | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة
+account saved|PASS|the saved account is listed on الحسابات
+balance check link|PASS|the saved row carries جرد رصيد
+--- deposit nature dialog
+إيه طبيعة الإيداع؟ | مرتب | ‹ | تحويل من حد | ‹ | استرداد فلوس مصروف | ‹ | قرض خدته | ‹ | بيع حاجة | ‹ | تحويل بين حساباتك | ‹ | إلغاء
+deposit nature|PASS|the deposit question lists its kinds as rows
+deposit cleared|PASS|the deposit row leaves the queue when he dismisses it
+--- cash account form
+‹ | إضافة حساب | خطوة 2 من 3 | اسم الحساب | نقدي | الرصيد الحالي | يحسب في صافي أموالك | التالي
+cash form|PASS|the cash form asks for no card number
+cash negative|PASS|the cash form offers no negative balance
+cash balance|PASS|the cash form asks for a balance
+cash name|PASS|the cash account is offered as نقدي
+library opened|PASS|المكتبة opens from the bar and carries its rows
+--- payments
+الاشتراكات والأقساط | الاشتراكات | الأقساط | اقتراحات ذكية | متوسط إنفاقك الشهري الثابت | 0.00 ج.م | + إضافة اشتراك | 0 | اشتراك نشط | — | أقرب استحقاق | 0.00 ج.م في السنة | ▦ | ◎ | لا توجد اشتراكات — أضف أول واحد وهنابعه لك | + إضافة اشتراك | كيف نتابع فواتيرك؟ | تنبيه قبل الاستحقاق، اقتراحات من مصاريفك، ومتابعة الأقساط | الرئيسية | المعاملات | الخطة | المكتبة
+payments summary|PASS|fixed monthly average card
+payments yearly|PASS|annual cost shown
+payments installments|PASS|outstanding total shown
+--- income screen
+راتبك ودخلك | أي دخل يتكرر بانتظام — مع تذكير قبل استحقاقه | دخل متكرر شهري | 0.00 ج.م | سجل راتبك أو أي دخل متكرر. سيظهر في «توقع رصيدك» كدخل، وسيصلك تذكير باستحقاقه. | ▤ | لا يوجد دخل متكرر مسجل | + إضافة دخل متكرر | الرئيسية | المعاملات | الخطة | المكتبة
+income empty|PASS|empty state shown
+income step1|PASS|type chips shown
+income step2|PASS|details form reused
+--- income list
+راتبك ودخلك | أي دخل يتكرر بانتظام — مع تذكير قبل استحقاقه | دخل متكرر شهري | 12000.00 ج.م | سجل راتبك أو أي دخل متكرر. سيظهر في «توقع رصيدك» كدخل، وسيصلك تذكير باستحقاقه. | راتب | 12000.00 ج.م | شهري · راتب · يوم 24 · قبلها 3 أيام | + إضافة دخل متكرر | الرئيسية | المعاملات | الخطة | المكتبة
+income saved|PASS|recurring income listed
+--- assistant from المكتبة
+--------- beginning of kernel
+12-19 12:50:32.186  5863  5863 I masroofi-assistant: copy chars=148 found=none
+ملخص شهرك | دي مصاريف شهر ديسمبر:
+‏• إجمالي المصروف: 50.00 ج.م
+‏• أكبر الفئات: بقالة 50.00
+‏• أساسي 100% وكمالي 0%
+
+قولّي إيه أكتر حاجة أقدر أوفرها الشهر الجاي. | تمام | إبعت
+summary sheet|PASS|the month summary is copied and handed over, no sheet in the way
+summary title|PASS|the handoff opens carrying the summary
+--- home with aura card
+كل الحسابات | ⌄ | 25 نوفمبر – 23 ديسمبر ⌄ | ◉ | أنفقت اليوم | 50.00 | ج.م | تجاوزت المتاح بـ 50.00 ج.م
+باقي 5 يوم على الراتب | ◉ | ● بقالة 100% | حدّد ميزانية | مصروف | 50.00 | دخل | 0.00 | الصافي | ‎-50.00 | أكبر بند: بقالة 50.00 ج.م | أساسي 100% (50.00 ج.م) · كمالي 0% (0.00 ج.م) | المعدل اليومي 2.63 ج.م  ·  متوقع آخر الشهر 81.53 ج.م | التحليل | كل الحسابات (1) | ‎0.00 ج.م | ◉ | ⌄ | أموالك تكفيك الشهر | متجاوز | + | الرئيسية | المعاملات | الخطة | المكتبة
+no brand word|PASS|nothing on the home screen carries the old brand name
+summary card on home|INFO|retired: the month card was folded into the mix card, and the sheet below is what carries the summary now
+sms pending|PASS|home carries the one row the message waits behind
+--- pending screen
+حاجات محتاجة تأكيد | الرسايل اللي البنك بعتها ولسه محتاجة قرارك. مفيش حاجة بتتسجل من غير ما توافق عليها. | 1 رسالة مستنية قرارك | NILE MART | 1 رسالة · 250.00 ج.م | ‹ | الرئيسية | المعاملات | الخطة | المكتبة
+pending screen|PASS|the queue has its own screen and the message is on it
+pending count|PASS|the screen states how many are waiting (1)
+--- attach dialog
+الحساب ده مش مربوط | الرقم ••3390 مش مربوط بأي حساب. نربطه بحساب موجود؟ | CIB | ‹ | حساب جديد بالرقم ده | ‹ | إلغاء
+attach asks|PASS|a card no account carries asks which account it belongs to, naming the number
+attach lists his accounts|PASS|the dialog lists the account he already has, to choose from
+attach fallback|PASS|a new account from the same number is offered as the fallback
+attach filed|PASS|choosing his account filed the message and emptied the queue
+--- second message with the same card
+الرسايل المستنية | خلصت الرسايل دي | مفيش رسايل مستنية من التاجر ده. ارجع للقايمة. | الرئيسية | المعاملات | الخطة | المكتبة
+attach remembered|PASS|the same card links by itself the second time
+attach remembered filed|PASS|the second message went in without a question
+operator sms ignored|PASS|a bundle notice did not become an expense
+--- transfer pending
+الرسايل المستنية | سامي فؤاد · 1 رسالة · 1412.75 ج.م | 1412.75 ج.م | سامي فؤاد • ••9025 • البنك العربي • تحويلات • الرصيد 9610.85 | ✓ | ✕ | الرئيسية | المعاملات | الخطة | المكتبة
+transfer pattern|PASS|matched pattern named on review row
+transfer category|PASS|routed to تحويلات
+transfer payee|PASS|payee read from the message
+--- landscape screen
+كل الحسابات | ⌄ | 25 نوفمبر – 23 ديسمبر ⌄ | ◉ | أنفقت اليوم | 390.00 | ج.م | تجاوزت المتاح بـ 390.00 ج.م
+باقي 5 يوم على الراتب | ◉ | + | الرئيسية | المعاملات | الخطة | المكتبة
+rotation|PASS|app alive and rendering in landscape
+  mCurrentFocus=Window{88f15b3 u0 eg.alaa.masareefy/eg.alaa.masareefy.MainActivity}
+rotation back|PASS|app rendering again in portrait
+splash finish|PASS|opening screen handed over to home
+splash ran|PASS|the opening screen is the launcher and it ran
+--- splash window
+12-19 12:54:59.012   510  2348 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=eg.alaa.masareefy/.SplashActivity} from uid 0
+12-19 12:54:59.029   510   550 I ActivityManager: Start proc 8818:eg.alaa.masareefy/u0a130 for pre-top-activity {eg.alaa.masareefy/eg.alaa.masareefy.SplashActivity}
+12-19 12:54:59.539   510   548 D ArtManagerInternalImpl: /data/misc/iorapd/eg.alaa.masareefy/18/eg.alaa.masareefy.SplashActivity/compiled_traces/compiled_trace.pb doesn't exist
+12-19 12:54:59.543   510   548 I ActivityTaskManager: Displayed eg.alaa.masareefy/.SplashActivity: +526ms
+splash duration|INFO|the opening screen leaves as soon as the work is done, so it can be too brief to catch in a screenshot
+bar rtl library|PASS|the labels run الرئيسية then المعاملات then الخطة then المكتبة, right to left (the bar reports no geometry on this screen)
+--- library
+المكتبة | 20 أداة لإدارة أموالك | ابحث عن أداة | مصروفاتك الشهرية | 7 أدوات | المتكرر | الاشتراكات والأقساط | راتبك ودخلك | دورة الشهر | الميزانيات والأهداف | الجمعية | دفتر السلف | تحليل أموالك | 2 أدوات | حصاد شهرك | تقويم مصروفاتك | حساباتك | 3 أدوات | الرئيسية | المعاملات | الخطة | المكتبة
+library tools|PASS|the library lists its tools in sections
+settings|PASS|settings screen opened
+--- scan picker
+افحص رسايل البنك | بنقرأ رسايل البنك اللي على الموبايل في المدة اللي تختارها. مفيش رسالة بتطلع من الجهاز. | من آخر فحص | اليوم | ٣ أيام | أسبوع | شهر | من تاريخ | هنجيب الرسايل من: من آخر فحص | 4 رسالة بنك في المدة دي | ابدأ الفحص | الرئيسية | المعاملات | الخطة | المكتبة
+scan chips|PASS|period chips shown, default is من آخر فحص
+bottom bar scan|PASS|the bottom bar is on the scan screen
+scan count|PASS|count shown before the scan starts
+scan run|PASS|one-line result after the scan
+--- cycle
+دورة الشهر | بنشوف الشهر بيتكرر إزاي: المرتب، التحويل للكارت، وبعديهم السداد. اليوم بنعتبره نافذة مش يوم واحد. | دخل الشهر | لسه | لسه مش واضح · اتكرر 0 مرة (محتاج مرتين على الأقل) | تحويل للكارت | لسه | لسه مش واضح · اتكرر 0 مرة (محتاج مرتين على الأقل) | سداد الكارت | لسه | لسه مش واضح · اتكرر 0 مرة (محتاج مرتين على الأقل) | مفيش حاجة بتتسجل لوحدها. كل خطوة بتتسجل لما إنت تعملها أو تأكدها. | الرئيسية | المعاملات | الخطة | المكتبة
+cycle steps|PASS|salary, transfer and payment listed
+cycle window|PASS|the day is described as a window
+receipts|PASS|receipts box opened
+--- receipts
+صندوق الإيصالات | إيصالاتك محفوظة على الموبايل بس. مفيش رفع لأي مكان. | أضف إيصال | Pharmacy | 120.00 ج.م | 19 ديسمبر 2026 | الرئيسية | المعاملات | الخطة | المكتبة
+receipt saved|PASS|receipt listed
+receipt amount|PASS|amount shown on the receipt
+--- read sms
+اقرأ رسالة بنك | الصق نص الرسالة زي ما هي. هنقولك فهمنا إيه، وإنت اللي تقرر تسجلها ولا لأ. | Purchase of EGP 250.00 at NILE%20MART | اقرأ الرسالة | 250.00 ج.م | الاتجاه: خارج | الفئة: أخرى | طريقة الدفع: كارت | سجّلها كمعاملة | البنوك اللي بنفهمها | CIB · البنك الأهلي · بنك مصر · QNB · Alex Bank · HSBC · فودافون كاش · اتصالات كاش · أورنج كاش · إنستاباي | الرئيسية | المعاملات | الخطة | المكتبة
+read sms|PASS|amount understood from the pasted message
+read sms banks|PASS|the banks we read are listed
+--- harvest
+حصاد شهرك | شهر ديسمبر 2026 | تقرير ديسمبر 2026 | ابعت التقرير | مواعيد التقرير | ديسمبر 2026 | 0.00 | دخل | 390.00 | مصروف | -390.00 | الصافي | فلوسك راحت فين | أخرى | 87% | 340.00 | بقالة | 13% | 50.00 | أكبر يوم | يوم 19 بـ 390.00 ج.م | الأرقام دي من اللي إنت مسجّله بس. اللي مش مسجل مش محسوب. | الرئيسية | المعاملات | الخطة | المكتبة
+harvest|PASS|income, spend and net figures
+harvest categories|PASS|top categories listed
+--- calendar
+تقويم مصروفاتك | › | ديسمبر 2026 | ‹ | س | ح | ن | ث | ر | خ | ج | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 390.00 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | دوس على أي يوم تشوف مصاريفه. | الرئيسية | المعاملات | الخطة | المكتبة
+calendar|PASS|month grid with a day hint
+--- rosca
+الجمعية | كل واحد بيدفع مبلغ كل شهر، وكل شهر واحد بياخد الدور. بنحسبلك دورك وفلوسك. | أضف جمعية | Friends | بتدفع 500.00 ج.م في الشهر · 8 أعضاء · دورك رقم 2 | لما يجي دورك هتاخد 4000.00 ج.م | دفعت 0 مرة | سجّل دفعة الشهر | الرئيسية | المعاملات | الخطة | المكتبة
+rosca saved|PASS|circle listed
+rosca pot|PASS|payout at his turn worked out
+--- loans
+دفتر السلف | السلف اللي بينك وبين الناس. مفيش حد بيتسجل تلقائي. | 300.00 | ليا عند الناس | 0.00 | عليا للناس | أضف سلفة | Ahmed | 300.00 ج.م | سلفت Ahmed · 19 ديسمبر 2026 | سدّد جزء | سدّد الكل | الرئيسية | المعاملات | الخطة | المكتبة
+loan saved|PASS|loan in the ledger
+loans figures|PASS|both directions totalled
+--- export
+MATCH 100
+export|PASS|MATCH 100
+export rows|PASS|100 rows in the file
+total 24
+-rw------- 1 u0_a130 u0_a130 10821 2026-12-19 13:01 export.json
+-rw------- 1 u0_a130 u0_a130     9 2026-12-19 13:01 last-export.txt
+export file|PASS|10821 bytes pulled off the phone
+Success
+Performing Streamed Install
+Success
+fresh install|PASS|app removed and installed again from the APK
+--- after wipe
+total 16
+-rw-rw-rw- 1 u0_a131 u0_a131 10821 2026-12-19 13:01 export.json
+--- import
+MATCH 100
+import round trip|PASS|MATCH 100
+import row count|PASS|100 rows before and after
+--- home after import
+كل الحسابات | ⌄ | 25 نوفمبر – 23 ديسمبر ⌄ | ◉ | أنفقت اليوم | 390.00 | ج.م | تجاوزت المتاح بـ 390.00 ج.م
+باقي 5 يوم على الراتب | ◉ | ● أخرى 87%     ● بقالة 13% | حدّد ميزانية | مصروف | 390.00 | دخل | 0.00 | الصافي | ‎-390.00 | أكبر بند: أخرى 340.00 ج.م | أساسي 13% (50.00 ج.م) · كمالي 87% (340.00 ج.م) | المعدل اليومي 20.52 ج.م  ·  متوقع آخر الشهر 636.12 ج.م | التحليل | عندك حاجات محتاجة تأكيد | › | 1 مستنية قرارك · افتح | كل الحسابات (1) | + | الرئيسية | المعاملات | الخطة | المكتبة
+settings after import|PASS|الإعدادات opens after a restore
+--- loans after import
+دفتر السلف | السلف اللي بينك وبين الناس. مفيش حد بيتسجل تلقائي. | 300.00 | ليا عند الناس | 0.00 | عليا للناس | أضف سلفة | Ahmed | 300.00 ج.م | سلفت Ahmed · 19 ديسمبر 2026 | سدّد جزء | سدّد الكل | الرئيسية | المعاملات | الخطة | المكتبة
+after import|PASS|the loan saved before the wipe is back
+home safe line|PASS|home answers what is safe to spend today
+home installment strip|INFO|no active plan, so the strip stays hidden
+entry tags|PASS|لازم / محتاج / نفسي are one tap on the entry screen
+entry with a tag|PASS|an expense saved with a tag and home came back
+--- MasrofiSms log
+12-19 12:50:50.623  6292  6292 I MasrofiSms: message handled, stored=true
+12-19 12:51:47.422  6852  6852 I MasrofiSms: message handled, stored=true
+12-19 12:53:09.364  7228  7228 I MasrofiSms: message handled, stored=false
+12-19 12:54:10.828  8309  8309 I MasrofiSms: message handled, stored=true
+sms log privacy|PASS|no message body, sender or amount in Logcat
+crashes|PASS|no FATAL EXCEPTION in logcat
+fingerprint lock|INFO|not present in this build
