@@ -132,11 +132,12 @@ else
 fi
 
 # --- a transaction opens: he can read it, correct it, or delete it
-scroll_top
+# The preview list sits below the fold on home now: the hero card, the mix card, the accounts row
+# and the "money that lasts the month" card all come first. Scroll down to it before giving up.
 TAPPED=0
-for i in 1 2 3; do
+for i in 1 2 3 4; do
   if tap "Coffee"; then TAPPED=1; break; fi
-  scroll_top
+  timeout 15 adb shell input swipe 360 1300 360 600 180 > /dev/null 2>&1 || true
   sleep 1
 done
 if [ "$TAPPED" = "1" ]; then
