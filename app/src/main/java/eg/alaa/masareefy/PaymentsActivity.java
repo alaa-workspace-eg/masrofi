@@ -33,7 +33,7 @@ public class PaymentsActivity extends Activity {
     private TextView tabSubs;
     private TextView tabInst;
     private TextView tabSmart;
-    private final SimpleDateFormat dayFmt = new SimpleDateFormat("d MMM", new Locale("ar", "EG"));
+    private final SimpleDateFormat dayFmt = Fmt.arDate("d MMM");
 
     @Override
     protected void onCreate(Bundle saved) {

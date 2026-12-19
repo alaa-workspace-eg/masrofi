@@ -41,18 +41,35 @@ public final class Fmt {
         return out.toString();
     }
 
+    /**
+     * Kept as the one place every figure passes through, and it no longer changes anything: the
+     * app shows Latin digits everywhere (0-9, «,» for thousands, «.» for the decimal point), so
+     * the Arabic-Indic shaping this used to do is gone. Having one funnel means the decision
+     * lives in a single line instead of a hundred call sites.
+     */
     public static String digits(String in) {
-        if (in == null) {
-            return "";
-        }
-        StringBuilder out = new StringBuilder(in.length());
-        for (int i = 0; i < in.length(); i++) {
-            char c = in.charAt(i);
-            out.append(c >= '0' && c <= '9' ? (char) ('\u0660' + (c - '0')) : c);
-        }
-        return out.toString();
+        return in == null ? "" : in;
     }
 
+
+    /**
+     * A date formatter that keeps the Arabic month names and writes Latin digits.
+     */
+    public static java.text.SimpleDateFormat arDate(String pattern) {
+        // The digits are converted on the way out rather than through the locale, because
+        // Android's SimpleDateFormat does not expose its decimal symbols. The month names stay
+        // Arabic; every figure in the result is Latin.
+        return new java.text.SimpleDateFormat(pattern, new Locale("ar", "EG")) {
+            @Override
+            public StringBuffer format(java.util.Date date, StringBuffer toAppendTo,
+                                       java.text.FieldPosition pos) {
+                StringBuffer out = super.format(date, toAppendTo, pos);
+                String plain = latin(out.toString());
+                out.setLength(0);
+                return out.append(plain);
+            }
+        };
+    }
 
     private static final DecimalFormat MONEY;
 

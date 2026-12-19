@@ -743,7 +743,7 @@ public class PlanActivity extends Activity {
         } else {
             box.addView(tv(getString(R.string.seasonal_monthly, Fmt.money(db.seasonalMonthly())),
                     13, R.color.ink_text, false));
-            SimpleDateFormat mn = new SimpleDateFormat("MMMM", new Locale("ar", "EG"));
+            SimpleDateFormat mn = Fmt.arDate("MMMM");
             for (int i = 0; i < items.size(); i++) {
                 final ExpenseDb.Seasonal it = items.get(i);
                 Calendar c = Calendar.getInstance();
@@ -791,7 +791,7 @@ public class PlanActivity extends Activity {
         // The month is chosen from the app's own rows. A platform Spinner opens a dropdown that
         // draws as a blank white panel over this dialog.
         final List<String> months = new java.util.ArrayList<String>();
-        SimpleDateFormat mn = new SimpleDateFormat("MMMM", new Locale("ar", "EG"));
+        SimpleDateFormat mn = Fmt.arDate("MMMM");
         Calendar c = Calendar.getInstance();
         for (int m = 0; m < 12; m++) {
             c.set(Calendar.MONTH, m);
@@ -1139,7 +1139,7 @@ public class PlanActivity extends Activity {
                 drawCalendar(cal, sheet);
             }
         });
-        TextView month = tv(new SimpleDateFormat("MMMM yyyy", new Locale("ar", "EG")).format(calMonth.getTime()),
+        TextView month = tv(Fmt.arDate("MMMM yyyy").format(calMonth.getTime()),
                 13, R.color.ink_text, true);
         month.setGravity(Gravity.CENTER);
         head.addView(prev, new LinearLayout.LayoutParams(dp(30), dp(30)));
@@ -1187,7 +1187,7 @@ public class PlanActivity extends Activity {
                 public void onClick(View v) {
                     pendingFrom = start;
                     pendingTo = end;
-                    pendingText = new SimpleDateFormat("d MMM yyyy", new Locale("ar", "EG")).format(new java.util.Date(start));
+                    pendingText = Fmt.arDate("d MMM yyyy").format(new java.util.Date(start));
                     drawCalendar(cal, sheet);
                 }
             });

@@ -48,7 +48,7 @@ public class PlanFormActivity extends Activity {
     private boolean remindOn = true;
     private boolean autoRecord = true;
     private final Calendar startAt = Calendar.getInstance();
-    private final SimpleDateFormat dayFmt = new SimpleDateFormat("d/M/yyyy", new Locale("ar", "EG"));
+    private final SimpleDateFormat dayFmt = Fmt.arDate("d/M/yyyy");
 
     private LinearLayout cycleRow;
     private LinearLayout remindRow;

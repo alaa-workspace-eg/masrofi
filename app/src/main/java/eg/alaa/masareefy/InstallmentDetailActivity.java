@@ -24,7 +24,7 @@ public class InstallmentDetailActivity extends Activity {
     private ExpenseDb db;
     private Installment in;
     private Card card;
-    private final SimpleDateFormat dayFmt = new SimpleDateFormat("d MMM yyyy", new Locale("ar", "EG"));
+    private final SimpleDateFormat dayFmt = Fmt.arDate("d MMM yyyy");
 
     @Override
     protected void onCreate(Bundle saved) {

@@ -28,7 +28,7 @@ public class CardActivity extends Activity {
     private ExpenseDb db;
     private TextView empty;
     private CardAdapter adapter;
-    private final SimpleDateFormat dayFmt = new SimpleDateFormat("d MMM", new Locale("ar", "EG"));
+    private final SimpleDateFormat dayFmt = Fmt.arDate("d MMM");
 
     @Override
     protected void onCreate(Bundle saved) {

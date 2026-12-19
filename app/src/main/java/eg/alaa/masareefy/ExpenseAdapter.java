@@ -20,7 +20,7 @@ public class ExpenseAdapter extends ArrayAdapter<Expense> {
     private Runnable afterName;
     private Map<String, Cat> cats = new HashMap<String, Cat>();
     // Arabic-Indic digits like the amounts beside them: the screen should not mix styles.
-    private final SimpleDateFormat time = new SimpleDateFormat("h:mm a", new Locale("ar", "EG"));
+    private final SimpleDateFormat time = Fmt.arDate("h:mm a");
 
     public ExpenseAdapter(Context ctx) {
         super(ctx, R.layout.row_expense);

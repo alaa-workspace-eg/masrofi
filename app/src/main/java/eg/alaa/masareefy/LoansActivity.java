@@ -85,7 +85,7 @@ public class LoansActivity extends Activity {
             list.addView(card);
             return;
         }
-        SimpleDateFormat f = new SimpleDateFormat("d MMM yyyy", new Locale("ar", "EG"));
+        SimpleDateFormat f = Fmt.arDate("d MMM yyyy");
         for (int i = 0; i < rows.size(); i++) {
             final String[] r = rows.get(i);
             boolean settled = Long.parseLong(r[7]) != 0;

@@ -23,7 +23,7 @@ public class HarvestActivity extends Activity {
     private LinearLayout chips;
     private LinearLayout reports;
     private int back;
-    private final SimpleDateFormat monthName = new SimpleDateFormat("MMMM yyyy", new Locale("ar", "EG"));
+    private final SimpleDateFormat monthName = Fmt.arDate("MMMM yyyy");
 
     @Override
     protected void onCreate(Bundle saved) {
@@ -68,7 +68,7 @@ public class HarvestActivity extends Activity {
             ReportSchedule.Period period = ReportSchedule.period(db, due);
             Calendar last = (Calendar) period.end.clone();
             last.add(Calendar.DATE, -1);
-            SimpleDateFormat date = new SimpleDateFormat("d MMMM", new Locale("ar", "EG"));
+            SimpleDateFormat date = Fmt.arDate("d MMMM");
             LinearLayout scheduled = Ui.card(this);
             Ui.add(scheduled, Ui.strong(this, due.rule.label), 0);
             Ui.add(scheduled, Ui.muted(this, date.format(period.start.getTime()) + " لحد "

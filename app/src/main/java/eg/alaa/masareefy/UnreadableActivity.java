@@ -61,7 +61,7 @@ public class UnreadableActivity extends Activity {
         list.removeAllViews();
         List<Unreadable> items = db.unreadable();
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
-        SimpleDateFormat when = new SimpleDateFormat("d MMMM · h:mm a", new Locale("ar", "EG"));
+        SimpleDateFormat when = Fmt.arDate("d MMMM · h:mm a");
         for (int i = 0; i < items.size(); i++) {
             final Unreadable u = items.get(i);
             LinearLayout card = Ui.card(this);

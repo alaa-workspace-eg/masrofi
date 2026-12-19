@@ -48,7 +48,7 @@ public final class CashInventory {
 
     /** «١٤ ديسمبر»: the day named, so a card can never be read as meaning a different one. */
     static String label(String dayKey) {
-        SimpleDateFormat f = new SimpleDateFormat("d MMMM", new Locale("ar", "EG"));
+        SimpleDateFormat f = Fmt.arDate("d MMMM");
         return Fmt.digits(f.format(new Date(startOf(dayKey).getTimeInMillis())));
     }
 

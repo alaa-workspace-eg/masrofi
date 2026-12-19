@@ -42,7 +42,7 @@ final class BankCardStatement {
     }
 
     String shownDate() {
-        java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("d MMMM yyyy", new Locale("ar", "EG"));
+        java.text.SimpleDateFormat format = Fmt.arDate("d MMMM yyyy");
         format.setTimeZone(CAIRO);
         return Fmt.digits(format.format(new java.util.Date(dueAt)));
     }

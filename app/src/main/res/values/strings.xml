@@ -192,12 +192,12 @@
     <string name="delete_card_title">تحذف الكارت؟</string>
     <string name="delete_installment_title">تحذف القسط؟</string>
     <string name="payday_override_title">يوم القبض الشهر ده</string>
-    <string name="payday_override_hint">يوم القبض (١–٣١)</string>
+    <string name="payday_override_hint">يوم القبض (1–31)</string>
     <string name="payday_override_reset">زي المعتاد</string>
     <string name="payday_override_saved">اتظبط يوم القبض الشهر ده</string>
     <string name="payday_override_badge">معدّل الشهر ده</string>
     <string name="health_title">صحتك المالية</string>
-    <string name="health_score_fmt">%1$s من ١٠٠</string>
+    <string name="health_score_fmt">%1$s من 100</string>
     <string name="health_saving">اللي بيفضل من دخلك</string>
     <string name="health_essential">الأساسي من مصروفك</string>
     <string name="health_installments">الأقساط كل شهر</string>
@@ -385,8 +385,8 @@
     <string name="roundup_empty">مفيش أهداف راوند-أب لسه.</string>
     <string name="emergency_title">صندوق الطوارئ</string>
     <string name="emergency_early">من المبكر الحكم — سجل مصروفاتك لمدة أسبوعين على الأقل</string>
-    <string name="emergency_suggest">المستهدف المقترح: ٣ شهور من الأساسي = %1$s ج.م</string>
-    <string name="emergency_cover">مغطي %1$s من ٣ شهور</string>
+    <string name="emergency_suggest">المستهدف المقترح: 3 شهور من الأساسي = %1$s ج.م</string>
+    <string name="emergency_cover">مغطي %1$s من 3 شهور</string>
     <string name="emergency_left">فاضل %1$s ج.م</string>
     <string name="emergency_rate">بحجز %1$s في الشهر تكمّله في %2$s</string>
     <string name="emergency_done">الشهور التلاتة كاملة — الرقم ده مش محتاج تصرف</string>
@@ -513,7 +513,7 @@
     <string name="accounts_empty">مفيش حسابات لسه. ضيف حساب وابدأ برصيده الحالي.</string>
     <string name="accounts_add">إضافة حساب</string>
     <string name="add_account_title">إضافة حساب</string>
-    <string name="add_account_step">خطوة %1$d من ٣</string>
+    <string name="add_account_step">خطوة %1$d من 3</string>
     <string name="add_account_kind_bank">حساب بنكي</string>
     <string name="add_account_kind_bank_sub">حساب جاري أو توفير في بنك</string>
     <string name="add_account_kind_wallet">محفظة إلكترونية</string>
@@ -656,7 +656,7 @@
     <string name="ov_line">التراكم</string>
     <string name="ov_pick_accounts">اختار الحسابين</string>
     <string name="entry_transfer_needs">اختار الحسابين الأول</string>
-    <string name="ov_7days">آخر ٧ أيام</string>
+    <string name="ov_7days">آخر 7 أيام</string>
     <string name="ov_this_month">الشهر ده</string>
     <string name="ov_all_history">كل الفترة</string>
     <string name="ov_pick_range">اختار الفترة</string>
@@ -744,7 +744,7 @@
     <string name="reminder_no_times">مفيش أوقات لسه. ضيف وقت وهنبّهك فيه.</string>
     <string name="reminder_add_time">ضيف وقت</string>
     <string name="reminder_remove">امسح</string>
-    <string name="inventory_on">نبّهني بجرد الكاش كل يوم ١٢ بالليل</string>
+    <string name="inventory_on">نبّهني بجرد الكاش كل يوم 12 بالليل</string>
     <string name="inventory_on_hint">الجرد بيفتح كل يوم بعد نص الليل. لو التنبيهات مقفولة هتلاقيه في الرئيسية.</string>
     <string name="time_am">ص</string>
     <string name="time_pm">م</string>

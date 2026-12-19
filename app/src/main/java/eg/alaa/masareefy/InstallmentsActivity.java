@@ -37,7 +37,7 @@ public class InstallmentsActivity extends Activity {
     private EditText remainingInput;
     private TextView dueLine;
     private TextView empty;
-    private final SimpleDateFormat dayFmt = new SimpleDateFormat("d MMM yyyy", new Locale("ar", "EG"));
+    private final SimpleDateFormat dayFmt = Fmt.arDate("d MMM yyyy");
 
     @Override
     protected void onCreate(Bundle saved) {

@@ -24,7 +24,7 @@ public class CalendarActivity extends Activity {
     private LinearLayout body;
     private TextView monthLabel;
     private int back;
-    private final SimpleDateFormat monthName = new SimpleDateFormat("MMMM yyyy", new Locale("ar", "EG"));
+    private final SimpleDateFormat monthName = Fmt.arDate("MMMM yyyy");
     private static final String[] DAYS = {"س", "ح", "ن", "ث", "ر", "خ", "ج"};
 
     @Override

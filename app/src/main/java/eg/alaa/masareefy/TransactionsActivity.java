@@ -211,8 +211,7 @@ public class TransactionsActivity extends Activity {
         TextView amount = Ui.strong(this, Fmt.money(e.amountCents) + " " + getString(R.string.egp));
         amount.setTextDirection(View.TEXT_DIRECTION_RTL);
         box.addView(amount);
-        java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("d MMM yyyy · h:mm a",
-                new Locale("ar", "EG"));
+        java.text.SimpleDateFormat f = Fmt.arDate("d MMM yyyy · h:mm a");
         String cat = e.category == null || e.category.length() == 0 ? "؟" : e.category;
         box.addView(Ui.muted(this, cat + " · " + Fmt.digits(f.format(new java.util.Date(e.createdAt)))));
         if (e.note != null && e.note.length() > 0) {

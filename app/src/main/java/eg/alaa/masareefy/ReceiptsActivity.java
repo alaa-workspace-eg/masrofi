@@ -65,7 +65,7 @@ public class ReceiptsActivity extends Activity {
             list.addView(card);
             return;
         }
-        SimpleDateFormat f = new SimpleDateFormat("d MMM yyyy", new Locale("ar", "EG"));
+        SimpleDateFormat f = Fmt.arDate("d MMM yyyy");
         for (int i = 0; i < rows.size(); i++) {
             final String[] r = rows.get(i);
             LinearLayout card = Ui.card(this);

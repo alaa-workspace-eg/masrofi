@@ -36,7 +36,7 @@ final class InstallmentConversion {
                 + Fmt.digits(Integer.toString(p.installmentCount)) + " قسط × "
                 + Fmt.money(p.installmentMonthly) + " ج.م"), 3);
         if (p.installmentDue > 0) {
-            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("d MMMM yyyy", new Locale("ar", "EG"));
+            java.text.SimpleDateFormat f = Fmt.arDate("d MMMM yyyy");
             f.setTimeZone(java.util.TimeZone.getTimeZone("Africa/Cairo"));
             Ui.add(card, Ui.muted(host, "أول قسط: " + Fmt.digits(f.format(new java.util.Date(p.installmentDue)))), 3);
         }

@@ -21,7 +21,7 @@ final class ReportReminder {
         if (due.isEmpty()) return;
         LinearLayout card = Ui.card(host);
         Ui.add(card, Ui.strong(host, "جه ميعاد التقرير"), 0);
-        SimpleDateFormat date = new SimpleDateFormat("d MMMM", new Locale("ar", "EG"));
+        SimpleDateFormat date = Fmt.arDate("d MMMM");
         for (ReportSchedule.Due item : due) {
             Ui.add(card, Ui.muted(host, item.rule.label + " · " + date.format(item.day.getTime())), 2);
         }

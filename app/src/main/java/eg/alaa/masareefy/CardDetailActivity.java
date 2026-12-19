@@ -36,7 +36,7 @@ public class CardDetailActivity extends Activity {
     private TextView usedValue;
     private TextView dueValue;
     private TextView datesValue;
-    private final SimpleDateFormat dayFmt = new SimpleDateFormat("d MMM", new Locale("ar", "EG"));
+    private final SimpleDateFormat dayFmt = Fmt.arDate("d MMM");
 
     @Override
     protected void onCreate(Bundle saved) {
