@@ -67,6 +67,9 @@ public class AddActivity extends Activity {
     private LinearLayout chipsBox;
     private LinearLayout priorityRow;
     private LinearLayout splitCard;
+    private LinearLayout splitBody;
+    private TextView splitHeaderValue;
+    private boolean splitOpen = false;
     private LinearLayout splitAction;
     private TextView splitSummary;
     private final java.util.Map<String, Long> billParts = new java.util.LinkedHashMap<>();
@@ -620,6 +623,11 @@ public class AddActivity extends Activity {
     }
 
     /** The bordered grid under the chips: split, categories, file, budget, add another. */
+    /**
+     * The split block: one row when the split is closed, five when it is open. Closed it says
+     * what the split is doing and gives the rest of the screen its space back; tapping the row
+     * opens it in place, tapping again closes it.
+     */
     private LinearLayout splitCard() {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
@@ -628,9 +636,40 @@ public class AddActivity extends Activity {
         lp.topMargin = dp(8);
         card.setLayoutParams(lp);
 
+        LinearLayout header = new LinearLayout(this);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        header.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        header.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        header.setMinimumHeight(dp(52));
+        header.setPadding(dp(16), 0, dp(16), 0);
+        TextView title = tv(getString(R.string.sheet_split), 15, R.color.ink_text, true);
+        title.setTextDirection(View.TEXT_DIRECTION_RTL);
+        header.addView(title, new LinearLayout.LayoutParams(0, WRAP, 1f));
+        splitHeaderValue = tv(getString(R.string.split_closed), 13, R.color.muted, false);
+        splitHeaderValue.setTextDirection(View.TEXT_DIRECTION_RTL);
+        header.addView(splitHeaderValue);
+        TextView arrow = tv("\u2039", 22, R.color.muted, false);
+        arrow.setTextDirection(View.TEXT_DIRECTION_LTR);
+        LinearLayout.LayoutParams arrowLp = new LinearLayout.LayoutParams(WRAP, WRAP);
+        arrowLp.leftMargin = dp(8);
+        header.addView(arrow, arrowLp);
+        header.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                splitOpen = !splitOpen;
+                renderSplitState();
+            }
+        });
+        card.addView(header, new LinearLayout.LayoutParams(MATCH, WRAP));
+
+        splitBody = new LinearLayout(this);
+        splitBody.setOrientation(LinearLayout.VERTICAL);
+        splitBody.setVisibility(splitOpen ? View.VISIBLE : View.GONE);
+        card.addView(splitBody, new LinearLayout.LayoutParams(MATCH, WRAP));
+
         LinearLayout row1 = new LinearLayout(this);
         row1.setOrientation(LinearLayout.HORIZONTAL);
-        card.addView(row1, new LinearLayout.LayoutParams(MATCH, WRAP));
+        splitBody.addView(row1, new LinearLayout.LayoutParams(MATCH, WRAP));
         splitAction = cell(R.drawable.ic_sliders, getString(R.string.sheet_split), 0);
         splitAction.setContentDescription("تقسيم الفاتورة");
         splitAction.setMinimumHeight(dp(48));
@@ -641,15 +680,28 @@ public class AddActivity extends Activity {
         row1.addView(divider(true));
         row1.addView(cell(R.drawable.ic_other, getString(R.string.sheet_no_file), 0));
 
-        card.addView(divider(false));
+        splitBody.addView(divider(false));
 
         LinearLayout row2 = new LinearLayout(this);
         row2.setOrientation(LinearLayout.HORIZONTAL);
-        card.addView(row2, new LinearLayout.LayoutParams(MATCH, WRAP));
+        splitBody.addView(row2, new LinearLayout.LayoutParams(MATCH, WRAP));
         row2.addView(cell(R.drawable.ic_sliders, getString(R.string.sheet_budget_calc), 1));
         row2.addView(divider(true));
         row2.addView(cell(R.drawable.ic_other, getString(R.string.sheet_add_other), 1));
         return card;
+    }
+
+    /** The header always says what the split is doing, open or closed. */
+    private void renderSplitState() {
+        if (splitBody != null) {
+            splitBody.setVisibility(splitOpen ? View.VISIBLE : View.GONE);
+        }
+        if (splitHeaderValue != null) {
+            int parts = billParts == null ? 0 : billParts.size();
+            splitHeaderValue.setText(parts == 0
+                    ? getString(R.string.split_closed)
+                    : getString(R.string.split_parts, String.valueOf(parts)));
+        }
     }
 
     private void editBillSplit() {
@@ -735,8 +787,9 @@ public class AddActivity extends Activity {
         if (splitSummary == null) return;
         boolean show = !transfer && !"in".equals(direction) && !billParts.isEmpty();
         splitSummary.setVisibility(show ? View.VISIBLE : View.GONE);
-        if (show) splitSummary.setText("مقسّمة على " + Fmt.digits(Integer.toString(billParts.size()))
+        if (show) splitSummary.setText("مقسّمة على " + Integer.toString(billParts.size())
                 + " فئات: " + android.text.TextUtils.join("، ", billParts.keySet()));
+        renderSplitState();
     }
 
     private LinearLayout cell(int iconRes, String label, int withSwitch) {
