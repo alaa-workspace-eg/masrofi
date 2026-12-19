@@ -210,6 +210,12 @@ public class MainActivity extends Activity {
             if (extra > 0L) {
                 DemoSeed.extraIncome(db, extra);
             }
+            // More money does not make the month comfortable: the budget is what the daily
+            // figure is measured against, so the calm state needs a budget, not a bigger salary.
+            long budget = getIntent().getLongExtra("seed_budget", 0L);
+            if (budget > 0L) {
+                db.setMonthlyBudget(budget);
+            }
         }
         if (debuggable && getIntent() != null && getIntent().hasExtra("home_account")) {
             long wanted = getIntent().getLongExtra("home_account", 0L);
@@ -434,12 +440,14 @@ public class MainActivity extends Activity {
         // The big figure is the one place the bundled Cairo face fails on the device: at this size
         // its zero and its decimal point come out as empty boxes, while the other digits draw. It
         // uses the system face instead, which draws the same Arabic-Indic digits at any size.
-        todayTotal.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         todayTotal.setIncludeFontPadding(true);
         Fonts.markBold(monthTotal);
         Fonts.markBold(monthIncome);
         Fonts.markBold(monthLeft);
         Fonts.apply(getWindow().getDecorView());
+        // After the tree walk, not before it: Fonts.apply gives every text view the bundled face
+        // and was putting Cairo back on this one a line after it was set.
+        todayTotal.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         refresh();
         if (getIntent() != null && getIntent().getBooleanExtra("aura", false)) {
             // The old entry point still means the same thing: hand the month to the assistant.

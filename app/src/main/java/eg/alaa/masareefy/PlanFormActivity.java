@@ -95,6 +95,14 @@ public class PlanFormActivity extends Activity {
         // logo. One letter there read as the digit 1, so no letter at all.
         TextView badgeView = (TextView) findViewById(R.id.sel_abbr);
         int badgeIcon = Icons.resFor(this, category.length() > 0 ? category : planName);
+        if (mode.equals(MODE_INST)) {
+            // «أقساط» has no icon of its own, so the lookup fell back to the "other" glyph: three
+            // dots in an orange circle, which reads as a picture that failed to load. The mark
+            // that belongs here is the card the installments go on, so the badge carries the
+            // card's own letters instead of an icon.
+            badgeIcon = 0;
+            abbr = cardMark();
+        }
         if (badgeIcon != 0) {
             android.graphics.drawable.Drawable d = getResources().getDrawable(badgeIcon);
             int size = Math.round(22 * getResources().getDisplayMetrics().density);
@@ -107,7 +115,7 @@ public class PlanFormActivity extends Activity {
             badgeView.setText("");
             badgeView.setCompoundDrawablesRelative(null, null, d, null);
             badgeView.setCompoundDrawablePadding(0);
-        } else if (abbr.length() > 0 && !"\u2026".equals(abbr)) {
+        } else if (abbr.length() > 0) {
             badgeView.setText(abbr);
         } else {
             // No icon and no abbreviation used to leave a "…" in the badge, which reads as an image
@@ -130,7 +138,12 @@ public class PlanFormActivity extends Activity {
                 amountLabel.setText(R.string.amount_sub);
             }
         }
-        ((TextView) findViewById(R.id.sel_name)).setText(planName);
+        String rowName = planName;
+        if (mode.equals(MODE_INST)) {
+            Card rowCard = cardId > 0 ? db.card(cardId) : null;
+            rowName = rowCard == null ? "" : rowCard.name;
+        }
+        ((TextView) findViewById(R.id.sel_name)).setText(rowName);
         findViewById(R.id.group_amount).setVisibility(mode.equals(MODE_INST) ? View.GONE : View.VISIBLE);
         findViewById(R.id.group_total).setVisibility(mode.equals(MODE_INST) ? View.VISIBLE : View.GONE);
         findViewById(R.id.btn_change).setVisibility(
@@ -267,6 +280,24 @@ public class PlanFormActivity extends Activity {
         catLabel.setText(category.length() == 0 ? getString(R.string.pick_category) : category);
         accountLabel.setText(account.length() == 0 ? getString(R.string.pick_account) : account);
         refreshPreview();
+    }
+
+    /** The Latin letters of a card's name, at most three: CIB for "فيزا CIB". */
+    private String cardMark() {
+        Card c = cardId > 0 ? db.card(cardId) : null;
+        if (c == null) {
+            return "";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < c.name.length() && sb.length() < 3; i++) {
+            char ch = c.name.charAt(i);
+            if (ch >= 'A' && ch <= 'Z') {
+                sb.append(ch);
+            } else if (ch >= 'a' && ch <= 'z') {
+                sb.append(Character.toUpperCase(ch));
+            }
+        }
+        return sb.toString();
     }
 
     private void refreshPreview() {

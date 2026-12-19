@@ -88,6 +88,12 @@ sleep 8
 timeout 30 adb shell am start -n "$PKG/.MainActivity" > /dev/null 2>&1
 sleep 15
 photo "s-MainActivity-settled"
+# The face probe: the same figure at six sizes in both faces, so the fallback size is measured
+# rather than guessed.
+timeout 30 adb shell am start -n "$PKG/.HeroProbeActivity" > /dev/null 2>&1
+sleep 3
+photo "hero-probe"
+python3 scripts/ui.py text > "$OUT/text-hero-probe.txt" 2>/dev/null
 python3 scripts/ui.py text > "$OUT/text-MainActivity-settled.txt" 2>/dev/null
 
 echo "== phase A: every screen"
@@ -181,7 +187,9 @@ fi
 # A real backup file first, so the restore has something to pick: the app saves one into
 # Downloads through the system picker, then the same picker hands it back.
 chain backup-save BackupActivity "احفظ نسخة" "Save"
-chain backup-restore BackupActivity "رجّع نسخة" "backup"
+# The picker opens on the file that was just saved, named masareefy-<stamp>: that row is the one
+# to press, then the app asks before it writes anything.
+chain backup-restore BackupActivity "رجّع نسخة" "masareefy"
 # The seasonal card sits under the budget card, so the screen is scrolled to it before the button
 # is pressed; without that the chain pressed nothing and photographed the top of the screen twice.
 chain_scrolled() { # name activity label...
@@ -198,8 +206,10 @@ chain_scrolled() { # name activity label...
   done
   python3 scripts/ui.py text > "$OUT/text-$name.txt" 2>/dev/null
 }
-chain_scrolled seasonal PlanActivity "إضافة بند موسمي" "الشهر"
-chain_scrolled seasonal-b PlanActivity "إضافة بند موسمي" "ديسمبر"
+# The seasonal items live on the «نظرة عامة» tab of the plan screen, not further down the budget
+# tab; scrolling alone found nothing there.
+chain_scrolled seasonal PlanActivity "نظرة عامة" "إضافة بند موسمي" "الشهر"
+chain_scrolled seasonal-b PlanActivity "نظرة عامة" "إضافة بند موسمي" "ديسمبر"
 chain installments-add InstallmentsActivity "أضف قسط"
 
 # Phase D: the same home screen from the other side of the budget. The line under the amount has
@@ -207,7 +217,7 @@ chain installments-add InstallmentsActivity "أضف قسط"
 echo "== phase D: home inside the budget"
 budget "home inside budget"
 timeout 30 adb shell am force-stop $PKG > /dev/null 2>&1
-timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true --el seed_extra_income 2000000 > /dev/null 2>&1
+timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true --el seed_extra_income 2000000 --el seed_budget 500000 > /dev/null 2>&1
 sleep 7
 photo "s-MainActivity-inside-budget"
 python3 scripts/ui.py text > "$OUT/text-MainActivity-inside-budget.txt" 2>/dev/null
