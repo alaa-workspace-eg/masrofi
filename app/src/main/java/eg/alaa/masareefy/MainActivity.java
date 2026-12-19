@@ -431,10 +431,10 @@ public class MainActivity extends Activity {
         }
 
         setDirection("out");
-        // The one figure on the screen that came out as empty boxes on the device when it read
-        // zero: it takes the same face the plan screen's ring uses, which draws a zero correctly at
-        // a large size.
-        todayTotal.setTypeface(Fonts.semi());
+        // The big figure is the one place the bundled Cairo face fails on the device: at this size
+        // its zero and its decimal point come out as empty boxes, while the other digits draw. It
+        // uses the system face instead, which draws the same Arabic-Indic digits at any size.
+        todayTotal.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         todayTotal.setIncludeFontPadding(true);
         Fonts.markBold(monthTotal);
         Fonts.markBold(monthIncome);
