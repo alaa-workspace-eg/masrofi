@@ -320,6 +320,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
+            android:breakStrategy="simple"
             android:textColor="@color/muted"
             android:textSize="11sp" />
 

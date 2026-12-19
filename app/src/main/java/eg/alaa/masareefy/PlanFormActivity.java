@@ -107,8 +107,12 @@ public class PlanFormActivity extends Activity {
             badgeView.setText("");
             badgeView.setCompoundDrawablesRelative(null, null, d, null);
             badgeView.setCompoundDrawablePadding(0);
-        } else {
+        } else if (abbr.length() > 0 && !"\u2026".equals(abbr)) {
             badgeView.setText(abbr);
+        } else {
+            // No icon and no abbreviation used to leave a "…" in the badge, which reads as an image
+            // that failed to load. The badge keeps its circle and says nothing instead.
+            badgeView.setText("");
         }
 
         // Each mode names itself: a دخل screen does not talk about an اشتراك.
@@ -252,6 +256,13 @@ public class PlanFormActivity extends Activity {
     }
 
     private void refreshLabels() {
+        // An installment with no number of payments is not a thing he can save: start the field at
+        // a real number instead of zero, and he can change it.
+        EditText countField = (EditText) findViewById(R.id.inst_count_input);
+        String countNow = countField.getText().toString().trim();
+        if (countNow.length() == 0 || "0".equals(countNow)) {
+            countField.setText("12");
+        }
         renderPayday();
         catLabel.setText(category.length() == 0 ? getString(R.string.pick_category) : category);
         accountLabel.setText(account.length() == 0 ? getString(R.string.pick_account) : account);
