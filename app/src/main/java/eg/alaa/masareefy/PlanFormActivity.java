@@ -638,10 +638,6 @@ public class PlanFormActivity extends Activity {
             if (noteTwo != null) {
                 noteTwo.setText(R.string.payday_note_two);
             }
-            TextView noteThree = (TextView) findViewById(R.id.payday_note_three);
-            if (noteThree != null) {
-                noteThree.setText(R.string.payday_note_three);
-            }
         }
         // The plans keep the day they will actually be charged on.
         if (two.size() > 0) {

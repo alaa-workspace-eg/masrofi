@@ -565,15 +565,17 @@ public class AddActivity extends Activity {
         }
         chipsBox.removeAllViews();
         List<Cat> list = db.categories("in".equals(direction) ? "income" : "expense");
-        // Two rows of four, the pager he drew: every chip in view, nothing to scroll for.
-        int split = Math.min(4, list.size());
-        chipsBox.addView(chipRow(list, 0, split));
-        if (split < list.size()) {
-            LinearLayout second = chipRow(list, split, list.size());
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, WRAP);
-            lp.topMargin = dp(8);
-            second.setLayoutParams(lp);
-            chipsBox.addView(second);
+        // Four to a row, each sharing the width. A row of nine squeezed them into vertical
+        // slivers; a row of four keeps every name readable and nothing off the screen.
+        for (int from = 0; from < list.size(); from += 4) {
+            int to = Math.min(from + 4, list.size());
+            LinearLayout row = chipRow(list, from, to);
+            if (from > 0) {
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, WRAP);
+                lp.topMargin = dp(8);
+                row.setLayoutParams(lp);
+            }
+            chipsBox.addView(row);
         }
     }
 
@@ -584,14 +586,8 @@ public class AddActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         row.setLayoutParams(new LinearLayout.LayoutParams(MATCH, WRAP));
-        int count = Math.max(1, to - from);
         for (int i = from; i < to; i++) {
-            View chip = catChip(list.get(i));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, WRAP, 1f);
-            if (i > from) {
-                lp.setMarginStart(dp(6));
-            }
-            row.addView(chip, lp);
+            row.addView(catChip(list.get(i)));
         }
         return row;
     }
@@ -601,7 +597,7 @@ public class AddActivity extends Activity {
         TextView t = tv(c.name, 13, on ? R.color.on_accent : R.color.ink_text, false);
         t.setGravity(Gravity.CENTER);
         t.setBackgroundResource(on ? R.drawable.bg_pill_on : R.drawable.bg_pill);
-        t.setPadding(dp(12), dp(9), dp(12), dp(9));
+        t.setPadding(dp(8), dp(9), dp(8), dp(9));
         android.graphics.drawable.Drawable icon = getResources().getDrawable(on
                 ? R.drawable.ic_check : Icons.resFor(this, c.name));
         icon.setBounds(0, 0, dp(14), dp(14));
@@ -609,8 +605,8 @@ public class AddActivity extends Activity {
                 android.graphics.PorterDuff.Mode.SRC_IN);
         t.setCompoundDrawablesRelative(icon, null, null, null);
         t.setCompoundDrawablePadding(dp(6));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(WRAP, WRAP);
-        lp.setMargins(dp(4), 0, dp(4), 0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, WRAP, 1f);
+        lp.setMargins(dp(3), 0, dp(3), 0);
         t.setLayoutParams(lp);
         t.setOnClickListener(new View.OnClickListener() {
             @Override

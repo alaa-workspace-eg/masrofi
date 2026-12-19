@@ -332,13 +332,6 @@
             android:textColor="@color/muted"
             android:textSize="11sp" />
 
-        <TextView
-            android:id="@+id/payday_note_three"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:breakStrategy="simple"
-            android:textColor="@color/muted"
-            android:textSize="11sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
