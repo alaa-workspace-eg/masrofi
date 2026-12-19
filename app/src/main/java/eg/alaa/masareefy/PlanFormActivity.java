@@ -475,11 +475,27 @@ public class PlanFormActivity extends Activity {
     private void pickAccount() {
         final List<Card> cards = db.cards();
         final List<String> names = new ArrayList<String>();
-        if (!mode.equals(MODE_INST)) {
-            names.add("كاش");
-        }
-        for (int i = 0; i < cards.size(); i++) {
-            names.add(cards.get(i).name);
+        final List<Long> ids = new ArrayList<Long>();
+        if (mode.equals(MODE_INST)) {
+            // A plan is paid off on one card, so an installment still picks from the cards.
+            for (int i = 0; i < cards.size(); i++) {
+                names.add(cards.get(i).name);
+                ids.add(Long.valueOf(cards.get(i).id));
+            }
+        } else {
+            // Every account he can be charged from. This list used to come from the card table,
+            // which is empty for someone who added his accounts the normal way, so the form showed
+            // nothing but «كاش» while his bank accounts sat on the accounts screen.
+            List<Account> accts = db.moneyAccounts();
+            for (int i = 0; i < accts.size(); i++) {
+                Account a = accts.get(i);
+                names.add(a.name);
+                ids.add(Long.valueOf(cardOf(cards, a.id)));
+            }
+            if (names.isEmpty()) {
+                names.add("كاش");
+                ids.add(Long.valueOf(0));
+            }
         }
         if (names.isEmpty()) {
             toast(getString(R.string.need_card_first));
@@ -488,21 +504,21 @@ public class PlanFormActivity extends Activity {
         Ui.choose(this, getString(R.string.account_label), null, names, -1, new Ui.Picker() {
             @Override
             public void pick(int which) {
-                if (!mode.equals(MODE_INST)) {
-                    if (which == 0) {
-                        account = "كاش";
-                        cardId = 0;
-                    } else {
-                        account = names.get(which);
-                        cardId = cards.get(which - 1).id;
-                    }
-                } else {
-                    account = names.get(which);
-                    cardId = cards.get(which).id;
-                }
+                account = names.get(which);
+                cardId = ids.get(which).longValue();
                 refreshLabels();
             }
         });
+    }
+
+    /** The card that draws on this account, or 0 when the account has no card behind it. */
+    private long cardOf(List<Card> cards, long accountId) {
+        for (int i = 0; i < cards.size(); i++) {
+            if (cards.get(i).accountId == accountId) {
+                return cards.get(i).id;
+            }
+        }
+        return 0;
     }
 
     /** The next payday from today: the day the money actually lands, not a fixed day of the month. */
