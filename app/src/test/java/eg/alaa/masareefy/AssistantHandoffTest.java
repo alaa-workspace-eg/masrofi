@@ -58,4 +58,29 @@ public class AssistantHandoffTest {
         }
         assertTrue("the sheet does not carry the month summary title: " + texts, hasTitle);
     }
+
+    /**
+     * The same slot on a screen that draws the shared bar. The device walk reported «NO CHANGE»
+     * here, so this settles whether the press reaches the code or the walk simply cannot see a
+     * dialog window.
+     */
+    @Test
+    public void theMiddleSlotOnTheQueueScreenOpensTheSameSheet() {
+        Activity a = Robolectric.buildActivity(PendingActivity.class).setup().get();
+        View aura = a.findViewById(R.id.nav_aura);
+        assertNotNull("the queue screen has no middle slot", aura);
+        aura.performClick();
+
+        android.app.AlertDialog dlg = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull("the middle slot on the queue screen opened nothing", dlg);
+        List<String> texts = new ArrayList<String>();
+        collect(dlg.getWindow().getDecorView(), texts);
+        boolean hasTitle = false;
+        for (int i = 0; i < texts.size(); i++) {
+            if (texts.get(i).equals(a.getString(R.string.aura_sheet_title))) {
+                hasTitle = true;
+            }
+        }
+        assertTrue("the sheet does not carry the month summary title: " + texts, hasTitle);
+    }
 }

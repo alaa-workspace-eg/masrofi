@@ -116,8 +116,19 @@ for row in "${SCREENS[@]}"; do
         open_screen "$act"; continue ;;
     esac
     before=$(snap)
+    adb logcat -c > /dev/null 2>&1 || true
     press; sleep 2
     after=$(snap)
+    # The middle slot shows a dialog, and a dialog window is not part of the activity's own dump,
+    # so a press there can look like nothing happened. The app logs one line when the slot's code
+    # runs, which separates "the press never arrived" from "the walk cannot see the dialog".
+    if [ "$id" = "nav_aura" ]; then
+      if adb logcat -d -s masroofi-assistant 2>/dev/null | grep -q 'copy chars='; then
+        w "aura|$act|listener ran|the sheet code executed after the press"
+      else
+        w "aura|$act|listener never ran|the press did not reach the middle slot"
+      fi
+    fi
     # A switch keeps its state in an attribute, not in the words around it, so judge it by that
     # and then put it back the way it was found.
     case "$cls" in
