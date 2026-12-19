@@ -191,7 +191,9 @@ public class PaymentsActivity extends Activity {
             int paid = db.installmentCharges(in.id).size();
             long per = in.payments <= 0 ? 0 : in.totalCents / in.payments;
             outstanding += Math.max(0, in.totalCents - per * paid);
-            if (in.active) {
+            if (in.active && paid < in.payments) {
+                // A plan with every payment made is finished, not active: counting it here made
+                // the header say «قسط نشط» while the plan's own row said «باقي ٠ قسط».
                 active++;
                 long next = nextDue(in, paid);
                 if (next > 0 && (nearest == 0 || next < nearest)) {

@@ -578,25 +578,22 @@ public class AddActivity extends Activity {
     }
 
     private LinearLayout chipRow(final List<Cat> list, int from, int to) {
-        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(this);
-        scroll.setHorizontalScrollBarEnabled(false);
+        // A plain row that fits its chips to the width: a sideways scroller left the second row
+        // parked mid-way in Arabic, so its last chip was cut off at the edge of the screen.
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        scroll.addView(row, new android.widget.HorizontalScrollView.LayoutParams(WRAP, WRAP));
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setLayoutParams(new LinearLayout.LayoutParams(MATCH, WRAP));
+        int count = Math.max(1, to - from);
         for (int i = from; i < to; i++) {
-            row.addView(catChip(list.get(i)));
-        }
-        // Always start the row at its first chip, so a chip picked earlier never leaves the
-        // row parked in the middle with both ends cut off.
-        scroll.post(new Runnable() {
-            @Override
-            public void run() {
-                scroll.scrollTo(0, 0);
+            View chip = catChip(list.get(i));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, WRAP, 1f);
+            if (i > from) {
+                lp.setMarginStart(dp(6));
             }
-        });
-        LinearLayout wrap = new LinearLayout(this);
-        wrap.addView(scroll, new LinearLayout.LayoutParams(MATCH, WRAP));
-        return wrap;
+            row.addView(chip, lp);
+        }
+        return row;
     }
 
     private TextView catChip(final Cat c) {
