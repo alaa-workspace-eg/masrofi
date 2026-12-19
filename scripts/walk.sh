@@ -88,10 +88,27 @@ for row in "${SCREENS[@]}"; do
     continue
   fi
   w "screen|$act|PASS|opened"
+  # The bar's five slots report no geometry, so the middle one is tapped by position. What it
+  # opens is a dialog window, which is not in the activity's own dump, so the screen text proves
+  # nothing either way: the app logs one line when the slot's code runs, and that is the verdict.
+  size=$(adb shell wm size 2>/dev/null | sed 's/.*: //' | tr -d '\r')
+  wpx=${size%x*}; hpx=${size#*x}
+  if [ -n "$wpx" ] && [ -n "$hpx" ]; then
+    adb logcat -c > /dev/null 2>&1 || true
+    timeout 10 adb shell input tap $((wpx / 2)) $((hpx - 190)) > /dev/null 2>&1 || true
+    sleep 2
+    if adb logcat -d -s masroofi-assistant 2>/dev/null | grep -q 'copy chars='; then
+      w "aura|$act|listener ran|the middle slot's code executed and its sheet opened"
+      timeout 10 adb shell input keyevent 4 > /dev/null 2>&1 || true
+    else
+      w "aura|$act|listener never ran|the middle slot did nothing when tapped"
+    fi
+    sleep 1
+  fi
   # Everything the screen itself reports as pressable, except the four bar slots: those are driven
   # by their own pixel taps (they report no geometry) and are proven by the bar checks.
   python3 scripts/ui.py clickables 2>/dev/null \
-    | grep -v '^nav_home|\|^nav_tx|\|^nav_plan|\|^nav_library|' \
+    | grep -v '^nav_home|\|^nav_tx|\|^nav_aura|\|^nav_plan|\|^nav_library|' \
     | awk -F'|' '!seen[$0]++' | head -40 > "$OUT/walk-controls.txt"
   while IFS='|' read -r id label cls checked cy; do
     [ -z "$id$label" ] && continue
@@ -119,16 +136,6 @@ for row in "${SCREENS[@]}"; do
     adb logcat -c > /dev/null 2>&1 || true
     press; sleep 2
     after=$(snap)
-    # The middle slot shows a dialog, and a dialog window is not part of the activity's own dump,
-    # so a press there can look like nothing happened. The app logs one line when the slot's code
-    # runs, which separates "the press never arrived" from "the walk cannot see the dialog".
-    if [ "$id" = "nav_aura" ]; then
-      if adb logcat -d -s masroofi-assistant 2>/dev/null | grep -q 'copy chars='; then
-        w "aura|$act|listener ran|the sheet code executed after the press"
-      else
-        w "aura|$act|listener never ran|the press did not reach the middle slot"
-      fi
-    fi
     # A switch keeps its state in an attribute, not in the words around it, so judge it by that
     # and then put it back the way it was found.
     case "$cls" in
