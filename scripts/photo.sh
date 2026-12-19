@@ -269,7 +269,7 @@ echo "== done: $(grep -c '^photo|' "$LOG") photographs, $(grep -c '|nothing open
 echo "== phase M: marketing frames"
 budget "marketing"
 timeout 30 adb shell am force-stop $PKG > /dev/null 2>&1
-timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true --ez show_amounts true > /dev/null 2>&1
+timeout 30 adb shell am start -n "$PKG/.MainActivity" --ez seed_demo true --ez show_amounts true --ez seed_marketing true > /dev/null 2>&1
 sleep 7
 photo "m-home"
 for act in AddActivity HarvestActivity InstallmentsActivity PendingActivity TransactionsActivity; do

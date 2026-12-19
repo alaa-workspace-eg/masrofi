@@ -34,6 +34,41 @@ public final class DemoSeed {
         db.insertExpense(e);
     }
 
+    /**
+     * Extras for the marketing frames only: invented messages still waiting in the queue and an
+     * invented salary in the period, so those two screens have something real to show.
+     */
+    public static void marketingExtras(ExpenseDb db) {
+        String[][] waiting = {
+                {"NILE MART", "24000"},
+                {"UBER", "9500"},
+                {"AMAZON", "132500"},
+        };
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < waiting.length; i++) {
+            PendingExpense p = new PendingExpense();
+            p.amountCents = Long.parseLong(waiting[i][1]);
+            p.merchant = waiting[i][0];
+            p.sender = "CIB";
+            p.cardLast4 = "3390";
+            p.category = "";
+            p.rawBody = "invented demo message";
+            p.sourceHash = "demo-marketing-" + i;
+            p.receivedAt = now - (i + 1) * 3600000L;
+            p.happenedAt = p.receivedAt;
+            p.kind = "card_purchase";
+            db.insertPending(p);
+        }
+        Expense salary = new Expense();
+        salary.amountCents = 1200000L;
+        salary.category = "\u0631\u0627\u062a\u0628";
+        salary.method = "\u0628\u0646\u0643 \u0645\u0635\u0631";
+        salary.note = "\u0627\u0644\u0645\u0631\u062a\u0628";
+        salary.direction = "in";
+        salary.createdAt = now - 3L * 86400000L;
+        db.insertExpense(salary);
+    }
+
     public static void fill(ExpenseDb db) {
         if (!db.accountsFull().isEmpty()) {
             return;

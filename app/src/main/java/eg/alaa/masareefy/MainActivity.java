@@ -217,6 +217,11 @@ public class MainActivity extends Activity {
                 db.setMonthlyBudget(budget);
             }
         }
+        if (debuggable && getIntent() != null && getIntent().hasExtra("seed_marketing")) {
+            // Marketing frames only: invented messages waiting in the queue and an invented
+            // salary, so the queue and the harvest are not photographed empty.
+            DemoSeed.marketingExtras(db);
+        }
         if (debuggable && getIntent() != null && getIntent().hasExtra("show_amounts")) {
             // Marketing photographs need the real figures on screen: the eye toggle is a static
             // that survives a relaunch, so it is set explicitly rather than inherited.
