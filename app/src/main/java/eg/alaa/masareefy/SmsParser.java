@@ -616,16 +616,48 @@ public class SmsParser {
     private static final Pattern ACC_IN =
             Pattern.compile("(?:الى|إلى)\\s*حسابك|لحسابك|لحساب\\s*[*0-9]");
 
-    /** 733*9025, ********6621 and ending with#5071 all reduce to the last four digits. */
-    private static String last4(String value) {
+    /**
+     * A run of masks: two or more of X, * or a bullet, a single one that opens a word and is
+     * followed by a digit (banks write the account that way), or three or more dots. Two dots in
+     * ordinary prose are not a mask.
+     */
+    private static final Pattern MASK_RUN = Pattern.compile(
+            "(?:[Xx*\u2022]{2,}|(?<![A-Za-z0-9])[Xx*\u2022](?=[0-9])|\\.{3,})");
+
+    /** The digits that follow a mask: three or four of them, and nothing after a fifth. */
+    private static final Pattern MASK_TAIL =
+            Pattern.compile("^\\s*[-\u2013\u2014]?\\s*([0-9]{3,4})(?![0-9])");
+
+    /**
+     * 733*9025, ********6621 and ending with#5071 all reduce to the last four digits.
+     *
+     * When the value carries a mask, the mask decides: the digits after the LAST mask run, and
+     * only when there are exactly four. "101XX58XXX01" has two digits after its last mask, so the
+     * answer is that we do not know the account, not a guess that could match the wrong one. A
+     * mask followed by three digits means the first of the four is itself masked: "XXX675" is
+     * "X675", which is how the card is shown on screen.
+     */
+    static String last4(String value) {
         String v = value == null ? "" : value.trim();
+        Matcher mask = MASK_RUN.matcher(v);
+        int lastEnd = -1;
+        while (mask.find()) {
+            lastEnd = mask.end();
+        }
+        if (lastEnd >= 0) {
+            Matcher tail = MASK_TAIL.matcher(v.substring(lastEnd));
+            if (tail.find()) {
+                String d = tail.group(1);
+                return d.length() == 4 ? d : "X" + d;
+            }
+            return "";
+        }
         Matcher m = Pattern.compile("([0-9]{4,16})\\s*$").matcher(v);
         if (m.find()) {
             String d = m.group(1);
             return d.length() > 4 ? d.substring(d.length() - 4) : d;
         }
-        String digits = v.replace("*", "").trim();
-        return digits;
+        return v.replace("*", "").trim();
     }
 
     /** "WE-FBB-Pre" is a biller code: split on the hyphen and match the first token. */
@@ -861,6 +893,8 @@ public class SmsParser {
                 sb.append((char) ('0' + (c - '\u06F0')));
             } else if (c == '\u066B') {
                 sb.append('.');
+            } else if (c == '\u066C') {
+                sb.append(',');
             } else if (c == '\u00A0') {
                 sb.append(' ');
             } else {

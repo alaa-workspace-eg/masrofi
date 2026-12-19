@@ -12,6 +12,9 @@
         <item name="android:textColorSecondary">@color/muted</item>
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:alertDialogTheme">@style/MasrofiDialog</item>
+        <!-- One family with a real bold, so a "bold" line is the bundled face and not the
+             system's stand-in for it. -->
+        <item name="android:fontFamily">@font/cairo</item>
     </style>
 
     <style name="MasrofiDialog" parent="@android:style/Theme.Material.Dialog.Alert">

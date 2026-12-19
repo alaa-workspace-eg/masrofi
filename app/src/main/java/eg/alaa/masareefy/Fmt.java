@@ -110,6 +110,11 @@ public final class Fmt {
             return -1L;
         }
         String s = latin(raw.trim()).replace(" ", "").replace("\u00A0", "");
+        // U+066C is the Arabic thousands separator and U+066B its decimal point. Left in, the
+        // number stops being a number and the whole message is dropped, which is how an amount
+        // of 2,500.10 disappeared.
+        s = s.replace('\u066C', ',');
+        s = s.replace('\u066B', '.');
         s = s.replace(',', '.');
         if (s.length() == 0) {
             return -1L;
