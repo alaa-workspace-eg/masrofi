@@ -1,0 +1,27 @@
+--- /tmp/new.apk
+--- files inside: 234
+--- assets
+ok     assets/Cairo-Bold.ttf
+ok     assets/Cairo-Regular.ttf
+ok     assets/Cairo-SemiBold.ttf
+ok     assets/catalogue.json
+STRAY  assets/dexopt/baseline.prof
+STRAY  assets/dexopt/baseline.profm
+ok     assets/licenses/OFL-Cairo.txt
+ok     assets/sms_patterns.json
+--- product parts
+ok     classes.dex
+ok     resources.arsc
+ok     AndroidManifest.xml
+--- owner files and keys
+ok     no owner file, no key material
+--- signature files
+ok     META-INF/CIPROOF.RSA
+ok     META-INF/CIPROOF.SF
+ok     META-INF/MANIFEST.MF
+ok     META-INF/androidx.profileinstaller_profileinstaller.version
+ok     META-INF/androidx.startup_startup-runtime.version
+ok     META-INF/androidx.tracing_tracing.version
+ok     META-INF/com/android/build/gradle/app-metadata.properties
+ok     META-INF/version-control-info.textproto
+AUDIT FAIL: something in this APK does not belong in the product

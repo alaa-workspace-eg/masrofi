@@ -1,0 +1,54 @@
+== environment
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+List of devices attached
+emulator-5554	device
+
+30
+[PASS] install - APK installed from old.apk (12:45:33)
+shot 01-first-launch
+[PASS] first launch - SMS intro shown (12:45:41)
+tap مش دلوقتي at 548,1429
+shot 02-sms-denied
+[PASS] title inset - the accounts pill sits inside the right margin (587..992 of 1080) (12:45:51)
+[PASS] deny SMS - app usable after declining (12:45:55)
+[INFO] sms prompt again - no second SMS prompt on this install; going straight to the grant (12:46:01)
+[INFO] grant SMS - permission grant attempted (12:46:01)
+[PASS] adb root - the shell is root, so screens can be opened by name (12:46:04)
+shot 01-seeded-accounts
+[PASS] old build seeded - the installed build put its six placeholder accounts on the phone (12:46:36)
+not found: إضافة حساب
+[INFO] account form - the accounts screen's add button did not open the provider grid; opened the form by name (12:47:19)
+tap CIB at 871,801
+tap التالي at 540,1423
+tap حفظ at 540,775
+[INFO] his account - a named account with a balance was added on top of the seeded ones (12:48:25)
+[PASS] his account listed - his own account is on the accounts screen with the seeded ones (12:48:49)
+tap btn_add_expense at 132,1922
+tap Bank Misr at 540,1634
+[PASS] entry account - the entry is pointed at his own account, so the six stay untouched (12:49:17)
+tap بقالة at 937,839
+WARN no-visible-change after tap on بقالة
+[PASS] upgrade install - the new build installed over the old one without uninstalling (12:50:12)
+shot 02-home-after-upgrade
+shot 03-accounts-after-upgrade
+[PASS] accounts survived - the six placeholders and his own account are all still there after the upgrade (12:50:55)
+[PASS] his account named - his own account is still listed by name (12:50:55)
+[PASS] balance survived - his account still carries the balance he gave it (12:50:55)
+shot 04-transactions-after-upgrade
+[FAIL] ledger survived - the ledger changed across the upgrade (١ -> ) (12:51:02)
+[PASS] transaction survived - the transaction recorded before the upgrade is still listed (12:51:02)
+[PASS] upgrade crash - no crash after the upgrade (12:51:03)
+shot 05-leftovers-row
+[PASS] leftovers offered - the accounts screen offers the placeholder cleanup (12:51:27)
+tap شوفهم وقرر at 540,1714
+shot 06-leftovers-preview
+[PASS] leftovers preview - the preview names exactly the six placeholders (12:51:38)
+[PASS] leftovers preview safe - his own account is not in the removal list (12:51:38)
+tap امسح دول at 862,1551
+shot 07-leftovers-done
+shot 08-accounts-after-cleanup
+[PASS] leftovers removed - all six placeholders are gone from the accounts screen (12:52:20)
+[PASS] his account kept - his own account survived the cleanup (12:52:20)
+[PASS] cleanup count - the home pill counts one account after the cleanup, his own (12:52:27)
+[PASS] ledger kept - his transaction is still there after the cleanup (12:52:33)
+[PASS] cleanup once - the question is answered and does not come back (12:52:34)

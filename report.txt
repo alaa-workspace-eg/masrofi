@@ -1,0 +1,65 @@
+install|PASS|APK installed from old.apk
+first launch|PASS|SMS intro shown
+title box: 587 217 992 338 1080 2340
+title inset|PASS|the accounts pill sits inside the right margin (587..992 of 1080)
+--- after declining SMS
+كل الحسابات | ⌄ | ٢٥ نوفمبر – ٢٣ ديسمبر ⌄ | ◉ | أنفقت اليوم | ٠.٠٠ | ج.م | ◉ | حدّد ميزانية | مصروف | ٠.٠٠ | دخل | ٠.٠٠ | الصافي | ‎٠.٠٠ | التحليل | كل الحسابات (6) | ‎٠.٠٠ ج.م | ◉ | ن | ⌄ | أموالك تكفيك الشهر | مرتاح | ‎٠.٠٠ ج.م | تقدر تصرف النهاردة · فاضل ٥ يوم في المدة | المدة من ٢٥ نوفمبر لـ ٢٣ ديسمبر | أنفقت هذا الأسبوع ⌄ | ٠.٠٠ ج.م | ٠ معاملات ‹ | المعاملات | عرض الكل | لسه مسجلتش حاجة الشهر ده.
+اكتب المبلغ واضغط أضف. | + | الرئيسية | المعاملات | الخطة | المكتبة
+deny SMS|PASS|app usable after declining
+sms prompt again|INFO|no second SMS prompt on this install; going straight to the grant
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+      android.permission.RECEIVE_SMS: restricted=true
+      android.permission.READ_SMS: restricted=true
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+grant SMS|INFO|permission grant attempted
+adb root|PASS|the shell is root, so screens can be opened by name
+--- accounts as the old build left them
+ الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | ٠.٠٠ ج.م | مجموع ٥ حساب | نقدي | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | فودافون كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | الرئيسية | المعاملات | الخطة | المكتبة مجموع ٥ حساب | نقدي | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | فودافون كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | الرئيسية | المعاملات | الخطة | المكتبة فودافون كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة فودافون كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة فودافون كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة
+old build seeded|PASS|the installed build put its six placeholder accounts on the phone
+account form|INFO|the accounts screen's add button did not open the provider grid; opened the form by name
+--- account form
+‹ | إضافة حساب | خطوة ٢ من ٣ | اسم الحساب | CIB | الرقم المقنّع (اختياري) مثال 733*9025 | الرصيد الحالي | الرصيد سالب | يحسب في صافي أموالك | التالي
+his account|INFO|a named account with a balance was added on top of the seeded ones
+his account listed|PASS|his own account is on the accounts screen with the seeded ones
+entry account|PASS|the entry is pointed at his own account, so the six stay untouched
+--- accounts before the upgrade
+ الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | ٥,٠٠٠.٠٠ ج.م | مجموع ٦ حساب | نقدي | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | فودافون كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | الرئيسية | المعاملات | الخطة | المكتبة ٥,٠٠٠.٠٠ ج.م | مجموع ٦ حساب | نقدي | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | فودافون كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | الرئيسية | المعاملات | الخطة | المكتبة اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | Bank Misr | ٥,٠٠٠.٠٠ ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | Bank Misr | ٥,٠٠٠.٠٠ ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة اتصالات كاش | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | ٠.٠٠ ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | Bank Misr | ٥,٠٠٠.٠٠ ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة
+--- transactions before the upgrade
+كل المعاملات | ابحث عن حركة | الكل | مصروف | دخل | ١ معاملة
+مصروف ١٢٣.٠٠ · دخل ٠.٠٠ | اليوم — السبت ١٩ | ب | بقالة | كاش • ١٢:٤٨ م | −١٢٣.٠٠ ج.م | الرئيسية | المعاملات | الخطة | المكتبة
+Serving...
+All files should be loaded. Notifying the device.
+Performing Incremental Install
+Success
+Install command complete in 89 ms
+upgrade install|PASS|the new build installed over the old one without uninstalling
+--- accounts after the upgrade
+ الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 5000.00 ج.م | مجموع 6 حساب | نقدي | 0.00 ج.م | مش مربوط برقم | جرد رصيد | فودافون كاش | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | 0.00 ج.م | الرئيسية | المعاملات | الخطة | المكتبة فودافون كاش | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | اتصالات كاش | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | CIB ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | الرئيسية | المعاملات | الخطة | المكتبة مطابقة كشف CSV | CIB ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | فيه 6 حسابات فاضية اتحطت لوحدها أول تثبيت | مش بنمسح حاجة لوحدنا. شوفهم وقرر. | شوفهم وقرر | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة مطابقة كشف CSV | CIB ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | فيه 6 حسابات فاضية اتحطت لوحدها أول تثبيت | مش بنمسح حاجة لوحدنا. شوفهم وقرر. | شوفهم وقرر | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة مطابقة كشف CSV | CIB ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | العربي ديبت | 0.00 ج.م | مش مربوط برقم | جرد رصيد | مطابقة كشف CSV | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | فيه 6 حسابات فاضية اتحطت لوحدها أول تثبيت | مش بنمسح حاجة لوحدنا. شوفهم وقرر. | شوفهم وقرر | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة
+accounts survived|PASS|the six placeholders and his own account are all still there after the upgrade
+his account named|PASS|his own account is still listed by name
+balance survived|PASS|his account still carries the balance he gave it
+--- transactions after the upgrade
+كل المعاملات | ابحث عن حركة | الكل | مصروف | دخل | 1 معاملة
+مصروف 123.00 · دخل 0.00 | اليوم — السبت ١٩ | ب | بقالة | كاش • 12:48 م | −123.00 ج.م | الرئيسية | المعاملات | الخطة | المكتبة
+ledger survived|FAIL|the ledger changed across the upgrade (١ -> )
+transaction survived|PASS|the transaction recorded before the upgrade is still listed
+upgrade crash|PASS|no crash after the upgrade
+leftovers offered|PASS|the accounts screen offers the placeholder cleanup
+--- leftovers preview
+الحسابات الفاضية | دول بس اللي هيتشالوا. رصيدهم صفر ومفيش عليهم أي حركة: | • | نقدي | • | فودافون كاش | • | اتصالات كاش | • | CIB ديبت | • | CIB كريديت | • | العربي ديبت. | أي حساب تاني مش هيتلمس، ولو عايز تسيبهم دوس «سيبهم». | سيبهم | امسح دول
+leftovers preview|PASS|the preview names exactly the six placeholders
+leftovers preview safe|PASS|his own account is not in the removal list
+--- leftovers result
+اتشال 6 حساب | دول اللي اتشالوا: | • | نقدي | • | فودافون كاش | • | اتصالات كاش | • | CIB ديبت | • | CIB كريديت | • | العربي ديبت. | 1 حساب تاني زي ما هو، ومفيش حركة ولا رصيد اتغيّر. | تمام
+--- accounts after the cleanup
+ الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 5000.00 ج.م | مجموع 1 حساب | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 5000.00 ج.م | مجموع 1 حساب | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 5000.00 ج.م | مجموع 1 حساب | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 5000.00 ج.م | مجموع 1 حساب | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 5000.00 ج.م | مجموع 1 حساب | Bank Misr | 5000.00 ج.م | 4411 | جرد رصيد | مطابقة كشف CSV | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة
+leftovers removed|PASS|all six placeholders are gone from the accounts screen
+his account kept|PASS|his own account survived the cleanup
+cleanup count|PASS|the home pill counts one account after the cleanup, his own
+--- transactions after the cleanup
+كل المعاملات | ابحث عن حركة | الكل | مصروف | دخل | 1 معاملة
+مصروف 123.00 · دخل 0.00 | اليوم — السبت ١٩ | ب | بقالة | كاش • 12:48 م | −123.00 ج.م | الرئيسية | المعاملات | الخطة | المكتبة
+ledger kept|PASS|his transaction is still there after the cleanup
+cleanup once|PASS|the question is answered and does not come back
