@@ -39,6 +39,11 @@
     <string name="pending_group_count">%1$s رسالة</string>
     <string name="pending_group_confirmed">%1$s اتأكدوا قبل كده</string>
     <string name="pending_group_mismatch">%1$s رصيدهم مش مطابق</string>
+    <string name="audit_title">تدقيق</string>
+    <string name="audit_intro">نفس الأرقام بتتحسب مرتين، بمسارين مختلفين. لما يتفقوا الرقم متأكد، ولما يختلفوا القاعدة المكتوبة بتحكم، ولو مفيش قاعدة مكتوبة مفيش تخمين.</string>
+    <string name="audit_app_side">التطبيق: %1$s %2$s</string>
+    <string name="audit_second_side">التدقيق: %1$s %2$s</string>
+    <string name="audit_menu">تدقيق الأرقام</string>
     <string name="pending_group_confirm_all">تأكيد الكل في المجموعة</string>
     <string name="attach_body_no_accounts">الرقم %1$s مش مربوط بأي حساب، ولسه مفيش عندك حسابات. اعمل حساب بالرقم ده وهنربطه لوحده بعد كده.</string>
     <string name="attach_remembered">تم · %1$s هيتسجل عليه الرقم ده من المرة الجاية</string>

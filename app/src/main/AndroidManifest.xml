@@ -109,6 +109,12 @@
             android:parentActivityName=".LibraryActivity" />
 
         <activity
+            android:name=".AuditActivity"
+            android:exported="false"
+            android:label="@string/audit_title"
+            android:parentActivityName=".LibraryActivity" />
+
+        <activity
             android:name=".UnreadableActivity"
             android:exported="false"
             android:label="@string/unreadable_title"

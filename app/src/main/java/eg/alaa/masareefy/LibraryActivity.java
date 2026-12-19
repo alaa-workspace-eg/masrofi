@@ -163,6 +163,7 @@ public class LibraryActivity extends Activity {
         tools.tiles.add(new Tile(R.string.menu_merchant_rules, R.drawable.ic_work, MainActivity.class, "rules"));
         tools.tiles.add(new Tile(R.string.menu_export, R.drawable.ic_arrow_up, MainActivity.class, "export"));
         tools.tiles.add(new Tile(R.string.backup_title, R.drawable.ic_arrow_down, BackupActivity.class, null));
+        tools.tiles.add(new Tile(R.string.audit_menu, R.drawable.ic_sliders, AuditActivity.class, null));
         tools.tiles.add(new Tile(R.string.settings_title, R.drawable.ic_gear, SettingsActivity.class, null));
         sections.add(tools);
     }
