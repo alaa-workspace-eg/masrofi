@@ -445,9 +445,10 @@ public class MainActivity extends Activity {
         Fonts.markBold(monthIncome);
         Fonts.markBold(monthLeft);
         Fonts.apply(getWindow().getDecorView());
-        // After the tree walk, not before it: Fonts.apply gives every text view the bundled face
-        // and was putting Cairo back on this one a line after it was set.
-        todayTotal.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        // The figure keeps the bundled face like everything around it. What looked like empty
+        // squares in a photograph is the Arabic-Indic zero: Cairo draws it as a dot, so "٠.٠٠" is
+        // four small marks and always was. Nothing is missing from the face.
+        Fonts.markBold(todayTotal);
         refresh();
         if (getIntent() != null && getIntent().getBooleanExtra("aura", false)) {
             // The old entry point still means the same thing: hand the month to the assistant.
