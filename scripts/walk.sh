@@ -92,7 +92,7 @@ for row in "${SCREENS[@]}"; do
   # by their own pixel taps (they report no geometry) and are proven by the bar checks.
   python3 scripts/ui.py clickables 2>/dev/null \
     | grep -v '^nav_home|\|^nav_tx|\|^nav_plan|\|^nav_library|' \
-    | awk -F'|' '!seen[$0]++' | head -16 > "$OUT/walk-controls.txt"
+    | awk -F'|' '!seen[$0]++' | head -40 > "$OUT/walk-controls.txt"
   while IFS='|' read -r id label cls checked cy; do
     [ -z "$id$label" ] && continue
     budget "control ${id:-$label} on $act"
@@ -133,6 +133,16 @@ for row in "${SCREENS[@]}"; do
     esac
     if [ "$before" != "$after" ]; then
       w "control|$act|${id:-$label}|changed|$(focus)"
+      now=$(focus)
+      case "$now" in
+        *masareefy*) if [ "${now##*.}" != "$act" ]; then
+            stext=$(python3 scripts/ui.py text 2>/dev/null | tr '|' ' ' | tr -s ' ')
+            slines=$(echo "$stext" | tr ' ' '\n' | grep -c '.')
+            if [ "${slines:-0}" -lt 6 ]; then
+              w "screen-empty|$act|${id:-$label}|EMPTY|opened ${now##*.} with $slines words"
+            fi
+          fi ;;
+      esac
       # If what opened is a dialog, it has to contain something: a dialog with a title and a
       # button and nothing else is the failure he hit three times.
       dlg=$(python3 scripts/ui.py dialog 2>/dev/null)
