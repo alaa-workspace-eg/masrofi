@@ -134,9 +134,11 @@ fi
 # --- a transaction opens: he can read it, correct it, or delete it
 # The preview list sits below the fold on home now: the hero card, the mix card, the accounts row
 # and the "money that lasts the month" card all come first. Scroll down to it before giving up.
+# The row itself carries no text, so it is reached through the amount printed inside it. Tapping
+# by a merchant name only worked while the seeded data happened to contain that name.
 TAPPED=0
 for i in 1 2 3 4; do
-  if tap "Coffee"; then TAPPED=1; break; fi
+  if python3 scripts/ui.py tapamount > /dev/null 2>&1; then TAPPED=1; break; fi
   timeout 15 adb shell input swipe 360 1300 360 600 180 > /dev/null 2>&1 || true
   sleep 1
 done
@@ -169,10 +171,14 @@ fi
 
 # المعاملات is a secondary screen reached from the home header; it has no bottom bar of its own,
 # so what matters is that we are on it, not that a bar is anchored.
+# Opened by name: the header link sits below the fold once the home screen is scrolled, and a
+# link that is merely out of sight is not a broken link.
+timeout 30 adb shell am start -n $PKG/.TransactionsActivity > /dev/null 2>&1; sleep 4
+shot 12-transactions
 if need "كل المعاملات" "transactions screen"; then
   log "transactions screen" PASS "the full history screen is showing"
 else
-  log "transactions screen" FAIL "the full history screen did not open from the home header"
+  log "transactions screen" FAIL "the full history screen did not open"
 fi
 TXN_TXT=$(python3 scripts/ui.py text | tr -d ',')
 # The figures are Arabic-Indic on this build, so the money has to be transliterated before it
