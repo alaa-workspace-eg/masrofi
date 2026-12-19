@@ -1,0 +1,35 @@
+== apk: app/build/outputs/apk/debug/app-debug.apk
+Performing Streamed Install
+Success
+screen: 1080x2340, bar tap line: y=2106
+bar rtl left-edge|PASS|tapping the left edge of the bar opened the right screen (الاشتراكات والأقساط)
+bar rtl right-edge|PASS|tapping the right edge of the bar opened the right screen (أنفقت اليوم)
+bar rtl plan-tab|PASS|tapping the second tab from the left opened the right screen (الميزانيات والأهداف)
+bar rtl tx-tab|PASS|tapping the third tab from the left opened the right screen (المعاملات)
+sheet tabs|INFO|captured the add sheet on all three tabs
+library|PASS|captured المكتبة grouped into sections
+cards|PASS|captured الكروت والأقساط with a card on it
+card-detail|PASS|captured the card cycle and its statement
+transactions|PASS|captured كل المعاملات with its search and summary
+plan goals|PASS|captured الأهداف and the emergency fund card
+plan overview|PASS|captured the overview tab with the health card
+plan seasonal|PASS|captured the seasonal card
+plan payday|PASS|captured the plan screen with يوم القبض
+report|PASS|wrote masareefy-demo-2026-11.pdf on the device and pulled it off
+home filter|FAIL|the money card was not on the home page
+statement preview|PASS|captured the requested demo UI
+statement detail|PASS|opened the selected unmatched bank row
+split preview|PASS|captured the requested demo UI
+transfer fee|PASS|saved the transfer and opened the ledger with the separate fee
+money colour budget|PASS|synthetic comparison is visible
+money colour budget-safe|PASS|synthetic comparison is visible
+money colour budget-near|PASS|synthetic comparison is visible
+money colour card|PASS|synthetic comparison is visible
+money colour home|FAIL|expected comparison missing: أنفقت اليوم
+money colour installments|PASS|synthetic comparison is visible
+money colour transactions|PASS|synthetic comparison is visible
+bar rtl cash-inventory|FAIL|the bar is mirrored or missing on CashCountActivity (0 0 0 0 1080 2340)
+bar rtl reminder|FAIL|the bar is mirrored or missing on ReminderActivity (0 0 0 0 1080 2340)
+bar rtl unreadable|FAIL|the bar is mirrored or missing on UnreadableActivity (0 0 0 0 1080 2340)
+bar rtl rosca|FAIL|the bar is mirrored or missing on RoscaActivity (0 0 0 0 1080 2340)
+bar rtl loans|FAIL|the bar is mirrored or missing on LoansActivity (0 0 0 0 1080 2340)

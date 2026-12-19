@@ -1,0 +1,2 @@
+Success
+Starting: Intent { cmp=eg.alaa.masareefy/.MainActivity (has extras) }

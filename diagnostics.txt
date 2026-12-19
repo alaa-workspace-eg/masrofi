@@ -1,0 +1,25 @@
+sdk=/usr/local/lib/android/sdk
+cmdline-tools=/usr/local/lib/android/sdk/cmdline-tools/latest/
+kvm=crw-rw---- 1 root kvm 10, 232 Dec 19 12:42 /dev/kvm
+kvm_rw=no
+vmx=4
+avd_exit=0
+total 8
+drwxr-xr-x 2 runner runner 4096 Dec 19 12:43 test.avd
+-rw-r--r-- 1 runner runner   81 Dec 19 12:43 test.ini
+Available Android Virtual Devices:
+    Name: test
+  Device: pixel_5 (Google)
+    Path: /home/runner/.android/avd/test.avd
+  Target: Default Android System Image
+          Based on: Android 11.0 ("R") Tag/ABI: default/x86_64
+  Sdcard: 512 MB
+kvm_rw_after=yes
+boot[1]=
+boot[2]=
+boot[3]=1
+List of devices attached
+emulator-5554	device
+
+/usr/local/lib/android/sdk/platform-tools/adb
+booted=1
