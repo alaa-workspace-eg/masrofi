@@ -651,6 +651,9 @@ public class AddActivity extends Activity {
         arrow.setTextDirection(View.TEXT_DIRECTION_LTR);
         LinearLayout.LayoutParams arrowLp = new LinearLayout.LayoutParams(WRAP, WRAP);
         arrowLp.leftMargin = dp(8);
+        // The row reads right to left, so the arrow's physical right side faces the value. Without
+        // this the value and the arrow ran together and «مقفول‹» read as one word.
+        arrowLp.rightMargin = dp(10);
         header.addView(arrow, arrowLp);
         header.setOnClickListener(new View.OnClickListener() {
             @Override
