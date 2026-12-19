@@ -85,7 +85,10 @@ public class Catalogue {
         } else if (trimmed.length() > 1 && trimmed.charAt(0) < 128) {
             it.abbr = trimmed.substring(0, 2).toUpperCase();
         } else {
-            it.abbr = trimmed.substring(0, 1);
+            // An Arabic name in a badge: two letters cut the word in half («في» out of «فيزا»),
+            // so a short first word is kept whole and a long one gives its first letter.
+            String firstWord = trimmed.split("\\s+")[0];
+            it.abbr = firstWord.length() <= 4 ? firstWord : trimmed.substring(0, 1);
         }
         return it;
     }

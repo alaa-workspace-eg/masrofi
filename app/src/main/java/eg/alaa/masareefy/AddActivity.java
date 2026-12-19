@@ -935,7 +935,9 @@ public class AddActivity extends Activity {
         if (amountView == null) {
             return;
         }
-        amountView.setText(expr.length() == 0 ? "0" : Fmt.money(cents()));
+        // The entry figure speaks the same language as every other figure on the screen: Arabic
+        // digits. A Latin zero beside Arabic-Indic amounts reads as a different number system.
+        amountView.setText(expr.length() == 0 ? Fmt.money(0) : Fmt.money(cents()));
         MoneyColor.set(amountView, R.color.ink_text);
     }
 
