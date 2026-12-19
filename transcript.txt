@@ -1,0 +1,47 @@
+== environment
+Linux runnervmee2he 7.0.0-1024-azure #25-Ubuntu SMP PREEMPT Wed Dec  2 14:21:04 UTC 2026 x86_64 GNU/Linux
+List of devices attached
+emulator-5554	device
+
+30
+[PASS] install - APK installed from app-debug.apk (12:44:35)
+shot 01-first-launch
+[PASS] first launch - SMS intro shown (12:44:42)
+tap مش دلوقتي at 548,1429
+shot 02-sms-denied
+[PASS] title inset - the accounts pill sits inside the right margin (554..992 of 1080) (12:44:53)
+[PASS] deny SMS - app usable after declining (12:44:56)
+[INFO] sms prompt again - no second SMS prompt on this install; going straight to the grant (12:45:02)
+[INFO] grant SMS - permission grant attempted (12:45:02)
+[PASS] adb root - the shell is root, so screens can be opened by name (12:45:06)
+shot walk-MainActivity
+shot walk-TransactionsActivity
+shot walk-PlanActivity
+shot walk-LibraryActivity
+shot walk-AccountsActivity
+shot walk-PendingActivity
+shot walk-AddActivity
+shot walk-AddAccountActivity
+shot walk-PaymentsActivity
+shot walk-SubscriptionsActivity
+shot walk-InstallmentsActivity
+shot walk-IncomeActivity
+shot walk-RecurringActivity
+shot walk-SettingsActivity
+shot walk-SmsSettingsActivity
+shot walk-ScanActivity
+shot walk-CycleActivity
+shot walk-ReceiptsActivity
+shot walk-HarvestActivity
+shot walk-CalendarActivity
+shot walk-RoscaActivity
+shot walk-LoansActivity
+shot walk-BackupActivity
+shot walk-UnreadableActivity
+shot walk-ReadBankSmsActivity
+shot walk-CategoryActivity
+shot walk-ReminderActivity
+shot walk-ReportScheduleActivity
+shot walk-CardActivity
+shot walk-CashCountActivity
+shot walk-GoalFormActivity

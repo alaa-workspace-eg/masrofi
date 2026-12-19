@@ -1,0 +1,5 @@
+goal_name_input|مثال: سفر، سيارة|EditText|false|488
+goal_target_input|0|EditText|false|775
+goal_saved_input|0|EditText|false|775
+|الموعد النهائي (اختياري)|TextView|false|943
+|حفظ|TextView|false|1748

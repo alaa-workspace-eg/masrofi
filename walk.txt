@@ -1,0 +1,147 @@
+wired controls: 51
+=== MainActivity
+كل الحسابات | ⌄ | 25 نوفمبر – 23 ديسمبر ⌄ | ◉ | أنفقت اليوم | 0.00 | ج.م | تقدر تصرف النهاردة 0.00 ج.م
+باقي 5 يوم على الراتب | ◉ | حدّد ميزانية | مصروف | 0.00 | دخل | 0.00 | الصافي | ‎0.00 | التحليل | كل الحسابات (0) | ‎0.00 ج.م | ◉ | ⌄ | أموالك تكفيك الشهر | مرتاح | ‎0.00 ج.م | تقدر تصرف النهاردة · فاضل 5 يوم في المدة | + | الرئيسية | المعاملات | الخطة | المكتبة
+screen|MainActivity|PASS|opened
+control|MainActivity|account_pill|changed|eg.alaa.masareefy/eg.alaa.masareefy.MainActivity
+dialog|MainActivity|account_pill|has content (6 texts, 3 pressable)
+=== TransactionsActivity
+كل المعاملات | ابحث عن حركة | الكل | مصروف | دخل | 0 معاملة
+مصروف 0.00 · دخل 0.00 | مفيش معاملات بالفلتر ده | الرئيسية | المعاملات | الخطة | المكتبة
+screen|TransactionsActivity|PASS|opened
+field|TransactionsActivity|tx_search|takes the caret, as a field should|eg.alaa.masareefy/eg.alaa.masareefy.TransactionsActivity
+=== PlanActivity
+الميزانيات والأهداف | كل ميزانية اختيارية: اللي مش محددها بتبقى مقفولة، مش صفر. | الميزانيات | الأهداف | نظرة عامة | ميزانية الشهر | شهري · من 1 | اتصرف | 0.00 ج.م | حدّد الميزانية | ميزانيات الفئات | مفيش ميزانية لفئة. حدّد سقف لأي فئة وتابعها هنا. | كل الفئات (22) | الرئيسية | المعاملات | الخطة | المكتبة
+screen|PlanActivity|PASS|opened
+control|PlanActivity|الميزانيات|already open|the rest of its row responds
+=== LibraryActivity
+المكتبة | 20 أداة لإدارة أموالك | ابحث عن أداة | مصروفاتك الشهرية | 7 أدوات | المتكرر | الاشتراكات والأقساط | راتبك ودخلك | دورة الشهر | الميزانيات والأهداف | الجمعية | دفتر السلف | تحليل أموالك | 2 أدوات | حصاد شهرك | تقويم مصروفاتك | حساباتك | 3 أدوات | الرئيسية | المعاملات | الخطة | المكتبة
+screen|LibraryActivity|PASS|opened
+field|LibraryActivity|library_search|takes the caret, as a field should|eg.alaa.masareefy/eg.alaa.masareefy.LibraryActivity
+=== AccountsActivity
+الحسابات | كل حساب برصيده، ورقم الكارت المقنّع اللي البنك بيكتبه | حسابات | كروت | أصول | صافي الثروة | 0.00 ج.م | مجموع 0 حساب | مفيش حسابات لسه. ضيف حساب وابدأ برصيده الحالي. | + إضافة حساب | الرئيسية | المعاملات | الخطة | المكتبة
+screen|AccountsActivity|PASS|opened
+control|AccountsActivity|حسابات|changed the picture|eg.alaa.masareefy/eg.alaa.masareefy.AccountsActivity
+=== PendingActivity
+حاجات محتاجة تأكيد | الرسايل اللي البنك بعتها ولسه محتاجة قرارك. مفيش حاجة بتتسجل من غير ما توافق عليها. | مفيش رسايل محتاجة تأكيد | الرئيسية | المعاملات | الخطة | المكتبة
+screen|PendingActivity|PASS|opened
+aura|PendingActivity|listener never ran|the press did not reach the middle slot
+control|PendingActivity|nav_aura|NO CHANGE|eg.alaa.masareefy/eg.alaa.masareefy.PendingActivity
+=== AddActivity
+× | ↗ مصروف | ↙ دخل | ⇄ تحويل | 0.00 | 🇪🇬 جنيه | اختر الحساب | 19 ديسمبر | المتجر أو الوصف | قسم على فئات | مقفول | ‹ | بقالة | أكل | مواصلات | بنزين | فواتير | تسوق | ترفيه | صحة | تعليم | سفر | اشتراكات | عمل | تحويلات | أخرى | أقساط | الأولوية | أساسي | كمالي | مثل الفئة | 1 | 2 | 3 | ÷ | 4 | 5 | 6 | × | 7 | 8 | 9 | − | . | 0 | ⌫ | + | رسالة البنك | حفظ
+screen|AddActivity|PASS|opened
+control|AddActivity|entry_close|changed|eg.alaa.masareefy/eg.alaa.masareefy.MainActivity
+dialog|AddActivity|entry_close|has content (30 texts, 15 pressable)
+=== AddAccountActivity
+‹ | إضافة حساب | خطوة 1 من 3 | بنك | محفظة | نقد | ائتمان | ابحث عن بنكك أو محفظتك | CIB | بنك مصر | البنك الأهلي المصري | بنك القاهرة | QNB الأهلي | بنك الإسكندرية | البنك العربي | البنك العربي الأفريقي | HSBC | أخرى
+screen|AddAccountActivity|PASS|opened
+control|AddAccountActivity|‹|changed|eg.alaa.masareefy/eg.alaa.masareefy.AddAccountActivity
+dialog|AddAccountActivity|‹|has content (11 texts, 5 pressable)
+=== PaymentsActivity
+الاشتراكات والأقساط | الاشتراكات | الأقساط | اقتراحات ذكية | متوسط إنفاقك الشهري الثابت | 0.00 ج.م | + إضافة اشتراك | 0 | اشتراك نشط | — | أقرب استحقاق | 0.00 ج.م في السنة | ▦ | ◎ | لا توجد اشتراكات — أضف أول واحد وهنابعه لك | + إضافة اشتراك | كيف نتابع فواتيرك؟ | تنبيه قبل الاستحقاق، اقتراحات من مصاريفك، ومتابعة الأقساط | الرئيسية | المعاملات | الخطة | المكتبة
+screen|PaymentsActivity|PASS|opened
+control|PaymentsActivity|الاشتراكات|already open|the rest of its row responds
+=== SubscriptionsActivity
+الاشتراكات | أضف اشتراك | 0.00 | شهريًا | 0.00 | في السنة | 0 | اشتراك | مفيش اشتراكات لسه. اضغط أضف اشتراك. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|SubscriptionsActivity|PASS|opened
+control|SubscriptionsActivity|btn_add_sub|changed|eg.alaa.masareefy/eg.alaa.masareefy.SubscriptionPickerActivity
+dialog|SubscriptionsActivity|btn_add_sub|has content (34 texts, 7 pressable)
+=== InstallmentsActivity
+الاشتراكات والأقساط | الاشتراكات | الأقساط | الكروت | أضف قسط | 0.00 | شهريًا | 0.00 | في السنة | 0.00 | المدفوع | - | المتبقي | مفيش أقساط مسجلة. اضغط أضف قسط وابدأ. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|InstallmentsActivity|PASS|opened
+control|InstallmentsActivity|btn_subs|changed|eg.alaa.masareefy/eg.alaa.masareefy.SubscriptionsActivity
+dialog|InstallmentsActivity|btn_subs|has content (13 texts, 6 pressable)
+=== IncomeActivity
+راتبك ودخلك | أي دخل يتكرر بانتظام — مع تذكير قبل استحقاقه | دخل متكرر شهري | 0.00 ج.م | سجل راتبك أو أي دخل متكرر. سيظهر في «توقع رصيدك» كدخل، وسيصلك تذكير باستحقاقه. | ▤ | لا يوجد دخل متكرر مسجل | + إضافة دخل متكرر | الرئيسية | المعاملات | الخطة | المكتبة
+screen|IncomeActivity|PASS|opened
+control|IncomeActivity|+ إضافة دخل متكرر|changed|eg.alaa.masareefy/eg.alaa.masareefy.IncomeActivity
+dialog|IncomeActivity|+ إضافة دخل متكرر|has content (9 texts, 7 pressable)
+=== RecurringActivity
+المتكرر | + بند | كل بند بيتسجل لوحده في يومه كل شهر. تقدر تعدله أو تحذفه بالضغط عليه. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|RecurringActivity|PASS|opened
+control|RecurringActivity|btn_new_recurring|changed|eg.alaa.masareefy/eg.alaa.masareefy.RecurringActivity
+dialog|RecurringActivity|btn_new_recurring|has content (12 texts, 11 pressable)
+=== SettingsActivity
+الإعدادات | الرسايل | قراءة رسايل البنك | رسايل مش مفهومة | افحص رسايل البنك دلوقتي | فلوسك | دورة الشهر | النسخ الاحتياطي | مواعيد التقرير | التنبيهات | المكتبة | الرئيسية | المعاملات | الخطة | المكتبة
+screen|SettingsActivity|PASS|opened
+aura|SettingsActivity|listener never ran|the press did not reach the middle slot
+control|SettingsActivity|nav_aura|NO CHANGE|eg.alaa.masareefy/eg.alaa.masareefy.SettingsActivity
+=== SmsSettingsActivity
+رسائل البنك وقواعدها | التطبيق يقرأ رسائل البنك على التليفون نفسه، بدون إنترنت وبدون أي وسيط. | إذن قراءة الرسائل مفعّل ✓ | التسجيل التلقائي | استقبال رسائل البنك الجديدة في الخلفية | مفيش حد أقصى شهري للرسائل: كل حاجة بتتحصل على التليفون، فمفيش سيرفر ولا تكلفة. الرسالة ما بتتحفظش في حساباتك غير بعد ما تراجعها وتوافق. | كلمات رسائل البنك | الرسالة بتتحسب بس لو فيها واحدة من الكلمات دي. لو بنكك بيكتب بطريقة تانية ضيف كلمته. | ✕ debited | ✕ was charged | ✕ credited | ✕ purchase | ✕ payment | ✕ card ending | ✕ تم خصم | ✕ تم شراء | ✕ عملية شراء | ✕ تم إيداع | ✕ تم سحب | ✕ بطاقتك | ✕ تم تحويل | ✕ تحويل لحظي | ✕ سحب صراف | ✕ قيد راتب | ✕ تم رد | ✕ تم تقسيط | ✕ الحد الأدنى للسداد | ✕ تم استلام مبلغ | ✕ رقم العملية | ✕ تم دفع | ✕ سداد | مثال: تم خصم أو EGP | أضف المصروف
+screen|SmsSettingsActivity|PASS|opened
+toggle|SmsSettingsActivity|sms_auto_switch|flipped true -> false and put back|eg.alaa.masareefy/eg.alaa.masareefy.SmsSettingsActivity
+=== ScanActivity
+افحص رسايل البنك | بنقرأ رسايل البنك اللي على الموبايل في المدة اللي تختارها. مفيش رسالة بتطلع من الجهاز. | من آخر فحص | اليوم | ٣ أيام | أسبوع | شهر | من تاريخ | هنجيب الرسايل من: من آخر فحص | مفيش رسايل بنك في المدة دي | ابدأ الفحص | الرئيسية | المعاملات | الخطة | المكتبة
+screen|ScanActivity|PASS|opened
+control|ScanActivity|من آخر فحص|already open|the rest of its row responds
+=== CycleActivity
+دورة الشهر | بنشوف الشهر بيتكرر إزاي: المرتب، التحويل للكارت، وبعديهم السداد. اليوم بنعتبره نافذة مش يوم واحد. | دخل الشهر | لسه | لسه مش واضح · اتكرر 0 مرة (محتاج مرتين على الأقل) | تحويل للكارت | لسه | لسه مش واضح · اتكرر 0 مرة (محتاج مرتين على الأقل) | سداد الكارت | لسه | لسه مش واضح · اتكرر 0 مرة (محتاج مرتين على الأقل) | مفيش حاجة بتتسجل لوحدها. كل خطوة بتتسجل لما إنت تعملها أو تأكدها. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|CycleActivity|PASS|opened
+aura|CycleActivity|listener never ran|the press did not reach the middle slot
+control|CycleActivity|nav_aura|changed the picture|eg.alaa.masareefy/eg.alaa.masareefy.CycleActivity
+=== ReceiptsActivity
+صندوق الإيصالات | إيصالاتك محفوظة على الموبايل بس. مفيش رفع لأي مكان. | أضف إيصال | مفيش إيصالات لسه | أول إيصال تحفظه هيبان هنا، وممكن ترفق صورته. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|ReceiptsActivity|PASS|opened
+control|ReceiptsActivity|أضف إيصال|changed|eg.alaa.masareefy/eg.alaa.masareefy.ReceiptsActivity
+dialog|ReceiptsActivity|أضف إيصال|has content (7 texts, 6 pressable)
+=== HarvestActivity
+حصاد شهرك | شهر ديسمبر 2026 | تقرير ديسمبر 2026 | ابعت التقرير | مواعيد التقرير | ديسمبر 2026 | 0.00 | دخل | 0.00 | مصروف | 0.00 | الصافي | فلوسك راحت فين | مفيش مصاريف مسجلة في الشهر ده. | أكبر يوم | مفيش يوم واضح لسه | الأرقام دي من اللي إنت مسجّله بس. اللي مش مسجل مش محسوب. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|HarvestActivity|PASS|opened
+control|HarvestActivity|شهر ديسمبر 2026|changed|eg.alaa.masareefy/eg.alaa.masareefy.HarvestActivity
+dialog|HarvestActivity|شهر ديسمبر 2026|has content (14 texts, 7 pressable)
+=== CalendarActivity
+تقويم مصروفاتك | › | ديسمبر 2026 | ‹ | س | ح | ن | ث | ر | خ | ج | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30 | 31 | دوس على أي يوم تشوف مصاريفه. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|CalendarActivity|PASS|opened
+control|CalendarActivity|›|changed|eg.alaa.masareefy/eg.alaa.masareefy.CalendarActivity
+dialog|CalendarActivity|›|has content (46 texts, 37 pressable)
+=== RoscaActivity
+الجمعية | كل واحد بيدفع مبلغ كل شهر، وكل شهر واحد بياخد الدور. بنحسبلك دورك وفلوسك. | أضف جمعية | مفيش جمعية مسجلة | لما تضيف جمعية، هنحسبلك المبلغ اللي هتاخده في دورك. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|RoscaActivity|PASS|opened
+control|RoscaActivity|أضف جمعية|changed|eg.alaa.masareefy/eg.alaa.masareefy.RoscaActivity
+dialog|RoscaActivity|أضف جمعية|has content (10 texts, 8 pressable)
+=== LoansActivity
+دفتر السلف | السلف اللي بينك وبين الناس. مفيش حد بيتسجل تلقائي. | 0.00 | ليا عند الناس | 0.00 | عليا للناس | أضف سلفة | الدفتر فاضي | سلفة لحد أو سلفة من حد، سجّلها هنا عشان تفضل فاكرها. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|LoansActivity|PASS|opened
+control|LoansActivity|أضف سلفة|changed|eg.alaa.masareefy/eg.alaa.masareefy.LoansActivity
+dialog|LoansActivity|أضف سلفة|has content (8 texts, 7 pressable)
+=== BackupActivity
+النسخ الاحتياطي | بنعمل ملف واحد فيه كل حاجة: مصاريف، حسابات، كروت، أقساط، اشتراكات، جمعية، سلف، ميزانيات وأهداف. بتختار تحفظه فين، وترجّعه على أي موبايل. الملف على جهازك بس ومفيش رفع لأي مكان. | احفظ نسخة | رجّع نسخة | الرئيسية | المعاملات | الخطة | المكتبة
+screen|BackupActivity|PASS|opened
+control|BackupActivity|احفظ نسخة|changed|eg.alaa.masareefy/eg.alaa.masareefy.MainActivity
+dialog|BackupActivity|احفظ نسخة|has content (30 texts, 15 pressable)
+=== UnreadableActivity
+رسايل مش مفهومة | الرسايل دي وصلت ومقدرناش نقراها. افتح أي واحدة، وإنت اللي تقرر تسجلها ولا لأ. | مفيش رسايل مستنية. كل حاجة وصلت اتفهمت. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|UnreadableActivity|PASS|opened
+aura|UnreadableActivity|listener never ran|the press did not reach the middle slot
+control|UnreadableActivity|nav_aura|changed the picture|eg.alaa.masareefy/eg.alaa.masareefy.UnreadableActivity
+=== ReadBankSmsActivity
+اقرأ رسالة بنك | الصق نص الرسالة زي ما هي. هنقولك فهمنا إيه، وإنت اللي تقرر تسجلها ولا لأ. | الصق نص الرسالة هنا | اقرأ الرسالة | البنوك اللي بنفهمها | CIB · البنك الأهلي · بنك مصر · QNB · Alex Bank · HSBC · فودافون كاش · اتصالات كاش · أورنج كاش · إنستاباي | الرئيسية | المعاملات | الخطة | المكتبة
+screen|ReadBankSmsActivity|PASS|opened
+field|ReadBankSmsActivity|الصق نص الرسالة هنا|takes the caret, as a field should|eg.alaa.masareefy/eg.alaa.masareefy.ReadBankSmsActivity
+=== CategoryActivity
+الفئات | + فئة | الفئات الأساسية ثابتة. اللي بتضيفه بنفسك تقدر تعدله أو تحذفه بالضغط عليه. | مصروف | بقالة | أساسية | أكل | أساسية | مواصلات | أساسية | بنزين | أساسية | فواتير | أساسية | تسوق | أساسية | ترفيه | أساسية | الرئيسية | المعاملات | الخطة | المكتبة
+screen|CategoryActivity|PASS|opened
+control|CategoryActivity|btn_new_category|changed|eg.alaa.masareefy/eg.alaa.masareefy.CategoryActivity
+dialog|CategoryActivity|btn_new_category|has content (12 texts, 16 pressable)
+=== ReminderActivity
+تنبيه المصروف | التنبيه مقفول من الأول. لما تشغّله هيفكرك في الأوقات اللي تختارها إنت، ومش هيبعت حاجة قبل كده. | نبّهني في الأوقات دي | مفيش أوقات لسه. ضيف وقت وهنبّهك فيه. | ضيف وقت | نبّهني بجرد الكاش كل يوم 12 بالليل | الجرد بيفتح كل يوم بعد نص الليل. لو التنبيهات مقفولة هتلاقيه في الرئيسية. | الرئيسية | المعاملات | الخطة | المكتبة
+screen|ReminderActivity|PASS|opened
+toggle|ReminderActivity|نبّهني في الأوقات دي|did not move|eg.alaa.masareefy/eg.alaa.masareefy.ReminderActivity
+=== ReportScheduleActivity
+مواعيد التقرير | ينفع تشغّل أكتر من موعد. لما تفتح مصروفي هتلاقي التقرير جاهز للمشاركة، ومش هيتبعت لوحده. | اليوم اللي قبل القبض | حسب يوم القبض بعد ترحيل الإجازات. أقرب موعد: ٢٣ ديسمبر | يوم ثابت من الشهر | لو اليوم مش موجود في الشهر، الموعد يبقى آخر يوم فيه. | 1 | يوم ثابت من الأسبوع | الأحد | احفظ المواعيد
+screen|ReportScheduleActivity|PASS|opened
+toggle|ReportScheduleActivity|اليوم اللي قبل القبض|flipped false -> true and put back|eg.alaa.masareefy/eg.alaa.masareefy.ReportScheduleActivity
+=== CardActivity
+الكروت والأقساط | مفيش كروت لسه. اضغط أضف كارت. | أضف كارت | الرئيسية | المعاملات | الخطة | المكتبة
+screen|CardActivity|PASS|opened
+control|CardActivity|btn_add_card|changed|eg.alaa.masareefy/eg.alaa.masareefy.CardActivity
+dialog|CardActivity|btn_add_card|has content (9 texts, 8 pressable)
+=== CashCountActivity
+جرد الكاش | ده جرد يوم 18 ديسمبر. عدّد الكاش اللي معاك دلوقتي، وهنقارنه باللي مسجلينه. | المسجل عندنا | 0.00 ج.م | الكاش اللي عدّيته | قارن | الرئيسية | المعاملات | الخطة | المكتبة
+screen|CashCountActivity|PASS|opened
+field|CashCountActivity|الكاش اللي عدّيته|takes the caret, as a field should|eg.alaa.masareefy/eg.alaa.masareefy.CashCountActivity
+=== GoalFormActivity
+هدف ادخار | اسم الهدف | مثال: سفر، سيارة | المبلغ المطلوب | 0 | المدفّخر حاليًا | 0 | الموعد النهائي (اختياري) | اكتب المبلغ المطلوب ونحسبلك التوقع. | الأيقونة واللون | خصم تلقائي | حفظ
+screen|GoalFormActivity|PASS|opened
+field|GoalFormActivity|goal_name_input|takes the caret, as a field should|eg.alaa.masareefy/eg.alaa.masareefy.GoalFormActivity
+walk done

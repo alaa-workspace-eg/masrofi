@@ -1,0 +1,17 @@
+install|PASS|APK installed from app-debug.apk
+first launch|PASS|SMS intro shown
+title box: 554 217 992 338 1080 2340
+title inset|PASS|the accounts pill sits inside the right margin (554..992 of 1080)
+--- after declining SMS
+كل الحسابات | ⌄ | 25 نوفمبر – 23 ديسمبر ⌄ | ◉ | أنفقت اليوم | 0.00 | ج.م | تقدر تصرف النهاردة 0.00 ج.م
+باقي 5 يوم على الراتب | ◉ | حدّد ميزانية | مصروف | 0.00 | دخل | 0.00 | الصافي | ‎0.00 | التحليل | كل الحسابات (0) | ‎0.00 ج.م | ◉ | ⌄ | أموالك تكفيك الشهر | مرتاح | ‎0.00 ج.م | تقدر تصرف النهاردة · فاضل 5 يوم في المدة | + | الرئيسية | المعاملات | الخطة | المكتبة
+deny SMS|PASS|app usable after declining
+sms prompt again|INFO|no second SMS prompt on this install; going straight to the grant
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+      android.permission.RECEIVE_SMS: restricted=true
+      android.permission.READ_SMS: restricted=true
+        android.permission.READ_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+        android.permission.RECEIVE_SMS: granted=true, flags=[ USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED|RESTRICTION_INSTALLER_EXEMPT]
+grant SMS|INFO|permission grant attempted
+adb root|PASS|the shell is root, so screens can be opened by name
