@@ -40,7 +40,7 @@ public class HealthTest {
         Health.Result r = Health.score(1000000, 700000, 300000, 50000, 900000, 300000);
         assertEquals(Health.PART_FUND, r.earned[3]);
         assertEquals(100, r.score);
-        assertEquals("\u0663.\u0660 \u0634\u0647\u0648\u0631", r.values[3]);
+        assertEquals("3.0 \u0634\u0647\u0648\u0631", r.values[3]);
     }
 
     /** Heavy installments earn nothing, and nothing goes negative. */

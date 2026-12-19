@@ -446,6 +446,9 @@
     <string name="aura_sheet_title">ملخص شهرك</string>
     <string name="assistant_copied">ملخص شهرك اتنسخ — الصقه في الشات</string>
     <string name="assistant_share">ابعت ملخص شهرك</string>
+    <string name="assistant_send">إبعت</string>
+    <string name="got_it">تمام</string>
+    <string name="scan_window_now">هنجيب الرسايل من: %1$s</string>
     <string name="aura_ask">اسأل عن شهرك</string>
 
     <string name="pay_title">الاشتراكات والأقساط</string>
@@ -605,7 +608,7 @@
     <string name="net_label">الصافي</string>
     <string name="available_label">المتاح</string>
     <string name="other_label">تانية</string>
-    <string name="safe_line_over">تجاوزت المتاح بـ %1$s ج.م · %2$s على الراتب</string>
+    <string name="safe_line_over">تجاوزت المتاح بـ %1$s ج.م\n%2$s على الراتب</string>
     <string name="enough_title">أموالك تكفيك الشهر</string>
     <string name="enough_today">تقدر تصرف النهاردة</string>
     <string name="enough_days_fmt">فاضل %d يوم في المدة</string>
@@ -631,7 +634,7 @@
     <string name="cycle_card_inst">تقدير أقساط الفاتورة الجاية %1$s ج.م</string>
     <string name="cycle_card_dates">تُقفل %1$s · تُستحق %2$s</string>
     <string name="cycle_card_avail">المتاح من الحد %1$s ج.م</string>
-    <string name="safe_line_fmt">تقدر تصرف النهاردة %1$s ج.م · %2$s على الراتب</string>
+    <string name="safe_line_fmt">تقدر تصرف النهاردة %1$s ج.م\n%2$s على الراتب</string>
     <string name="cycle_range_fmt">الدورة من %1$s لـ %2$s</string>
     <string name="shortcut_cash_long">سجّل مصروف كاش في ثانية</string>
     <string name="tag_must">لازم</string>

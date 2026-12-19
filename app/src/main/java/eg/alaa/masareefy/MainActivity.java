@@ -1600,7 +1600,7 @@ public class MainActivity extends Activity {
             // The pill names the period the hero counts, so it reads the same bounds the hero
             // and the «أموالك تكفيك الشهر» card use. It used to print today to the end of the
             // period, which made the same screen name two different periods.
-            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("d MMM", new java.util.Locale("ar"));
+            java.text.SimpleDateFormat f = Fmt.arDate("d MMM");
             long[] span = db.cycleBounds();
             // The bounds end at the first instant of the next period, so the last day he is
             // actually counting is the one before it. Printed raw, the pill named a day that

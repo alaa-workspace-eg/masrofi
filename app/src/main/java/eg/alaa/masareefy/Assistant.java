@@ -41,9 +41,28 @@ final class Assistant {
             db.close();
         }
         copy(a, text);
-        Toast.makeText(a, a.getString(R.string.assistant_copied), Toast.LENGTH_LONG).show();
-        String found = find(a);
+        final String summary = text;
+        final String found = find(a);
+        // The button used to copy and then leave the screen exactly as it was, which on a phone
+        // with no assistant installed looked like a dead button: a toast is gone before anyone can
+        // read it. The summary now shows in a sheet first, so the press always does something
+        // visible, and sending is one more tap from there.
+        Dialogs.ThemedBuilder b = new Dialogs.ThemedBuilder(a);
+        b.setTitle(R.string.aura_sheet_title);
+        b.setMessage(summary);
+        b.setNegativeButton(R.string.got_it, null);
+        b.setPositiveButton(R.string.assistant_send, new android.content.DialogInterface.OnClickListener() {
+            @Override
+            public void onClick(android.content.DialogInterface d, int which) {
+                deliver(a, summary, found);
+            }
+        });
+        b.show();
         Log.i(TAG, "copy chars=" + text.length() + " found=" + (found == null ? "none" : found));
+    }
+
+    /** Hands the text to the assistant when it can be named, otherwise to the share sheet. */
+    private static void deliver(Activity a, String text, String found) {
         if (found != null) {
             Intent open = a.getPackageManager().getLaunchIntentForPackage(found);
             if (open != null) {

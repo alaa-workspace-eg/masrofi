@@ -23,6 +23,7 @@ public class ScanActivity extends Activity {
 
     private int chip = ScanEngine.SINCE_LAST;
     private final TextView[] chips = new TextView[ScanEngine.LABELS.length];
+    private TextView windowCaption;
     private TextView countLine;
     private TextView resultLine;
     private TextView badLink;
@@ -64,6 +65,12 @@ public class ScanActivity extends Activity {
             }
             rows.addView(row);
         }
+
+        // Every chip press refreshes this line, including a press on the chip that is already
+        // chosen: without it that press looked like a dead control.
+        windowCaption = Ui.muted(this, "");
+        windowCaption.setTextDirection(android.view.View.TEXT_DIRECTION_RTL);
+        Ui.add(root, windowCaption, 8);
 
         fromDate = Ui.input(this, "يوم/شهر/سنة");
         fromDate.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
@@ -143,6 +150,9 @@ public class ScanActivity extends Activity {
             chips[i] = fresh;
         }
         fromDate.setVisibility(chip == ScanEngine.FROM ? View.VISIBLE : View.GONE);
+        if (windowCaption != null) {
+            windowCaption.setText(getString(R.string.scan_window_now, ScanEngine.LABELS[idx]));
+        }
         resultLine.setVisibility(View.GONE);
         badLink.setVisibility(View.GONE);
         refreshCount();

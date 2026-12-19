@@ -97,7 +97,7 @@ public class HarvestActivity extends Activity {
             m.add(Calendar.MONTH, -i);
             labels[i] = monthName.format(m.getTime());
         }
-        Ui.add(chips, Ui.ghost(this, "الشهر: " + labels[back], v ->
+        Ui.add(chips, Ui.ghost(this, "شهر " + labels[back], v ->
                 Ui.choose(this, "اختار الشهر", null, java.util.Arrays.asList(labels), back, which -> {
                     back = which;
                     buildChips();

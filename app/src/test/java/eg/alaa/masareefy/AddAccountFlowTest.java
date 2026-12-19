@@ -107,6 +107,8 @@ public class AddAccountFlowTest {
     public void aNegativeBalanceCanBeEnteredAndIsKeptNegative() {
         AddAccountActivity a = Robolectric.buildActivity(AddAccountActivity.class).setup().get();
         ExpenseDb db = new ExpenseDb(RuntimeEnvironment.getApplication());
+        // Only a card can be in debt, so the negative toggle lives on the credit path.
+        tap(a, "ائتمان");
         tap(a, "CIB");
         box(a, R.id.account_balance_input).setText("9000");
         tap(a, "الرصيد سالب");
@@ -162,14 +164,14 @@ public class AddAccountFlowTest {
         tap(a, "نقد");
         // Cash has no provider to pick: it goes straight to the details with the name filled in.
         EditText name = box(a, R.id.account_name_input);
-        assertEquals("نقد", name.getText().toString());
+        assertEquals("نقدي", name.getText().toString());
         assertTrue("the provider grid must be skipped for cash",
                 findText(a.getWindow().getDecorView(), "CIB") == null);
         box(a, R.id.account_balance_input).setText("300");
         tap(a, "التالي");
         tap(a, "حفظ");
         Account saved = db.accountsFull().get(0);
-        assertEquals("نقد", saved.name);
+        assertEquals("نقدي", saved.name);
         assertEquals("", saved.provider);
         assertEquals(30000L, saved.balanceCents);
     }

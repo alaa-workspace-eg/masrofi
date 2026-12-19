@@ -198,6 +198,10 @@ public class AddActivity extends Activity {
         LinearLayout.LayoutParams chipsLp = new LinearLayout.LayoutParams(MATCH, WRAP);
         chipsLp.topMargin = dp(8);
         chipsBox.setLayoutParams(chipsLp);
+        splitCard = splitCard();
+        root.addView(splitCard);
+        splitSummary = tv("", 12, R.color.muted, false);
+        Ui.add(root, splitSummary, 4);
         root.addView(chipsBox);
 
         priorityRow = new LinearLayout(this);
@@ -233,11 +237,6 @@ public class AddActivity extends Activity {
         hl.leftMargin = dp(8);
         priorityRow.addView(hint, hl);
         root.addView(priorityRow);
-
-        splitCard = splitCard();
-        root.addView(splitCard);
-        splitSummary = tv("", 12, R.color.muted, false);
-        Ui.add(root, splitSummary, 4);
 
         transferBody = transferBody();
         root.addView(transferBody);

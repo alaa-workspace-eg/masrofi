@@ -473,9 +473,13 @@ public class ScreenshotTest {
 
         tapText(w, "بنك مصر");
         render(w, "10-add-step3.png");
-        tapText(w, "الرصيد سالب");
-        tapText(w, "التالي");
-        render(w, "11-add-review.png");
+
+        AddAccountActivity w3 = Robolectric.buildActivity(AddAccountActivity.class).setup().get();
+        tapText(w3, "ائتمان");
+        tapText(w3, "CIB");
+        tapText(w3, "الرصيد سالب");
+        tapText(w3, "التالي");
+        render(w3, "11-add-review.png");
     }
 
     @Test

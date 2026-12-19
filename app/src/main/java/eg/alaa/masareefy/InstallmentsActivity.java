@@ -435,7 +435,9 @@ public class InstallmentsActivity extends Activity {
 
             String avatar = "؟";
             if (card != null && card.name.length() > 0) {
-                avatar = card.name.substring(0, Math.min(2, card.name.length()));
+                // Same badge rule as everywhere else: a short Arabic first word stays whole
+                // instead of being cut to two letters («في» out of «فيزا»).
+                avatar = Catalogue.custom(card.name).abbr;
             }
             ((TextView) v.findViewById(R.id.ic_avatar)).setText(avatar);
             ((TextView) v.findViewById(R.id.ic_bank)).setText(
