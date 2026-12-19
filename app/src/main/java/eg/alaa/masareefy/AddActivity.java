@@ -122,15 +122,15 @@ public class AddActivity extends Activity {
         hero.setOrientation(LinearLayout.HORIZONTAL);
         hero.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams heroLp = new LinearLayout.LayoutParams(MATCH, WRAP);
-        heroLp.topMargin = dp(10);
-        heroLp.bottomMargin = dp(8);
+        heroLp.topMargin = dp(6);
+        heroLp.bottomMargin = dp(6);
         hero.setLayoutParams(heroLp);
-        amountView = tv("0", 44, R.color.ink_text, true);
+        amountView = tv("0", 36, R.color.ink_text, true);
         amountView.setId(R.id.entry_amount);
         hero.addView(amountView);
         caret = new View(this);
         caret.setBackgroundColor(getResources().getColor(R.color.accent));
-        LinearLayout.LayoutParams caretLp = new LinearLayout.LayoutParams(dp(3), dp(42));
+        LinearLayout.LayoutParams caretLp = new LinearLayout.LayoutParams(dp(3), dp(34));
         caretLp.setMargins(dp(7), 0, dp(7), 0);
         hero.addView(caret, caretLp);
         hero.addView(tv(getString(R.string.sheet_currency), 15, R.color.muted, false));
@@ -574,7 +574,7 @@ public class AddActivity extends Activity {
             LinearLayout row = chipRow(list, from, to);
             if (from > 0) {
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(MATCH, WRAP);
-                lp.topMargin = dp(8);
+                lp.topMargin = dp(5);
                 row.setLayoutParams(lp);
             }
             chipsBox.addView(row);
@@ -599,7 +599,7 @@ public class AddActivity extends Activity {
         TextView t = tv(c.name, 13, on ? R.color.on_accent : R.color.ink_text, false);
         t.setGravity(Gravity.CENTER);
         t.setBackgroundResource(on ? R.drawable.bg_pill_on : R.drawable.bg_pill);
-        t.setPadding(dp(8), dp(9), dp(8), dp(9));
+        t.setPadding(dp(8), dp(7), dp(8), dp(7));
         android.graphics.drawable.Drawable icon = getResources().getDrawable(on
                 ? R.drawable.ic_check : Icons.resFor(this, c.name));
         icon.setBounds(0, 0, dp(14), dp(14));
